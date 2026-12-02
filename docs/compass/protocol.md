@@ -89,7 +89,7 @@ description: "nsci 与 torrents 分离设计、latest.json 字段表、BT v2 种
    * 若种子仅包含单一域名且以该域名下的公共首层目录作为 `info["name"]`（例如 `url-list` 为 `https://piston-meta.mojang.com/`，`info["name"]` 为 `v1`），普通 BT 客户端可不经任何中介直接拼出 Mojang 官方源 URL。
    * 对于跨多个域名的 `minecraft-1.21-full` 等大版本合包种子：
      * **NodeStone SDK（修改 WebSeed 拼接层后的 `libtorrent` 等 BT 引擎）**：直接读取 `info["ns-schemes"]` 与 `info["ns-mirrors"]`，跳过 `info["name"]` 层级，在本地直接拼出 Mojang 官方源 URL 与 BMCLAPI 镜像源 URL 发起 WebSeed 请求（忽略顶层 `url-list`）。
-     * **未修改的普通 BT 客户端**：若服务端在种子顶层 `url-list` 中填入支持将 `/<info.name>/<host>/<subpath>` 307 重定向至 `https://<host>/<subpath>` 的 WebSeed 端点（如 `https://webseed.nodestone.io/`），普通 BT 客户端无需禁用 WebSeed 即可通过 Mojang 官方源完成 WebSeed 下载（仅不支持读取 `info["ns-mirrors"]` 的 BMCLAPI 源）；若服务端未部署该重定向端点，则顶层不写 `url-list`。
+     * **未修改的普通 BT 客户端**：若服务端在种子顶层 `url-list` 中填入支持将 `/<info.name>/<host>/<subpath>` 307 重定向至 `https://<host>/<subpath>` 的 WebSeed 端点（如 `https://webseed.nodestone.asxz.one/`），普通 BT 客户端无需禁用 WebSeed 即可通过 Mojang 官方源完成 WebSeed 下载（仅不支持读取 `info["ns-mirrors"]` 的 BMCLAPI 源）；若服务端未部署该重定向端点，则顶层不写 `url-list`。
 
 ## 4. `latest.json` 完整示例
 
@@ -124,9 +124,9 @@ description: "nsci 与 torrents 分离设计、latest.json 字段表、BT v2 种
       "3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b": {
         "delivery": {
           "url": [
-            "https://compass.nodestone.io/v010/minecraft/torrents/3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b.torrent"
+            "https://compass.nodestone.asxz.one/v010/minecraft/torrents/3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b.torrent"
           ],
-          "magnetic": "magnet:?xt=urn:btmh:12203a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b&dn=minecraft-1.21-full&tr=https%3A%2F%2Ftracker.nodestone.io%2Fannounce"
+          "magnetic": "magnet:?xt=urn:btmh:12203a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b&dn=minecraft-1.21-full&tr=https%3A%2F%2Ftracker.nodestone.asxz.one%2Fannounce"
         }
       }
     }
