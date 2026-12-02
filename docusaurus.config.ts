@@ -123,7 +123,7 @@ const config: Config = {
           type: 'html',
           position: 'right',
           value:
-            '<a class="nav-cta" href="/docs/guides/launcher-integration">接入 NodeStone</a>',
+            '<a class="nav-cta" href="/docs/compass/client">接入 NodeStone</a>',
         },
       ],
     },
@@ -146,7 +146,6 @@ const config: Config = {
         {
           title: '指南',
           items: [
-            {label: '启动器接入', to: '/docs/guides/launcher-integration'},
             {label: '自建镜像源', to: '/docs/guides/self-hosted-mirror'},
             {label: '版本历史', to: '/docs/compass/changelog'},
           ],

@@ -7,9 +7,9 @@ description: NodeStone 是一套面向 Minecraft 生态的开源资源分发网�
 
 # 什么是 NodeStone
 
-**NodeStone 是一套面向 Minecraft 生态的开源资源分发网络。** 它把游戏本体、ModLoader 与 Mod 的下载索引压缩成一份约 20 KB 的签名清单，把实际文件交给 BitTorrent v2 的节点网络去搬运，并给启动器留下一组「照着调就能跑」的接口。
+**NodeStone 是一套面向 Minecraft 生态的开源资源分发网络。** 它把游戏本体、ModLoader 与 Mod 的下载索引压缩成一份约 20 KB 的签名清单，实际文件交给 BitTorrent v2 的节点网络搬运，并给启动器留下一组照着调就能跑的接口。
 
-一个游戏版本动辄几百 MB、上万个小文件；原作者 CDN 在高峰期经常只有几十 KB/s；第三方镜像源既要扛全量流量，又常常因为搬运动辄数 GB 的资源而难以维持。NodeStone 的思路是把「索引」和「内容」彻底分开：
+一个游戏版本动辄几百 MB、上万个小文件；原作者 CDN 在高峰期经常只有几十 KB/s；第三方镜像源既要扛全量流量，又常常因为搬运动辄数 GB 的资源而难以维持。NodeStone 的做法是把「索引」和「内容」分开：
 
 - **索引很小**：一份清单就够，几秒拉完，可以随便镜像。
 - **内容按哈希寻址**：同一个文件全网只有一种身份，谁有就谁给，天然可校验、可缓存、可去重。
@@ -21,7 +21,7 @@ description: NodeStone 是一套面向 Minecraft 生态的开源资源分发网�
 | --- | --- | --- |
 | **Compass 服务** | NodeStone 官方基于协议维护的元数据源，提供 Minecraft 本体、ModLoader 及 Mod 的下载索引（`latest.json`，约 20 KB） | [协议总览](/docs/compass/overview) |
 | **NCP 协议** | NodeStone Compass Protocol —— 描述清单格式、文件标识（NSFID）、种子打包规范与校验规则的开放协议，当前版本 **v0.10.0**，Apache-2.0 | [协议规范](/docs/compass/protocol) |
-| **SDK 与节点** | 官方开发包，把「传一个官方 URL、拿回一个本地文件」封装成 `nsGetFile` / `nsGetFilesBatch` 两个调用；底层由 BitTorrent v2 节点（DHT / PEX / LSD）与 WebSeed 兜底完成搬运 | [启动器接入](/docs/guides/launcher-integration) |
+| **SDK 与节点** | 官方开发包，把「传一个官方 URL、拿回一个本地文件」封装成 `nsGetFile` / `nsGetFilesBatch` 两个调用；底层由 BitTorrent v2 节点（DHT / PEX / LSD）与 WebSeed 兜底完成搬运 | [客户端推荐实现](/docs/compass/client) |
 
 ## 一次下载发生了什么
 
@@ -52,7 +52,6 @@ description: NodeStone 是一套面向 Minecraft 生态的开源资源分发网�
 ## 从哪里开始
 
 - 想搞清楚整体结构 → [总体架构](/docs/architecture)
-- 想在启动器里接入 → [启动器接入指南](/docs/guides/launcher-integration)
 - 想自己架一个镜像源 → [自建镜像源](/docs/guides/self-hosted-mirror)
 - 想读协议原文 → [协议总览与最小实现](/docs/compass/overview)
 - 想知道最近改了什么 → [新闻](/news) · [版本历史](/docs/compass/changelog)

@@ -15,19 +15,19 @@ type Feature = {
 const features: Feature[] = [
   {
     title: '混合拉取，兜底回退',
-    body: 'BT 与 HTTP 多源并发下载。P2P 节点不足或身处恶劣网络时，SDK 自动无缝回退 Mojang 官方源 + BMCLAPI 双源并发，速率不会低于传统方式。',
-    to: '/docs/guides/launcher-integration',
-    cta: '看接入指南',
+    body: 'BT 与 HTTP 多源并发下载。P2P 节点不够时，SDK 回退到 Mojang 官方源 + BMCLAPI 双源并发，速率不会低于传统方式。',
+    to: '/docs/architecture',
+    cta: '看总体架构',
   },
   {
     title: '去中心化，可自建',
-    body: '文件传输完全依托 BT 网络，元数据也由多个镜像联合分发。从元数据生成服务 MagneticFlux 到客户端 SDK 全部开源，谁都能自建，没有单点故障。',
+    body: '文件传输走 BT 网络，元数据由多个镜像联合分发。从元数据生成服务 MagneticFlux 到客户端 SDK 都开源，可以自己部署一套，没有单点故障。',
     to: '/docs/guides/self-hosted-mirror',
     cta: '自建镜像源',
   },
   {
     title: '校验到位，防滥用',
-    body: '面对不可信节点，靠 EdDSA（minisign）签名元数据 + 种子强制校验 + BT 自带分块校验把关；协议层还会识别并屏蔽刷流量的下载者与投毒上传者。',
+    body: '节点不可信也能用：元数据有 EdDSA（minisign）签名，种子强制校验，BT 自带分块校验；协议层还会识别并屏蔽刷流量的下载者与投毒上传者。',
     to: '/docs/compass/protocol',
     cta: '看协议规范',
   },
@@ -56,7 +56,7 @@ const layers = [
     tag: 'SDK',
     title: 'SDK 与节点',
     body: '把「传一个官方 URL、拿回一个本地文件」封装成 nsGetFile / nsGetFilesBatch，底层由 BT v2 节点（DHT / PEX / LSD）完成搬运。',
-    to: '/docs/guides/launcher-integration',
+    to: '/docs/compass/client',
   },
 ];
 
@@ -71,7 +71,7 @@ const steps = [
   },
   {
     title: '多源并发搬运',
-    body: 'BT 分块与 HTTP 源同时下载并逐块校验；节点不足时自动回退 Mojang 官方源 + BMCLAPI，保证速度下限。',
+    body: 'BT 分块与 HTTP 源同时下载并逐块校验；节点不足时回退 Mojang 官方源 + BMCLAPI，兜住速度下限。',
   },
 ];
 
@@ -113,15 +113,15 @@ export default function Home(): ReactNode {
             </h1>
             <p className={styles.subtitle}>
               NodeStone 只生成并分发一份约 100 KB 的签名元数据索引，客户端拿到它就组建
-              BitTorrent Swarm 搬运游戏文件；节点不够时自动回退 Mojang 官方源 + BMCLAPI。
-              它要做的，是把中心化镜像站扛着的带宽压力，分回给每一个参与者。
+              BitTorrent Swarm 搬运游戏文件；节点不够时回退 Mojang 官方源 + BMCLAPI。
+              它想解决的，是中心化镜像站一个人扛全部带宽这件事。
             </p>
             <div className={styles.actions}>
               <Link className="button button--primary button--lg" to="/docs/intro">
                 了解 NodeStone
               </Link>
-              <Link className="button button--outline button--lg" to="/docs/guides/launcher-integration">
-                启动器接入
+              <Link className="button button--outline button--lg" to="/docs/compass/client">
+                SDK 接入
               </Link>
             </div>
             <dl className={styles.stats}>

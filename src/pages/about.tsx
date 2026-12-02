@@ -98,10 +98,10 @@ export default function About(): ReactNode {
                 从 Compass Protocol 总览开始，理解清单、索引与种子是怎么拼起来的。
               </p>
             </Link>
-            <Link className={styles.card} to="/docs/guides/launcher-integration">
-              <p className={styles.cardTitle}>接入客户端</p>
+            <Link className={styles.card} to="/docs/compass/client">
+              <p className={styles.cardTitle}>读客户端实现</p>
               <p className={styles.cardText}>
-                七步把 NodeStone 接进启动器，不需要改动服务端。
+                批量调度、缓存未命中怎么补、WebSeed 地址怎么拼，都在客户端推荐实现里。
               </p>
             </Link>
             <Link className={styles.card} to="/docs/guides/self-hosted-mirror">

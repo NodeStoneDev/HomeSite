@@ -15,10 +15,10 @@ NodeStone 是一个开放、去中心化的 Minecraft 资源分发网络，主�
 
 ## 主要特性
 
-- **混合拉取与兜底回退**：客户端通过 BT 与 HTTP 多源并发下载。当 P2P 节点不足或处于恶劣网络环境时，SDK 会自动无缝回退至 **Mojang 官方源 + BMCLAPI** 双源并发，确保下载速率不会低于传统方式。
-- **去中心化与可自建**：文件传输完全依托去中心化的 BT 网络，100KB 的元数据文件也由多个镜像联合分发。从元数据生成服务（**MagneticFlux**）到客户端 SDK 全部开源，任何团队或个人都可以自行部署元数据生成服务，不存在单点故障问题。
-- **校验与防滥用**：面对不可信的去中心化节点，NodeStone 通过 **EdDSA 签名元数据 + 种子强制校验 + BT 协议自带分块校验** 来保证文件完整性。同时，协议层会自动识别并屏蔽恶意刷流量的下载者或投毒上传者。
-- **低门槛与全开源**：NodeStone 的元数据分发是一项纯公益服务，欢迎任何形式的 PR 和建议。网络对节点没有公网 IP 或稳定服务器的要求，普通客户端即可直接参与上传和下载。
+- **混合拉取与兜底回退**：客户端通过 BT 与 HTTP 多源并发下载。P2P 节点不足时，SDK 会回退到 **Mojang 官方源 + BMCLAPI** 双源并发，下载速率不会低于传统方式。
+- **去中心化与可自建**：文件传输走 BT 网络，100KB 的元数据文件由多个镜像联合分发。从元数据生成服务（**MagneticFlux**）到客户端 SDK 都开源，任何团队或个人都能自己部署一套，没有单点故障。
+- **校验与防滥用**：节点不可信也能用——元数据有 **EdDSA 签名**，种子强制校验，BT 协议自带分块校验。协议层还会识别并屏蔽恶意刷流量的下载者和投毒上传者。
+- **低门槛与全开源**：元数据分发是纯公益服务，欢迎 PR 和建议。节点不要求公网 IP 或稳定服务器，普通客户端开着就能上传和下载。
 
 ## 关于合规性的说明
 
@@ -26,7 +26,7 @@ NodeStone 是一个开放、去中心化的 Minecraft 资源分发网络，主�
 
 ## 接入与参考
 
-- **启动器开发者**：查看客户端 SDK 与接入文档，请访问 [NodeStoneDev/Compass](https://github.com/NodeStoneDev/Compass)，站内指南见[启动器接入](/docs/guides/launcher-integration)。
+- **启动器开发者**：客户端 SDK 与接入文档在 [NodeStoneDev/Compass](https://github.com/NodeStoneDev/Compass)，站内见[客户端推荐实现](/docs/compass/client)。
 - **技术原理**：[元数据规范](/docs/compass/protocol)与 [MagneticFlux 架构说明](/docs/compass/overview)。
 - **部署加速节点**：[专职节点部署指南](/docs/guides/self-hosted-mirror)。
 - **玩家使用**：在支持 NodeStone 的启动器中把下载源选为 NodeStone 即可，详见[面向玩家的介绍](/news/nodestone-for-players)。

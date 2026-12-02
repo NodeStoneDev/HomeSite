@@ -2,7 +2,7 @@
 
 NodeStone 官方网站的源码，基于 [Docusaurus 3](https://docusaurus.io/) 构建。
 
-线上站点包含三块主要内容：
+线上站点包含四块主要内容：
 
 | 板块 | 路由 | 源码位置 |
 | --- | --- | --- |
@@ -28,7 +28,7 @@ docs/
   intro.md                 介绍：NodeStone 是什么、一次下载发生了什么
   architecture.md          架构：发布层 / 内容层 / 传输层 / 客户端层
   faq.md                   常见问题
-  guides/                  接入与自建指南
+  guides/                  自建镜像源指南
   compass/                 Compass Protocol（NCP）规范与变更日志
 blog/                      新闻（文件名为 YYYY-MM-DD-slug.md，路由为 /news/<slug>）
 src/pages/                 首页

@@ -14,7 +14,7 @@ const sidebars: SidebarsConfig = {
       type: 'category',
       label: '指南',
       collapsible: false,
-      items: ['guides/launcher-integration', 'guides/self-hosted-mirror'],
+      items: ['guides/self-hosted-mirror'],
     },
     {
       type: 'category',
