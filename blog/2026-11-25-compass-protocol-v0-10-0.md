@@ -42,7 +42,7 @@ BMCLAPI 这类镜像不是域名 1:1 替换，而是按域名映射到不同子�
 
 引擎侧的行为变成：读 `info["ns-schemes"]` 与 `info["ns-mirrors"]`，**跳过** `info["name"]` 这一级，按首层 `<host>[:<port>]` 直接拼出官方源 URL 与各镜像源 URL，交给引擎原生的 Range 与 Merkle 校验调度。展开 `file tree` 计算 NSFID 时仍然只用官方源 URL，镜像只影响下载走哪条链路。
 
-普通 BT 客户端不受影响：服务端若部署了把 `/<info.name>/<host>/<subpath>` 307 重定向到官方源的无状态网关（如 `https://webseed.nodestone.asxz.one/`），可以把网关写进顶层 `url-list`；没部署就不写，客户端按标准 BEP-19 行为处理。
+普通 BT 客户端不受影响：服务端若部署了把 `/<info.name>/<host>/<subpath>` 307 重定向到官方源的无状态网关（如 `https://webseed.nodest.one/`），可以把网关写进顶层 `url-list`；没部署就不写，客户端按标准 BEP-19 行为处理。
 
 ## file tree 为什么不能预编码
 

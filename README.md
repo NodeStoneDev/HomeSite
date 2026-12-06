@@ -40,7 +40,7 @@ static/brand/              品牌资产（字标、方块、favicon 等）
 ## 部署
 
 仓库：[NodeStoneDev/HomeSite](https://github.com/NodeStoneDev/HomeSite)。
-内容托管在 **Cloudflare Pages** 项目 `nodestone`，对外域名 **https://nodestone.asxz.one/**。
+内容托管在 **Cloudflare Pages** 项目 `nodestone`，对外域名 **https://nodest.one/**。
 
 项目是 **Git 集成**（Cloudflare 的 GitHub App 装在 NodeStoneDev 组织上），
 **往 `main` 推一次就自动构建发布**，仓库里不需要部署工作流，也不需要 `CLOUDFLARE_API_TOKEN`。
@@ -48,7 +48,7 @@ static/brand/              品牌资产（字标、方块、favicon 等）
 链路：
 
 ```
-浏览器 → nodestone.asxz.one（asxz.one 区，CNAME → nodestone.pages.dev）
+浏览器 → nodest.one（nodest.one 区 apex，CNAME 摊平 → nodestone.pages.dev）
         → nodestone.pages.dev（Cloudflare Pages，证书由 Cloudflare 签发）
 ```
 
@@ -79,9 +79,10 @@ wrangler pages deploy build --project-name=nodestone --branch=main --commit-dirt
 
 | 位置 | 当前值 |
 | --- | --- |
-| `docusaurus.config.ts` 的 `url` | `https://nodestone.asxz.one`（`baseUrl` 保持 `/`） |
-| Cloudflare DNS（asxz.one 区） | `CNAME nodestone → nodestone.pages.dev` |
-| Pages 项目 → 自定义域 | `nodestone.asxz.one` |
+| `docusaurus.config.ts` 的 `url` | `https://nodest.one`（`baseUrl` 保持 `/`） |
+| Cloudflare DNS（nodest.one 区） | `nodest.one`（CNAME 摊平）与 `www.nodest.one` → `nodestone.pages.dev`，橙云代理 |
+| Pages 项目 → 自定义域 | `nodest.one`、`www.nodest.one`，以及保留的旧域 `nodestone.asxz.one` |
+| Redirect Rules | `www.nodest.one` 与 `nodestone.asxz.one` 301 到 `https://nodest.one`，保留路径和查询串 |
 
 注意：wrangler 登录拿到的 OAuth 令牌只有 `pages:write` 和 `zone:read`，
 **没有 DNS 写权限**（DNS API 返回 `10000 Authentication error`），DNS 记录只能在 Cloudflare
