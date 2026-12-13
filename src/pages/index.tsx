@@ -107,14 +107,18 @@ export default function Home(): ReactNode {
               Apache-2.0 license
             </p>
             <h1 className={styles.title}>
-              基于<span className={styles.accent}>去中心化</span>分发技术的
+              基于<span className={styles.accent}>去中心化</span>分发的
               <br /> Minecraft 下载网络
-
             </h1>
             <p className={styles.subtitle}>
               启动器只需约 100 KB 的签名元数据索引，就能组建
               BitTorrent Swarm 搬运游戏文件，并在节点不足时自动回退 Mojang 官方源 + BMCLAPI。
             </p>
+            <blockquote>
+              自由，平等，高效，开放。
+              人人为我，我为人人。
+              致自由互联网精神与 Minecraft 社区精神。
+            </blockquote>    
             <div className={styles.actions}>
               <Link className="button button--primary button--lg" to="/docs/intro">
                 NodeStone 介绍
@@ -146,9 +150,7 @@ export default function Home(): ReactNode {
         <section className={styles.section}>
           <div className="container">
             <p className={styles.sectionLabel}>NodeStone 好处都有啥，谁说对了就给他</p>
-            <blockquote>
-              人人为我，我为人人。
-            </blockquote>           
+       
             <h2 className={styles.sectionTitle}>优点</h2>
             <div className={styles.cards}>
               {features.map((f) => (
@@ -194,7 +196,7 @@ export default function Home(): ReactNode {
         <section className={clsx(styles.section, styles.sectionAlt)}>
           <div className="container">
             <div className={styles.quote}>
-              <p className={styles.sectionLabel}>Protocol</p>
+              <p className={styles.sectionLabel}>警告</p>
               <p className={styles.note}>
                 <strong>关于合规性：</strong>严格来讲，在客户端开启上传（做种分发官方文件）在条款上违反 Mojang
                 EULA；作为客观事实供参考，Mojang 已经 9 年没有管过 BMCLAPI。是否接入、是否默认开启上传，建议启动器作者结合自身情况自行评估。
