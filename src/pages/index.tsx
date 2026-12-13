@@ -14,26 +14,26 @@ type Feature = {
 
 const features: Feature[] = [
   {
-    title: '混合拉取，兜底回退',
-    body: 'BT 与 HTTP 多源并发下载。P2P 节点不够时，SDK 回退到 Mojang 官方源 + BMCLAPI 双源并发，速率不会低于传统方式。',
+    title: '兜底回退 只快不慢',
+    body: 'BT 与 HTTP 多源并发下载。BT 下载失败时自动回退到 Mojang 官方源 + BMCLAPI 双源并发，这样速率只会比纯 HTTP 方式快。',
     to: '/docs/architecture',
-    cta: '看总体架构',
+    cta: '总体架构',
   },
   {
-    title: '去中心化，可自建',
-    body: '文件传输走 BT 网络，元数据由多个镜像联合分发。从元数据生成服务 MagneticFlux 到客户端 SDK 都开源，可以自己部署一套，没有单点故障。',
+    title: '去中心化 支持自建',
+    body: '元数据生成服务 MagneticFlux 也开源，完全可以自己部署一套，即使 Nodestone 官方没了也可以提供下载索引。',
     to: '/docs/guides/self-hosted-mirror',
     cta: '自建镜像源',
   },
   {
-    title: '校验到位，防滥用',
-    body: '节点不可信也能用：元数据有 EdDSA（minisign）签名，种子强制校验，BT 自带分块校验；协议层还会识别并屏蔽刷流量的下载者与投毒上传者。',
+    title: '校验到位 防投毒',
+    body: '节点不可信也能用：元数据有 EdDSA（minisign）签名，BT 自带分块校验，还可以开启强制额外 MOJANG / BMCLAPI 文件校验。',
     to: '/docs/compass/protocol',
     cta: '看协议规范',
   },
   {
-    title: '低门槛，纯公益',
-    body: '元数据分发是完全公益的服务，欢迎任何 PR 与建议。节点不要求公网 IP 或稳定服务器，普通客户端开着就能参与上传和下载。',
+    title: '低门槛 纯公益',
+    body: '元数据分发是完全公益的服务，普通玩家最好的支持方式就是做种。不要求公网 IP 或稳定服务器，启动器开着就能参与做种。',
     to: '/news/nodestone-for-players',
     cta: '玩家版介绍',
   },
@@ -43,41 +43,41 @@ const layers = [
   {
     tag: 'Compass',
     title: '元数据源',
-    body: '官方基于协议维护的元数据源，提供 Minecraft 本体、ModLoader 与 Mod 的下载索引；入口清单 latest.json 由多个镜像联合分发。',
+    body: '官方基于协议维护的元数据源，提供全版本 Minecraft 的下载索引。',
     to: '/docs/compass/overview',
   },
   {
     tag: 'NCP',
     title: '开放协议',
-    body: 'NodeStone Compass Protocol：清单格式、NSFID 文件标识、种子打包规范与校验规则的公开约定，当前 v0.10.0，Apache-2.0。',
+    body: 'NodeStone Compass Protocol 是对于清单格式、NSFID 文件标识、种子打包规范与校验规则的公开约定。',
     to: '/docs/compass/protocol',
   },
   {
     tag: 'SDK',
-    title: 'SDK 与节点',
-    body: '把「传一个官方 URL、拿回一个本地文件」封装成 nsGetFile / nsGetFilesBatch，底层由 BT v2 节点（DHT / PEX / LSD）完成搬运。',
+    title: 'NodeStone SDK',
+    body: '提供给启动器开发者的 SDK，批量下载、校验、做种、配置等功能都封装好了，开箱即用。',
     to: '/docs/compass/client',
   },
 ];
 
 const steps = [
   {
-    title: '拉取签名索引',
-    body: '从官方源或任意镜像源拿到元数据索引，校验签名与 revision 后写入本地 NSCI 缓存（NSFID → Hash）。',
+    title: '拉取并校验索引',
+    body: '从官方源或任意镜像源拿到元数据索引，校验签名与 revision 后写入本地 NSCI 缓存。',
   },
   {
-    title: '据此组建 Swarm',
-    body: '客户端按索引挂载 BT v2 种子，通过 DHT / PEX / LSD 找到其他节点，下载的人越多，可用的上传方越多。',
+    title: '组建 Swarm',
+    body: '客户端按索引挂载 BitTorrent v2 种子，通过 Tracker / DHT 找到其他节点，下载的人越多，下载速度越快。',
   },
   {
-    title: '多源并发搬运',
-    body: 'BT 分块与 HTTP 源同时下载并逐块校验；节点不足时回退 Mojang 官方源 + BMCLAPI，兜住速度下限。',
+    title: '多源并发下载',
+    body: 'BitTorrent 分块下载并逐块校验；下载缓慢或 Peer 无此文件时回退 Mojang 官方源 + BMCLAPI，保证速度下限。',
   },
 ];
 
 const stats = [
-  {value: '≈100 KB', label: '元数据索引'},
-  {value: 'BT v2', label: '传输协议'},
+  {value: '≈100 KB', label: '元数据索引大小'},
+  {value: 'BitTorrent v2', label: '传输协议'},
   {value: 'EdDSA', label: '元数据签名'},
   {value: 'Apache-2.0', label: '开源许可'},
 ];
@@ -97,31 +97,30 @@ function FeatureCard({feature}: {feature: Feature}): ReactNode {
 export default function Home(): ReactNode {
   return (
     <Layout
-      title="NodeStone —— 把 Minecraft 资源交给节点分发"
+      title="主页 | NodeStone"
       description="NodeStone 是一个基于签名索引与 BitTorrent 的去中心化 Minecraft 分发网络：元数据只有约 100 KB，客户端据此组建 Swarm，并在节点不足时自动回退 Mojang 官方源 + BMCLAPI。">
       <header className={styles.hero} data-ns-hero="">
         <div className={styles.heroInner}>
           <div className={styles.heroText}>
             <p className={styles.eyebrow}>
               <span className={styles.dot} />
-              开放 · 去中心化 · 全开源
+              Apache-2.0 license
             </p>
             <h1 className={styles.title}>
-              把 Minecraft 资源
-              <br />
-              交给<span className={styles.accent}>节点</span>分发
+              基于<span className={styles.accent}>去中心化</span>分发技术的
+              <br /> Minecraft 下载网络
+
             </h1>
             <p className={styles.subtitle}>
-              NodeStone 只生成并分发一份约 100 KB 的签名元数据索引，客户端拿到它就组建
-              BitTorrent Swarm 搬运游戏文件；节点不够时回退 Mojang 官方源 + BMCLAPI。
-              它想解决的，是中心化镜像站一个人扛全部带宽这件事。
+              启动器只需约 100 KB 的签名元数据索引，就能组建
+              BitTorrent Swarm 搬运游戏文件，并在节点不足时自动回退 Mojang 官方源 + BMCLAPI。
             </p>
             <div className={styles.actions}>
               <Link className="button button--primary button--lg" to="/docs/intro">
-                了解 NodeStone
+                NodeStone 介绍
               </Link>
               <Link className="button button--outline button--lg" to="/docs/compass/client">
-                SDK 接入
+                启动器接入
               </Link>
             </div>
             <dl className={styles.stats}>
@@ -146,8 +145,11 @@ export default function Home(): ReactNode {
       <main>
         <section className={styles.section}>
           <div className="container">
-            <p className={styles.sectionLabel}>Why NodeStone</p>
-            <h2 className={styles.sectionTitle}>下载的人越多，可用的上传方越多</h2>
+            <p className={styles.sectionLabel}>NodeStone 好处都有啥，谁说对了就给他</p>
+            <blockquote>
+              人人为我，我为人人。
+            </blockquote>           
+            <h2 className={styles.sectionTitle}>优点</h2>
             <div className={styles.cards}>
               {features.map((f) => (
                 <FeatureCard key={f.title} feature={f} />
@@ -158,8 +160,8 @@ export default function Home(): ReactNode {
 
         <section className={clsx(styles.section, styles.sectionAlt)}>
           <div className="container">
-            <p className={styles.sectionLabel}>Structure</p>
-            <h2 className={styles.sectionTitle}>三部分组成，各管一件事</h2>
+            <p className={styles.sectionLabel}>这就是我们热血沸腾的组合技</p>
+            <h2 className={styles.sectionTitle}>架构</h2>
             <div className={styles.layers}>
               {layers.map((l, i) => (
                 <Link key={l.title} className={styles.layer} to={l.to}>
@@ -175,8 +177,8 @@ export default function Home(): ReactNode {
 
         <section className={styles.section}>
           <div className="container">
-            <p className={styles.sectionLabel}>How it works</p>
-            <h2 className={styles.sectionTitle}>一次下载，三步</h2>
+            <p className={styles.sectionLabel}>下载，轻而易举啊</p>
+            <h2 className={styles.sectionTitle}>流程</h2>
             <div className={styles.steps}>
               {steps.map((s, i) => (
                 <div key={s.title} className={styles.step}>
@@ -193,12 +195,6 @@ export default function Home(): ReactNode {
           <div className="container">
             <div className={styles.quote}>
               <p className={styles.sectionLabel}>Protocol</p>
-              <blockquote>
-                「可变清单现场直出、不可变版本分包做种。」
-                <br />
-                高频变化的顶层清单内嵌直出，永不生成种子；已经发布的版本资源打成 BT v2
-                种子长期做种。一条规则，让服务端不用清理废弃种子，客户端也不用做引用计数。
-              </blockquote>
               <p className={styles.note}>
                 <strong>关于合规性：</strong>严格来讲，在客户端开启上传（做种分发官方文件）在条款上违反 Mojang
                 EULA；作为客观事实供参考，Mojang 已经 9 年没有管过 BMCLAPI。是否接入、是否默认开启上传，建议启动器作者结合自身情况自行评估。
