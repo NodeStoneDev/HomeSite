@@ -3,6 +3,7 @@
   width: 1.25em;
   height: 1.25em;
   flex: none;
+  object-fit: contain;
   vertical-align: -0.2em;
   image-rendering: pixelated;
 }
