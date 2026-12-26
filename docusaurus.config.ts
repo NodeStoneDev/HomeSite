@@ -15,9 +15,9 @@ const config: Config = {
   },
 
   // 站点发布在 Cloudflare Pages 项目 nodestone（产物目录 build/）。
-  // 对外域名是 asxz.one 区里的 CNAME：nodestone.asxz.one -> nodestone.pages.dev
+  // 对外域名是 nodest.one 区 apex 的 CNAME（摊平）：nodest.one -> nodestone.pages.dev
   // 域名改动要同步：这里 url + Cloudflare DNS 记录 + Pages 项目的 Custom domain
-  url: 'https://nodestone.asxz.one',
+  url: 'https://nodest.one',
   baseUrl: '/',
   organizationName: 'NodeStoneDev',
   projectName: 'HomeSite',
@@ -30,29 +30,7 @@ const config: Config = {
     locales: ['zh-Hans'],
   },
 
-  // 开场动画需要在首帧之前就给 <html> 打标记，避免正文闪一下再被遮罩盖住
-  headTags: [
-    {
-      tagName: 'script',
-      attributes: {},
-      innerHTML: `(function(){try{
-  if(document.getElementById('ns-intro-boot')) return;
-  var s = document.createElement('style');
-  s.id = 'ns-intro-boot';
-  s.textContent = '[data-ns-splash]{display:flex!important}';
-  document.head.appendChild(s);
-  // 兜底：万一动画因异常没走完，9 秒后无条件放开页面
-  setTimeout(function(){
-    var b = document.getElementById('ns-intro-boot'); if(b && b.parentNode) b.parentNode.removeChild(b);
-    var el = document.querySelector('[data-ns-splash]'); if(el) el.style.display = 'none';
-    var mw = document.querySelector('.main-wrapper');
-    if(mw){ mw.style.removeProperty('opacity'); mw.style.removeProperty('transform'); }
-    var lg = document.querySelector('.navbar__logo'); if(lg) lg.style.removeProperty('opacity');
-    if(document.body) document.body.style.removeProperty('overflow');
-  }, 9000);
-}catch(e){}})();`,
-    },
-  ],
+  // 开场动画已移除，正文直接可见
 
   presets: [
     [
@@ -92,7 +70,7 @@ const config: Config = {
     image: 'img/nodestone-social-card.png',
     metadata: [
       {name: 'keywords', content: 'NodeStone, Minecraft, 启动器, BitTorrent v2, P2P, Compass, NCP'},
-      {name: 'description', content: 'NodeStone —— 基于签名索引与 BitTorrent v2 的 Minecraft 资源分发网络。'},
+      {name: 'description', content: 'NodeStone —— 面向玩家与启动器开发者的 Minecraft 节点分发网络。'},
     ],
     colorMode: {
       defaultMode: 'light',
@@ -100,8 +78,8 @@ const config: Config = {
       respectPrefersColorScheme: true,
     },
     announcementBar: {
-      id: 'ncp-v010',
-      content: 'NodeStone Compass Protocol <b>v0.10.0</b> 已发布，<a href="/docs/compass/changelog">查看变更</a>',
+      id: 'ncp-v012',
+      content: 'NodeStone Compass Protocol <b>v0.12.0</b> 与 SDK <b>0.5.0</b> 已发布，<a href="/docs/compass/changelog">查看变更</a>',
       backgroundColor: '#EEF0F6',
       textColor: '#222A35',
       isCloseable: true,
@@ -111,6 +89,8 @@ const config: Config = {
       // logo 由 src/theme/Logo 用 NodestoneLogo 组件渲染（矢量），
       // 这里不再配置 logo.src/srcDark 位图。
       items: [
+        {to: '/news/nodestone-for-players', label: '玩家', position: 'left'},
+        {to: '/docs/sdk/integration', label: '启动器开发', position: 'left'},
         {
           type: 'docSidebar',
           sidebarId: 'guideSidebar',
@@ -123,7 +103,7 @@ const config: Config = {
           type: 'html',
           position: 'right',
           value:
-            '<a class="nav-cta" href="/docs/guides/launcher-integration">接入 NodeStone</a>',
+            '<a class="nav-cta" href="/docs/intro">开始使用</a>',
         },
       ],
     },
@@ -136,19 +116,19 @@ const config: Config = {
       },
       links: [
         {
-          title: '文档',
+          title: '玩家',
           items: [
-            {label: '什么是 NodeStone', to: '/docs/intro'},
-            {label: '总体架构', to: '/docs/architecture'},
+            {label: '玩家版介绍', to: '/news/nodestone-for-players'},
             {label: '常见问题', to: '/docs/faq'},
+            {label: '关于 NodeStone', to: '/about'},
           ],
         },
         {
-          title: '指南',
+          title: '启动器开发',
           items: [
-            {label: '启动器接入', to: '/docs/guides/launcher-integration'},
-            {label: '自建镜像源', to: '/docs/guides/self-hosted-mirror'},
-            {label: '版本历史', to: '/docs/compass/changelog'},
+            {label: 'SDK 接入', to: '/docs/sdk/integration'},
+            {label: '什么是 NodeStone', to: '/docs/intro'},
+            {label: '总体架构', to: '/docs/architecture'},
           ],
         },
         {
@@ -158,13 +138,14 @@ const config: Config = {
             {label: '协议规范', to: '/docs/compass/protocol'},
             {label: '客户端推荐实现', to: '/docs/compass/client'},
             {label: '服务端推荐实现', to: '/docs/compass/server'},
+            {label: '版本历史', to: '/docs/compass/changelog'},
           ],
         },
         {
           title: '更多',
           items: [
+            {label: '自建镜像源', to: '/docs/guides/self-hosted-mirror'},
             {label: '新闻', to: '/news'},
-            {label: '关于我们', to: '/about'},
           ],
         },
       ],

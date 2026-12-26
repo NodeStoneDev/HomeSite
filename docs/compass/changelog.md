@@ -6,9 +6,23 @@ description: NodeStone Compass Protocol (NCP) 的历史版本与变更要点。
 
 # 版本历史
 
+## v0.12.0 — 2026-12-24
+
+当前版本已于 2026-12-24 发布。镜像表从种子移到 NSCL，客户端按主机与路径前缀挂载；清单路径升级为 `v012`，签名文件与修订号绑定；同时新增确定性打包规范和 ModLoader 命名空间。
+
+- **NSCL 顶层 `web_seed_mirrors`**：镜像挂载表不写进种子、不参与 InfoHash，按主机以 `from`/`to`/`note` 做最长前缀匹配；换镜像不再触发 InfoHash 变化。
+- **`delivery.url` 变量展开**：支持 `${PROVIDER_URL}`、`${MANIFEST_URL}`、`${NAMESPACE}`、`${REVISION}` 与 `$$`；单遍替换不递归，展开结果仍含 `${` 即该 URL 无效。
+- **确定性打包规范**：`ncp-pack-policy/1` 定义同一策略配置下跨实现字节一致的 `.torrent` 产出与校验方法；`piece length` 从强制 `65536` 改为推荐值。
+- **ModLoader 命名空间**：新增 `modloader_fabric` / `modloader_forge` / `modloader_neoforge`，按 `<loader>-<mc>-<ver>` 粒度只做热门组合，合计 138 颗种子；长尾不做种、不进清单，走普通 HTTP 并交由应用层校验。
+- **`provider.urls` 改为 Provider 根地址**：只写协议、主机（可含端口）与可选路径前缀，客户端自行追加 `/v012/<namespace>/latest.json`；NCP-URL 规范化接受非默认端口，删除 http `:80` 与 https `:443`。
+- **签名文件与 `revision` 绑定**：改为 `latest.json.<revision>.minisig`；客户端只用未经验证的顶层 `revision` 定位签名文件，验签通过前不得信任清单其它字段；`revision` 必须是非负整数的最短十进制 JSON 表示。
+- **清单格式与路径升级**：`filetype` 改为 `"nscl/v0.12"`，路径版本改为 `v012`；`/v011/` 与 `/v012/` 可并行发布，旧客户端读不到 `web_seed_mirrors` 时退化为仅官方源 WebSeed。
+- **兼容与边界**：`info["ns-mirrors"]` 字符串前缀形态仅作 legacy 回退；`url:` NSFID 按 `ns-schemes` 第一项只生成一条；`url-list` 明确为发布环节注入的普通 BT 客户端备用兼容路径；顶层 `web_seed_mirrors` 非对象按缺省、单 host 值非数组视为该 host 列表无效。
+- **SDK 0.5.0 对齐**：提供 C ABI 0 动态库 `nodestone` 及 Java、.NET 绑定，清单并集、批量下载、进度与取消、缓存清理、按需做种与上传控制已接入 v0.12 清单。
+
 ## v0.10.0 — 2026-11-25
 
-当前版本。这一版重新梳理了种子目录结构与 WebSeed 拼接方式：新增镜像源映射字段，删掉本地代理方案，并把打包颗粒度改回大版本全量包。
+已由 v0.12.0 取代。这一版新增镜像源映射字段，删掉本地代理，并把打包颗粒度改回大版本全量包。
 
 - **新增 `info["ns-mirrors"]` 镜像源映射**：`dict<string, list<string>>`，Key 为 `info["file tree"]` 第一级的官方源主机名（如 `libraries.minecraft.net`），Value 是该主机的镜像 URL 前缀列表，可把 `libraries.minecraft.net`、`resources.download.minecraft.net`、`piston-meta.mojang.com`、`piston-data.mojang.com` 映射到 BMCLAPI。与 `ns-schemes` 同放 `info` 内，受 InfoHash v2 完整性保护，也能经 BEP-9 `ut_metadata` 传输。
 - **移除 C-1 本地 307 代理，统一 C-2 引擎 URL 拼接**：客户端只保留修改 BT 引擎 URL 拼接层这一条路——识别 `info["ns-schemes"]` 与 `info["ns-mirrors"]` 后跳过 `info["name"]` 层级，按首层 `<host>[:<port>]` 直接拼出官方源与镜像源的 WebSeed URL。未修改的普通 BT 客户端仍走标准 BEP-19 `url-list`（官方源）。
@@ -17,7 +31,7 @@ description: NodeStone Compass Protocol (NCP) 的历史版本与变更要点。
 - **下载前必须先进版本 Manifest**：请求任意版本前必须先取得该版本的 `<version>.json` 与 `<asset_index>.json`，因此 `nsGetFile` / `nsGetFilesBatch` 移除了 `contextEntryNSFIDs` 参数。
 - **路径构造补上原因说明**：`info["file tree"]` 第一级为 `<host>[:<port>]`，后续各级是百分号解码后的原始 UTF-8 路径段——不能预编码，否则 `libtorrent` 的 `escape_path` 会把 `%` 二次转义成 `%25`，还原出的 URL 会 404。
 - **路径版本号升到 `v010`**：清单路径为 `<源>/v010/<namespace>/latest.json`，`filetype` 固定为 `"nscl/v0.10"`。
-- **文档表述精简**：URL 规范化与 Base64 直接引用 RFC 3986 Section 6.2.2 与 RFC 4648，删去重复罗列；去掉「协议强制约束」「零修改」「四步自愈闭环」这类修饰。
+- **文档表述精简**：URL 规范化与 Base64 直接引用 RFC 3986 Section 6.2.2 与 RFC 4648，删去重复罗列；去掉「协议强制约束」「零修改」「四步自愈流程」这类修饰。
 - **修正规范示例**：`PROTOCOL_SPECIFICATION.md` §4 的 `raw_file` 示例 SHA-256 更正为 `e64db0fde59206a0cf85c783e644f5e2ffd6a519dbf7d720cc9e5b0ace3d46a4`（payload `"eyJ2ZXJzaW9ucyI6W119"` 即 `{"versions":[]}`）。
 
 ## v0.9.0 — 2026-11-22

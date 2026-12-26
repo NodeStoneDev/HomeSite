@@ -12,9 +12,15 @@ const sidebars: SidebarsConfig = {
     },
     {
       type: 'category',
-      label: '指南',
+      label: '启动器开发',
       collapsible: false,
-      items: ['guides/launcher-integration', 'guides/self-hosted-mirror'],
+      items: ['sdk/integration'],
+    },
+    {
+      type: 'category',
+      label: '自建与镜像',
+      collapsible: false,
+      items: ['guides/self-hosted-mirror'],
     },
     {
       type: 'category',
