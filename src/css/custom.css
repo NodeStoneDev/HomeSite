@@ -226,29 +226,11 @@ blockquote {
   border-radius: 0 8px 8px 0;
 }
 
-/* ---------- 开场动画（IntroSplash） ---------- */
+/* ---------- 页面底色 ---------- */
 
-/* 正文的淡入由组件在浮现时刻内联切换 opacity / transform；这里只给过渡曲线。
-   顶栏与页脚同理——开场时三块一起藏起来，浮现时一起淡入。 */
-.main-wrapper,
-.navbar,
-.footer {
-  transition: opacity 0.72s ease;
-}
-
-.main-wrapper {
-  transition: opacity 0.72s ease, transform 0.72s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* 全站默认铺一层半透明纸，磁感线波场透上来只有很淡的一层。
-   首页 hero 是一扇窗（body:has([data-ns-hero])），整页纸交给各 section 自己铺，
-   这样 hero 才能以全强度看见 l9。 */
+/* 全站铺一层半透明纸，磁感线波场透上来只有很淡的一层。 */
 .main-wrapper {
   background: var(--ns-veil);
-}
-
-body:has([data-ns-hero]) .main-wrapper {
-  background: transparent;
 }
 
 /* ---------- 页脚 ---------- */
