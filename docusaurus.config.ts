@@ -30,7 +30,28 @@ const config: Config = {
     locales: ['zh-Hans'],
   },
 
-  // 开场动画已移除，正文直接可见
+  // 开场动画需要在首帧之前就给 <html> 打标记，避免正文闪一下再被遮罩盖住
+  headTags: [
+    {
+      tagName: 'script',
+      attributes: {},
+      innerHTML: `(function(){try{
+  if(document.getElementById('ns-intro-boot')) return;
+  var s = document.createElement('style');
+  s.id = 'ns-intro-boot';
+  s.textContent = '[data-ns-splash]{display:flex!important}';
+  document.head.appendChild(s);
+  setTimeout(function(){
+    var b = document.getElementById('ns-intro-boot'); if(b && b.parentNode) b.parentNode.removeChild(b);
+    var el = document.querySelector('[data-ns-splash]'); if(el) el.style.display = 'none';
+    var mw = document.querySelector('.main-wrapper');
+    if(mw){ mw.style.removeProperty('opacity'); mw.style.removeProperty('transform'); }
+    var lg = document.querySelector('.navbar__logo'); if(lg) lg.style.removeProperty('opacity');
+    if(document.body) document.body.style.removeProperty('overflow');
+  }, 9000);
+}catch(e){}})();`,
+    },
+  ],
 
   presets: [
     [

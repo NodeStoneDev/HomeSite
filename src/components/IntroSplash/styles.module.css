@@ -1,0 +1,72 @@
+/* 开场遮罩：l1 字标 + 波场（l9）显影。
+   遮罩本身只负责「打字机 + 飞行」，底纹交给常驻的 FieldCanvas，
+   这里不再画晶格，也不会在收尾时整块淡出——波场是一直在的。 */
+
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  /* 首屏到水化之间用纸色盖住正文，避免闪一下未动画的页面 */
+  background: var(--ns-page);
+  transition: background 0.62s ease;
+  contain: paint;
+}
+
+/* 水化完成前 JS 还没跑，波场画不出来：先用同一套 45° 点阵的静态版垫底，
+   让「冷启动那一瞬」也是磁感线，而不是一张白纸。褪纸时与水化后的 Canvas 交叉淡出。 */
+.splash::before {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  background-image: radial-gradient(
+    circle,
+    var(--ns-field-dot) 0 1.15px,
+    transparent 1.6px
+  );
+  background-size: 44px 44px;
+  transform: rotate(45deg);
+  opacity: 0.55;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+
+/* 波场已经画出第一帧，褪掉纸色让它显影出来 */
+.splash[data-boot='clear'] {
+  background: transparent;
+}
+
+.splash[data-boot='clear']::before {
+  opacity: 0;
+}
+
+.stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+/* 打字机与最终 logo 是同一个 SVG：画幅比例固定，尺寸不可能跳变 */
+.lockup {
+  --art-h: clamp(84px, 18vw, 156px);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--art-h);
+  aspect-ratio: 2030 / 560;
+  transform-origin: center center;
+  transition: transform 0.9s cubic-bezier(0.62, 0.02, 0.24, 1);
+  will-change: transform;
+}
+
+.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
