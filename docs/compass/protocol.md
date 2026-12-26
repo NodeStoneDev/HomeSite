@@ -1,148 +1,93 @@
 ---
-title: "协议规范"
+title: 协议规范
 sidebar_position: 2
-description: "nsci 与 torrents 分离设计、latest.json 字段表、BT v2 种子打包规范与完整示例。"
+description: NodeStone Compass Protocol v0.12.0 的实现规格。
 ---
 
-## 1. 为什么把 `nsci` 和 `torrents` 分开？
+# 协议规范
 
-在 `latest.json`（NSCL）中，`nsci.raw_kv` 保存 `NSFID -> torrenthash`，而 `assets.torrents` 保存 `torrenthash -> delivery`，分为两张映射表主要有四个原因：
+本文件是 NodeStone Compass Protocol v0.12.0 的实现规格，面向自行实现客户端、服务端或打包器的开发者。接入现成 SDK 请看 [启动器接入](/docs/sdk/integration)。
 
-1. **避免冗余**：`delivery` 包含下载地址或内嵌载荷，体积较大；而在大版本合包策略下（例如 `1.21.1`、`1.21.2`、`1.21.3` 等小版本的 `<version>.json` 与 `<asset_index>.json` 均指向同一个 `minecraft-1.21-full` 种子），`nsci` 中有大量 `NSFID` 指向同一个种子 Hash。分开存放可以显著减小 `latest.json` 的体积。
-2. **哈希唯一与校验**：以目标 Hash（BT v2 InfoHash，或 `raw_file` 的 SHA-256）作为关联 Key，具备唯一性和自校验能力。
-3. **简化本地缓存与淘汰清理**：本地种子按 `.nodestone/torrents/<torrenthash>.torrent` 存放。每次拉取新 `latest.json` 时，客户端只需对比本地缓存中的 `torrenthash` 是否仍在 `assets.torrents` 字典中，即可直接删除已淘汰的可变种子缓存记录。
-4. **支持多镜像源差异化投递**：NodeStone Compass 允许多个镜像源提供服务。同一个种子在不同镜像源里的 `torrenthash` 完全一致，但各自的 `delivery`（如种子下载 URL 或是否内嵌）可根据源自身情况配置。
+## 1 约定与术语
 
-## 2. NSCL（`latest.json`）字段说明
+- 关键词按 RFC 2119 理解。
+- **NSCL**：签名清单 `latest.json`，`filetype` 为 `"nscl/v0.12"`。
+- **NSCI**：`NSFID → Target Hash` 映射表，入口映射放在 `assets.direct_file` 指向的入口索引文档 `raw_kv` 中。
+- **NSFID**：`url:<Base64(NCP-URL 规范化后的 URL)>`，或 `sha256:<64 位小写十六进制整文件 SHA-256>`（仅用于 `latest.nsci` 指针）。
+- **Provider**：提供一个或多个命名空间清单的服务，`urls` 为根地址。
+- **Target Hash**：指向 `assets.torrents` 的 64 位小写十六进制 InfoHash v2，或 `assets.direct_file` 的整文件 SHA-256。
 
-`latest.json` 的顶层及嵌套字段定义如下：
+## 2 来源发现与清单验签
 
-| 字段 | 类型 | 必填 | 说明 |
-| :--- | :--- | :---: | :--- |
-| `filetype` | `string` | 是 | 固定为 `"nscl/v0.10"`。 |
-| `namespace` | `string` | 是 | 命名空间，须与客户端预配置的 `<provider.namespace>` 一致（如 `"minecraft"`）。 |
-| `revision` | `integer` | 是 | 单调递增的修订号。客户端不接受比本地已缓存版本更小的 `revision`。 |
-| `generatedBy` | `string` | 是 | 生成该清单的节点标识，格式为 `<worker>`（如 `"compass-worker-hk-01"`）。 |
-| `generateDate` | `string` | 是 | 生成时间，采用 ISO 8601 UTC 格式（如 `"2026-11-25T02:00:00Z"`）。 |
-| `nsci.raw_kv` | `object` | 是 | `NSFID -> Hash` 入口映射字典。v0.10.0 使用 `url:<Base64>`（编码前遵循 **RFC 3986 Section 6.2.2** 规范化，再按 **RFC 4648** Base64 编码）作为 Key；Hash 为 64 位小写十六进制 BT v2 InfoHash（当对应项为 `raw_file` 模式时，为该目标文件的整体 SHA-256）。 |
-| `assets.torrents` | `object` | 是 | `Hash -> { delivery }` 字典，描述当前有效种子或内嵌单文件的获取方式。客户端每次拉取 `latest.json` 时，应将本地缓存中不在 `assets.torrents` 里的旧 `Hash` 记录删除。 |
-| `delivery.integrated` | `object` | 否 | 内嵌载荷：`{ "type": "torrent" \| "raw_file", "payload": "<Base64>" }`，`type` 缺省为 `"torrent"`。<br/>`type == "raw_file"` 仅用于无下游子文件依赖的独立单文件（如 `version_manifest_v2.json`），客户端请求时直接解码校验并交付，不用于需要通过 `file tree` 展开子文件映射的入口资源（如 `<version>.json` 或 `<asset_index>.json`）。 |
-| `delivery.url` | `list<string>` | 否 | `.torrent` 种子文件的 HTTP(S)/FTP 下载地址列表。服务端应优先为标准 BT v2 种子提供 `delivery.url`，使客户端能直接获取包含完整 `piece layers` 的 `.torrent` 文件，在无 P2P Peer 时仅靠 WebSeed 也能完成大于 16 KiB 文件的分块校验。 |
-| `delivery.magnetic` | `string` | 否 | BT v2 磁力链接（`magnet:?xt=urn:btmh:1220<64-hex>&dn=<name>&tr=<tracker_url>...`），应包含至少一个 `&tr=`（Tracker）参数。使用磁力链接的客户端需启用 BEP-5 (DHT)、BEP-11 (PEX)、BEP-14 (LSD) 并实现 BEP-52 `hash request` 扩展。 |
+1. 向 `<provider-root>/v012/<namespace>/latest.json` 发起请求。
+2. 仅从响应中读取顶层 `revision`（非负整数、最短十进制 JSON 表示，无小数点、指数、引号或负号）。
+3. 请求同路径下的 `latest.json.<revision>.minisig`。
+4. 用预配置的 Base64 minisign 公钥校验签名，算法为 minisign **ED** 模式（Ed25519 签名 BLAKE2b-512 预哈希，legacy `Ed` 默认拒绝）；同时校验 `global_sig`、keynum，并核对 `trusted comment` 包含 `<provider.namespace>`。验签通过前不得信任清单其它字段；签名缺失或失败即换下一个源，不得降级为无签名解析。
+5. 校验 `filetype == "nscl/v0.12"`、`namespace == <provider.namespace>`、`revision >= 本地 revision`。小于本地修订号的来源视为回退并拒绝。
 
-## 3. 种子打包与底层协议规范
+## 3 NSCL 清单
 
-### 1. BitTorrent v2（BEP-52）、节点发现与 `hash request`
+顶层字段：
 
-* NCP 种子采用 **BitTorrent v2（BEP-52）** 格式，种子 Hash（InfoHash v2）为 Bencode 编码后 `info` 字典的 SHA-256 值（64 位小写十六进制字符串），种子顶层字典包含符合 BEP-52 规范的 `piece layers` 字典。
-* **节点发现**：客户端底层 BT 引擎需启用 **BEP-5（DHT）**、**BEP-11（Peer Exchange, PEX）** 和 **BEP-14（Local Service Discovery, LSD）**。
-* **磁力链接（`delivery.magnetic`）与 `delivery.url`**：
-  1. 服务端生成的 `delivery.magnetic` 包含至少一个 `&tr=<url-encoded-tracker>` 参数。
-  2. BEP-9（`ut_metadata`）扩展仅从 Peer 拉取 `info` 字典，不包含顶层的 `piece layers`。而 BT v2 中大于 16 KiB（且大于 `piece length`）的文件依赖 `piece layers` 校验分块（HTTP WebSeed 不响应 BEP-52 的 `hash request`）。因此服务端应同时提供 `delivery.url`（完整 `.torrent` 文件）与 `delivery.magnetic`，客户端优先通过 `delivery.url` 拉取 `.torrent`；使用 `delivery.magnetic` 的客户端需实现 BEP-52 `hash request` / `hashes` 扩展消息。
+| 字段 | 说明 |
+| --- | --- |
+| `filetype` | 固定 `"nscl/v0.12"` |
+| `namespace` | 命名空间，非空，须与预配置一致 |
+| `revision` | 非负整数，最短十进制表示 |
+| `generatedBy`、`generateDate` | 生成信息与时间，必填字符串 |
+| `nsci` | `sha256:<Hex>`，指向 `assets.direct_file` 中同摘要的入口索引文档 |
+| `assets.torrents` | InfoHash v2 → `delivery`，`delivery` 可为 `integrated` / `url` / `magnetic` |
+| `assets.direct_file` | 整文件 SHA-256 → `delivery`，可为 `integrated` / `url`；可选 `size` |
+| `web_seed_mirrors` | 可选，镜像挂载表，按主机与 `subpath` 最长前缀匹配 |
 
-### 2. 种子目录结构（`info["file tree"]`）
+同一哈希不得同时出现在 `assets.torrents` 与 `assets.direct_file`，否则清单无效。`integrated.payload` 的载荷类型由所在容器推导，不按调用方猜测。
 
-无论是单文件种子还是跨多个官方域名的多文件大版本种子，文件在 `info["file tree"]` 中的路径层级规定如下：
+### 3.1 签名与 URL 变量
 
-* **第一级目录**：固定为官方源经 RFC 3986 Section 6.2.2 规范化后的完整主机名（`<host>[:<port>]`，小写且不含默认端口 `:80` / `:443`）。
-* **后续各级目录与文件名**：固定为**百分号解码（Unescaped）后的原始 UTF-8 字符串**。
-  * **原因说明**：主流 BT 客户端（如 `libtorrent`）在发起 BEP-19 WebSeed 请求时，会对种子内的文件路径自动调用一次 URL 路径编码函数（如 `escape_path`，对除 `/ - _ . ~ ! * ( ) ; ? : @ = & , $ A-Za-z0-9` 以外的字符包括 `%` 进行转义）。如果把文件名或完整 URL 预先做百分号编码（如包含 `%2F`、`%20`）存入 `info["file tree"]`，BT 客户端发起 WebSeed 请求时会把 `%` 二次转义为 `%25`（变成 `%252F`、`%2520`），导致 HTTP 请求 404。因此必须按原始目录层级和未转义文件名存入 `info["file tree"]`。
-* **还原 URL**：客户端遍历 `info["file tree"]` 还原 `orig_url` 时，对除第一级主机名外的每级路径段按 RFC 3986 进行百分号编码后，与协议头和主机名拼接（不支持含 `?key=value` Query String 的动态 URL）。
-* **路径示例**：
-  * `https://piston-meta.mojang.com/v1/packages/17c54eb33b5d4a8f9c04eb1234567890abcdef01/1.21.4.json` 在 `file tree` 中的路径为：
-    `piston-meta.mojang.com/v1/packages/17c54eb33b5d4a8f9c04eb1234567890abcdef01/1.21.4.json`
-  * `https://libraries.minecraft.net/com/mojang/logging/1.1.1/logging-1.1.1.jar` 在 `file tree` 中的路径为：
-    `libraries.minecraft.net/com/mojang/logging/1.1.1/logging-1.1.1.jar`
-  * `https://resources.download.minecraft.net/ab/ab1234567890abcdef1234567890abcdef123456` 在 `file tree` 中的路径为：
-    `resources.download.minecraft.net/ab/ab1234567890abcdef1234567890abcdef123456`
+`delivery.url` 支持 `${PROVIDER_URL}`、`${MANIFEST_URL}`、`${NAMESPACE}`、`${REVISION}` 与 `$$`；单遍替换不递归，`$$` 优先匹配为字面 `$`，展开结果仍含 `${` 即该 URL 无效。`${PROVIDER_URL}` 与 `${MANIFEST_URL}` 按预配置的原始根地址计算，不取重定向后的 URL。
 
-### 3. WebSeed 字段规范（`info["ns-schemes"]`、`info["ns-mirrors"]` 与 `url-list`）
+### 3.2 镜像挂载表（NCP-Mirror）
 
-为了确保通过磁力链接（BEP-9 `ut_metadata` 仅传输 `info` 字典）获取元数据的客户端也能拿到完整的 WebSeed 配置，且配置受 InfoHash v2 校验保护，NCP 的官方源协议头与第三方镜像源（如 BMCLAPI）WebSeed 映射信息统一存放在 **`info` 字典内部**：
-
-1. **`info["ns-schemes"]`（官方源协议头列表）**：
-   * 类型：`list<string>`（Bencode 列表），缺省为 `["https://"]`。
-   * 用途：声明将 `info["file tree"]` 中的 `<host>/<path>` 还原为官方源 WebSeed URL 时使用的协议头（即 `<scheme><host>/<escaped_path>`）。
-2. **`info["ns-mirrors"]`（BMCLAPI 等镜像源 WebSeed 映射字典）**：
-   * 类型：`dict<string, list<string>>`（Bencode 字典，Key 为 `info["file tree"]` 第一级目录中的官方源主机名 `<host>[:<port>]`，Value 为对应镜像源的目标 URL 前缀列表，末尾不带 `/`）。
-   * 用途：由于 BMCLAPI 等镜像源并非简单的域名 1:1 替换，而是将不同 Mojang 域名映射到不同子路径（如 `libraries.minecraft.net` 映射至 `/maven`，`resources.download.minecraft.net` 映射至 `/assets`），普通 BEP-19 拼接无法直接表达。将该映射表存入 `info["ns-mirrors"]` 后，NodeStone SDK（及集成 NCP WebSeed 补丁的 BT 引擎）在请求文件 `<host>/<subpath>` 时，可将 `<host>` 替换为 `info["ns-mirrors"][<host>]` 中的每个镜像前缀，拼接出 `<mirror_prefix>/<escaped_subpath>` 作为额外 WebSeed 并发或回退下载。
-   * Minecraft 命名空间下的 `info["ns-mirrors"]` 结构（JSON 表示）：
-     ```json
-     "ns-mirrors": {
-       "libraries.minecraft.net": [
-         "https://bmclapi2.bangbang93.com/maven"
-       ],
-       "piston-data.mojang.com": [
-         "https://bmclapi2.bangbang93.com"
-       ],
-       "piston-meta.mojang.com": [
-         "https://bmclapi2.bangbang93.com"
-       ],
-       "resources.download.minecraft.net": [
-         "https://bmclapi2.bangbang93.com/assets"
-       ]
-     }
-     ```
-   * 注意：`info["ns-mirrors"]` 仅用于 WebSeed 下载加速，客户端在展开 `info["file tree"]` 生成本地 `NSFID` 索引时，只使用 `info["ns-schemes"]` 还原官方源 URL 计算 `NSFID`。
-3. **顶层 `url-list` 与普通 BT 客户端的 WebSeed 兼容**：
-   * 根据标准 BEP-19 规范，未修改的普通 BT 客户端请求多文件种子 WebSeed 时，固定将顶层 `url-list`、种子名 `info["name"]` 和文件相对路径拼接为 `<url-list>/<info.name>/<host>/<subpath>`，并向 `url-list` 所在主机发起 HTTP 请求。
-   * 若种子仅包含单一域名且以该域名下的公共首层目录作为 `info["name"]`（例如 `url-list` 为 `https://piston-meta.mojang.com/`，`info["name"]` 为 `v1`），普通 BT 客户端可不经任何中介直接拼出 Mojang 官方源 URL。
-   * 对于跨多个域名的 `minecraft-1.21-full` 等大版本合包种子：
-     * **NodeStone SDK（修改 WebSeed 拼接层后的 `libtorrent` 等 BT 引擎）**：直接读取 `info["ns-schemes"]` 与 `info["ns-mirrors"]`，跳过 `info["name"]` 层级，在本地直接拼出 Mojang 官方源 URL 与 BMCLAPI 镜像源 URL 发起 WebSeed 请求（忽略顶层 `url-list`）。
-     * **未修改的普通 BT 客户端**：若服务端在种子顶层 `url-list` 中填入支持将 `/<info.name>/<host>/<subpath>` 307 重定向至 `https://<host>/<subpath>` 的 WebSeed 端点（如 `https://webseed.nodest.one/`），普通 BT 客户端无需禁用 WebSeed 即可通过 Mojang 官方源完成 WebSeed 下载（仅不支持读取 `info["ns-mirrors"]` 的 BMCLAPI 源）；若服务端未部署该重定向端点，则顶层不写 `url-list`。
-
-## 4. `latest.json` 完整示例
-
-以下示例中：
-* `version_manifest_v2.json` 采用 `"type": "raw_file"` 内嵌直出。示例载荷 `"eyJ2ZXJzaW9ucyI6W119"` 解码后为 `{"versions":[]}`（15 字节），其对应的 SHA-256 为 `e64db0fde59206a0cf85c783e644f5e2ffd6a519dbf7d720cc9e5b0ace3d46a4`。
-* `1.21.3.json` 与 `1.21.4.json`（及该大版本下的 `<asset_index>.json`）共同指向大版本全量种子 `minecraft-1.21-full`（Hash 为 `3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b`）。当后续 Mojang 发布 `1.21.5` 时，服务端重新打包 `minecraft-1.21-full` 并替换该 Hash，客户端拉取新 `latest.json` 后自动清理不在 `assets.torrents` 中的旧 Hash。
+`web_seed_mirrors` 按主机（`<host>` 或 `<host:port>`）建键，每个键是一组挂载项：
 
 ```json
 {
-  "filetype": "nscl/v0.10",
-  "namespace": "minecraft",
-  "revision": 1090,
-  "generatedBy": "compass-worker-hk-01",
-  "generateDate": "2026-11-25T02:00:00Z",
-  "nsci": {
-    "raw_kv": {
-      "url:aHR0cHM6Ly9waXN0b24tbWV0YS5tb2phbmcuY29tL21jL2dhbWUvdmVyc2lvbl9tYW5pZmVzdF92Mi5qc29u": "e64db0fde59206a0cf85c783e644f5e2ffd6a519dbf7d720cc9e5b0ace3d46a4",
-      "url:aHR0cHM6Ly9waXN0b24tbWV0YS5tb2phbmcuY29tL3YxL3BhY2thZ2VzL2EzZjFiMmM0ZDVlNmY3MDg5MWIyYzNkNGU1ZjZhN2I4YzlkMGUxZjIvMS4yMS4zLmpzb24=": "3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b",
-      "url:aHR0cHM6Ly9waXN0b24tbWV0YS5tb2phbmcuY29tL3YxL3BhY2thZ2VzLzE3YzU0ZWIzM2I1ZDRhOGY5YzA0ZWIxMjM0NTY3ODkwYWJjZGVmMDEvMS4yMS40Lmpzb24=": "3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b"
-    }
-  },
-  "assets": {
-    "torrents": {
-      "e64db0fde59206a0cf85c783e644f5e2ffd6a519dbf7d720cc9e5b0ace3d46a4": {
-        "delivery": {
-          "integrated": {
-            "type": "raw_file",
-            "payload": "eyJ2ZXJzaW9ucyI6W119"
-          }
-        }
-      },
-      "3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b": {
-        "delivery": {
-          "url": [
-            "https://compass.nodest.one/v010/minecraft/torrents/3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b.torrent"
-          ],
-          "magnetic": "magnet:?xt=urn:btmh:12203a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b&dn=minecraft-1.21-full&tr=https%3A%2F%2Ftracker.nodest.one%2Fannounce"
-        }
-      }
-    }
-  }
+  "libraries.minecraft.net": [
+    {"from": "/", "to": ["https://bmclapi2.bangbang93.com/mirrors"], "note": "全站镜像"}
+  ]
 }
 ```
 
-> **附：包含 `info["ns-mirrors"]` 与 `info["ns-schemes"]` 的 BT v2 `.torrent` Bencode 结构对照**
-> 标准 BT v2 `.torrent` 的 `info` 字典内包含以主机名为第一级目录的 `file tree`、`meta version`（`i2e`）、`name`、`ns-mirrors`、`ns-schemes`、`piece length`，顶层包含 `piece layers` 字典（所有字典 Key 按字节序排列）：
-> `d10:created by19:NodeStone Packer v213:creation datei1795264834e4:infod9:file treed22:piston-meta.mojang.comd2:v1d8:packagesd40:17c54eb33b5d4a8f9c04eb1234567890abcdef01d11:1.21.4.jsond0:d6:lengthi28540e11:pieces root32:<32-byte-merkle-root>eeeeeee12:meta versioni2e4:name19:minecraft-1.21-full10:ns-mirrorsd23:libraries.minecraft.netl37:https://bmclapi2.bangbang93.com/mavene22:piston-data.mojang.coml31:https://bmclapi2.bangbang93.come22:piston-meta.mojang.coml31:https://bmclapi2.bangbang93.come32:resources.download.minecraft.netl38:https://bmclapi2.bangbang93.com/assetsee10:ns-schemesl8:https://e12:piece lengthi16384ee12:piece layersdee`
-> 其前半段（至 `pieces root32:` 前 219 字节）对应的 Base64 前缀为：
-> `ZDEwOmNyZWF0ZWQgYnkxOTpOb2RlU3RvbmUgUGFja2VyIHYyMTM6Y3JlYXRpb24gZGF0ZWkxNzk1MjY0ODM0ZTQ6aW5mb2Q5OmZpbGUgdHJlZWQyMjpwaXN0b24tbWV0YS5tb2phbmcuY29tZDI6djFkODpwYWNrYWdlc2Q0MDoxN2M1NGViMzNiNWQ0YThmOWMwNGViMTIzNDU2Nzg5MGFiY2RlZjAxZDExOjEuMjEuNC5qc29uZDA6ZDY6bGVuZ3RoaTI4NTQwZTExOnBpZWNlcyByb290MzI6...`
+对文件的 `subpath` 取最长 `from` 前缀匹配的唯一挂载项，对其 `to` 中每个基地址展开变量并校验；同一文件得到的合法镜像 URL 去重后作为附加 WebSeed，官方源始终保留。顶层非对象按缺省处理；某 host 值非数组（含 `null`）为该 host 列表无效且不回退 legacy；`note` 类型不符归入列表无效；`from` 以 `/` 开头、含空段或 `.`/`..` 段视为永不匹配。`info["ns-mirrors"]` 字符串前缀形态仅作 legacy 回退，打包端不写。
 
-## 5. 未来预留与演进计划
+## 4 NSCI 索引与 NSFID 算法
 
-1. **`sha256:<Hex>` 格式的 NSFID**：
-   BT v2 `info["file tree"]` 中记录的 `pieces root` 是按 16 KiB 分块计算的 Merkle 树根哈希，不等于文件整体的线性 SHA-256。因此在 v0.10.0 中，`latest.json` 及种子展开过程暂不使用 `sha256:` 前缀，仅在协议层预留该格式。
-2. **正则表达式格式的 `nsci` 路由规则**：
-   后续考虑在 `nsci` 下引入正则匹配表以进一步减小 `latest.json` 体积。正则规则仅在查找入口时做路由匹配使用，不作为 NSFID 使用，命中或展开后写入本地缓存的仍是具体的 `NSFID -> hash` 映射。
+入口索引文档的 `raw_kv` 仅收录入口映射，键为 `url:<Base64>`，值为 64 位小写十六进制 Target Hash；`sha256:<Hex>` 仅作 `latest.nsci` 指针。
+
+NCP-URL 规范化严格于 RFC 3986 §6.2.2：去掉首尾空白；协议与主机转小写；删除 http `:80` 与 https `:443`，保留非默认端口；移除点段；按 NCP-URL 编码器逐段编码（保留 `A-Za-z0-9 - _ . ~ ! * ( )`，其余大写 `%HH`）；拒绝带 Query/Fragment、`%2F`、非法 UTF-8 或不可打印字符的 URL。规范化后的 UTF-8 字节按 RFC 4648 标准 Base64 编码（保留 `=` 填充、不换行）得到 `url:<Base64>`。
+
+展开种子时，从 `info["file tree"]` 的路径段 `[host[:port], seg_1, seg_2, ...]` 还原官方 URL：`schemes = info["ns-schemes"] or ["https://"]`，对后续段逐段按 NCP-URL 编码后拼接；只取 `schemes[0]` 生成一条 NSFID，其余项仅用于官方源 WebSeed。不得预编码路径段，否则 BT 引擎的 `escape_path` 会把 `%` 二次转义。
+
+## 5 种子与文件树
+
+- BT v2（BEP-52）种子，InfoHash v2 为 `info` 字典的 SHA-256（64 位小写十六进制）。
+- `info["file tree"]` 第一级是官方源主机名（小写 DNS 名或 IPv4 点分十进制；含非默认端口写作 `host:port`；IPv6 不可作为第一级），后续各级为百分号解码后的原始 UTF-8 路径段，不出现空路径段。
+- `info["name"]` 为大版本包标识符；NCP 客户端构造 WebSeed 时跳过 `info["name"]`，直接用 `<scheme>://<host[:port]>/<encoded_path>`。普通 BT 客户端的标准 BEP-19 拼接为 `<url-list><info.name>/<rel_path>`，对应发布环节可选注入的 307 网关，仅作备用兼容，NCP 客户端不得依赖。
+- `piece length` 为 2 的幂且不小于 16 KiB，推荐 `65536`；字节级可复现产出见 `ncp-pack-policy/1`。
+- 顶层 `url-list` 由发布环节注入，不参与确定性打包比对；镜像 URL 与官方源 URL 一并去重。
+
+## 6 客户端接口
+
+- `nsGetTorrent(latest, target_hash)`：命中 `assets.torrents` 时返回 `.torrent` 元数据并展开 `file tree`；命中 `assets.direct_file` 时取回并校验直出文件。种子交付只解析元数据，直链交付会实际取得文件。
+- `nsGetFile(aNSFID, target_path)`：输入为 URL 时先做 NCP-URL 规范化为 `url:<Base64>`；查本地 NSCI 缓存，未命中则刷新清单后重查；按 Target Hash 调 `nsGetTorrent`，种子路径交由 BT 引擎通过 P2P 与 WebSeed 下载对应 `rel_path`。
+- `nsGetFilesBatch`：对一组 NSFID 批量调度，逐项返回结果。
+
+缓存淘汰：每次拉取新 `latest.json` 后，删除本地缓存中不在 `assets.torrents ∪ assets.direct_file` 的旧 Hash 记录；磁盘旧 `.torrent` 可异步清理。本地缓存推荐 SQLite（WAL + `busy_timeout`）。
+
+## 7 安全与验证
+
+- 清单必须验签，公钥钉在客户端内，不提供任意公钥替换入口；签名失败不得降级。
+- 直出文件校验整文件 SHA-256；种子校验 InfoHash v2；BT 分块校验由 BT v2 Merkle 树完成；下载文件按清单声明的哈希逐项比对。
+- DNS TXT 与其它来源发现结果在验签前均不可信；WebSeed 走 HTTP 或 HTTPS 均可，因为内容按哈希校验。
+
+协议规范原文见 [Compass 仓库](https://github.com/NodeStoneDev/Compass/blob/main/docs/PROTOCOL_SPECIFICATION.md)。

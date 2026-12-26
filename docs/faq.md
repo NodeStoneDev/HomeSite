@@ -1,55 +1,43 @@
 ---
 title: 常见问题
 sidebar_position: 3
-description: 关于 NodeStone 与 Compass 协议最常见的疑问。
+description: 关于 NodeStone 的下载、校验、做种、自建源与接入的常见问题。
 ---
 
 # 常见问题
 
-## NodeStone 是一个启动器吗？
+## 玩家
 
-NodeStone 首先是**分发网络与协议**：一套签名的元数据源（Compass）、一套开放的传输协议（NCP）、一个供启动器接入的 SDK。任何人都可以在自己的启动器里接入 NodeStone 源，也可以只架一个镜像源供现有启动器使用。
+### 我需要自己装 BitTorrent 客户端吗？
 
-## 和普通镜像源（如 BMCLAPI 那类）有什么区别？
+不用。下载由启动器内的 NodeStone SDK 完成，游戏文件仍然落在启动器原来的目录。
 
-| | 传统镜像源 | NodeStone |
-| --- | --- | --- |
-| 流量 | 全部由镜像站承担 | 由参与下载的节点分担，WebSeed 只在无 Peer 时兜底 |
-| 一致性 | 各镜像文件可能不同步 | 索引以哈希为键，镜像之间同一个种子 Hash 完全一致 |
-| 信任 | 靠 HTTPS 与站点信誉 | 清单 minisign 签名 + `revision` 防回滚 + 文件哈希逐块校验 |
-| 清单体积 | 通常数千至上万条完整条目 | 约 20 KB，只收入口级映射 |
+### 文件会不会被改过？
 
-接入 NCP SDK 时传入的必须是 Mojang 官方原始 URL，不要传已经被第三方镜像源替换过的地址，否则 NSFID 对不上。
+清单用 minisign（Ed25519）签名，客户端内置并钉住公钥；每个文件按清单声明的哈希校验。源站或节点不可信时，校验不通过的文件不会交付。
 
-## 客户端一定要跑 BitTorrent 吗？
+### 我的上传会不会被占满？
 
-不。协议在传输上只要求「能按 BEP-52 校验分块」。
+是否做种由启动器决定。SDK 提供上传限速、每日额度和计费网络判断，计费网络下可禁止上传。
 
-- 有现成 BT 引擎（`libtorrent-rasterbar`、`rqbit`、`anacrolix/torrent` 等）：按[客户端推荐实现](/docs/compass/client)里的 C-2 方案，改一下引擎的 WebSeed URL 拼接层，让它读 `info["ns-schemes"]` 与 `info["ns-mirrors"]` 直接拼出官方源与镜像源地址。v0.10.0 已移除此前那个本地 307 环回代理方案。
-- 不想改引擎：自己实现 Range 请求与 Merkle 校验，SDK 里已经定义了分块对齐规则。
+### 官方源挂了还能下吗？
 
-## 为什么有的文件没有种子？
+如果清单与种子已在本地缓存，且 BT 节点或镜像可用，仍可完成下载。清单刷新失败不会清掉本地缓存。
 
-`version_manifest_v2.json` 这类**高频变化的顶层入口文件**故意不打种子。每次发版都生成新种子会产生大量废弃做种任务，也会逼客户端做引用计数清理。协议因此强制这类文件走 `raw_file` 直出，把载荷内嵌进 `latest.json`。
+## 开发者
 
-反过来说，`raw_file` **不能**用于需要展开子文件索引的入口（`<version>.json`），那是协议红线；它也不在客户端的 `.nodestone/` 下留存历史缓存副本，每次请求现场解码校验并直接交付。
+### 支持哪些语言？
 
-## `latest.json` 才 20 KB，够用吗？
+SDK 0.5.0 提供 C ABI 0 动态库 `nodestone`，以及 Java（JNI）和 .NET 绑定。头文件是 `include/nodestone/nodestone.h`，`nodestone_abi_version()` 返回 `0`。
 
-够。因为它只存入口映射；某个版本需要哪些 `libraries`、哪些 `assets` 对象，都由该版本的种子在 `file tree` 里展开后写回本地缓存。客户端请求 `<version>.json` 的那一刻，整条依赖链的映射就补齐了。
+### 必须自建 Compass 服务吗？
 
-## 版本回滚怎么办？
+不用。官方 Compass 源可直接配置使用；也可以按协议自建源，或者在客户端注册多个 Provider。
 
-清单带单调递增的 `revision`，客户端必须拒绝比本地缓存更小的 `revision`。这样即使某个镜像源被替换成旧版（签名依然合法），也无法把客户端降级。
+### 清单版本怎么选？
 
-## 协议现在稳定吗？
+当前是 `nscl/v0.12`，清单路径 `/v012/<namespace>/latest.json`，签名文件 `latest.json.<revision>.minisig`。`/v011/` 与 `/v012/` 可并行发布，旧客户端读不到 v0.12 的镜像表，会退化为仅官方源 WebSeed。
 
-当前是 **v0.10.0**。已经在用的部分（`url:<Base64>` 形式的 NSFID、BT v2 打包、minisign 发布）按稳定接口对待；明确标注「未来预留」的部分（`sha256:<Hex>` 形式的 NSFID、正则路由表）不保证兼容。变更记录见[版本历史](/docs/compass/changelog)。
+### 合规性怎么考虑？
 
-## 我可以自己架镜像源吗？
-
-可以，协议就是为此设计的：同一份清单与种子可以放到多个源，客户端按 `provider.urls` 顺序尝试。做法见[自建镜像源](/docs/guides/self-hosted-mirror)。
-
-## 用什么许可证？
-
-协议文档与规范以 Apache-2.0 发布，允许商用与二次实现。
+在客户端上传官方游戏文件可能涉及 Mojang EULA 条款。是否接入、是否默认开启上传，建议启动器作者结合自身情况自行评估。
