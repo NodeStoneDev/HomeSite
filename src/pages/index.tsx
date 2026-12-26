@@ -1,214 +1,180 @@
 import type {ReactNode} from 'react';
-import clsx from 'clsx';
 import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
 import NodestoneLogo from '@site/src/components/NodestoneLogo';
 import styles from './index.module.css';
 
-type Feature = {
-  title: string;
-  body: string;
-  to: string;
-  cta: string;
-};
-
-const features: Feature[] = [
-  {
-    title: '兜底回退 只快不慢',
-    body: 'BT 与 HTTP 多源并发下载。BT 下载失败时自动回退到 Mojang 官方源 + BMCLAPI 双源并发，这样速率只会比纯 HTTP 方式快。',
-    to: '/docs/architecture',
-    cta: '总体架构',
-  },
-  {
-    title: '去中心化 支持自建',
-    body: '元数据生成服务 MagneticFlux 也开源，完全可以自己部署一套，即使 Nodestone 官方没了也可以提供下载索引。',
-    to: '/docs/guides/self-hosted-mirror',
-    cta: '自建镜像源',
-  },
-  {
-    title: '校验到位 防投毒',
-    body: '节点不可信也能用：元数据有 EdDSA（minisign）签名，BT 自带分块校验，还可以开启强制额外 MOJANG / BMCLAPI 文件校验。',
-    to: '/docs/compass/protocol',
-    cta: '看协议规范',
-  },
-  {
-    title: '低门槛 纯公益',
-    body: '元数据分发是完全公益的服务，普通玩家最好的支持方式就是做种。不要求公网 IP 或稳定服务器，启动器开着就能参与做种。',
-    to: '/news/nodestone-for-players',
-    cta: '玩家版介绍',
-  },
-];
-
-const layers = [
-  {
-    tag: 'Compass',
-    title: '元数据源',
-    body: '官方基于协议维护的元数据源，提供全版本 Minecraft 的下载索引。',
-    to: '/docs/compass/overview',
-  },
-  {
-    tag: 'NCP',
-    title: '开放协议',
-    body: 'NodeStone Compass Protocol 是对于清单格式、NSFID 文件标识、种子打包规范与校验规则的公开约定。',
-    to: '/docs/compass/protocol',
-  },
-  {
-    tag: 'SDK',
-    title: 'NodeStone SDK',
-    body: '提供给启动器开发者的 SDK，批量下载、校验、做种、配置等功能都封装好了，开箱即用。',
-    to: '/docs/compass/client',
-  },
-];
-
-const steps = [
-  {
-    title: '拉取并校验索引',
-    body: '从官方源或任意镜像源拿到元数据索引，校验签名与 revision 后写入本地 NSCI 缓存。',
-  },
-  {
-    title: '组建 Swarm',
-    body: '客户端按索引挂载 BitTorrent v2 种子，通过 Tracker / DHT 找到其他节点，下载的人越多，下载速度越快。',
-  },
-  {
-    title: '多源并发下载',
-    body: 'BitTorrent 分块下载并逐块校验；下载缓慢或 Peer 无此文件时回退 Mojang 官方源 + BMCLAPI，保证速度下限。',
-  },
-];
-
-const stats = [
-  {value: '≈100 KB', label: '元数据索引大小'},
-  {value: 'BitTorrent v2', label: '传输协议'},
-  {value: 'EdDSA', label: '元数据签名'},
-  {value: 'Apache-2.0', label: '开源许可'},
-];
-
-function FeatureCard({feature}: {feature: Feature}): ReactNode {
-  return (
-    <div className={styles.card}>
-      <h3 className={styles.cardTitle}>{feature.title}</h3>
-      <p className={styles.cardBody}>{feature.body}</p>
-      <Link className={styles.cardLink} to={feature.to}>
-        {feature.cta} →
-      </Link>
-    </div>
-  );
-}
-
 export default function Home(): ReactNode {
   return (
     <Layout
-      title="主页 | NodeStone"
-      description="NodeStone 是一个基于签名索引与 BitTorrent 的去中心化 Minecraft 分发网络：元数据只有约 100 KB，客户端据此组建 Swarm，并在节点不足时自动回退 Mojang 官方源 + BMCLAPI。">
-      <header className={styles.hero} data-ns-hero="">
-        <div className={styles.heroInner}>
-          <div className={styles.heroText}>
-            <p className={styles.eyebrow}>
-              <span className={styles.dot} />
-              Apache-2.0 license
-            </p>
-            <h1 className={styles.title}>
-              基于<span className={styles.accent}>去中心化</span>分发的
-              <br /> Minecraft 下载网络
-            </h1>
-            <p className={styles.subtitle}>
-              启动器只需约 100 KB 的签名元数据索引，就能组建
-              BitTorrent Swarm 搬运游戏文件，并在节点不足时自动回退 Mojang 官方源 + BMCLAPI。
-            </p>
-            <blockquote>
-              自由，平等，高效，开放。
-              人人为我，我为人人。
-              致自由互联网精神与 Minecraft 社区精神。
-            </blockquote>    
-            <div className={styles.actions}>
-              <Link className="button button--primary button--lg" to="/docs/intro">
-                NodeStone 介绍
-              </Link>
-              <Link className="button button--outline button--lg" to="/docs/compass/client">
-                启动器接入
-              </Link>
+      title="NodeStone | 把 Minecraft 资源交给节点分发"
+      description="NodeStone 是面向玩家与启动器开发者的开源 Minecraft 分发网络：玩家用支持 NodeStone 的启动器下载，开发者通过 SDK 接入。">
+      <main>
+        <header className={styles.hero}>
+          <div className={styles.heroGrid}>
+            <div className={styles.heroName}>
+              <h1 className={styles.title}>NodeStone</h1>
+              <nav className={styles.heroMenu} aria-label="快速导航">
+                <Link to="/news/nodestone-for-players">玩家</Link>
+                <Link to="/docs/sdk/integration">启动器开发</Link>
+                <Link to="/docs/intro">文档</Link>
+                <a className="ts-button" href="/docs/sdk/integration">接入 SDK</a>
+              </nav>
             </div>
-            <dl className={styles.stats}>
-              {stats.map((s) => (
-                <div key={s.label} className={styles.stat}>
-                  <dt className={styles.statLabel}>{s.label}</dt>
-                  <dd className={styles.statValue}>{s.value}</dd>
+            <p className={styles.context}>
+              Minecraft 资源由节点分发。换一个接入 NodeStone 的启动器，下载照常开始；启动器开着，别人也能从你这里取到文件。
+            </p>
+            <div className={styles.work} aria-hidden="true">
+              <NodestoneLogo
+                layout="mark"
+                title="NodeStone 徽标：磁石方块与 NodeStone 字标"
+                className={styles.mark}
+              />
+            </div>
+          </div>
+        </header>
+
+        <section className={styles.band}>
+          <div className={styles.bandInner}>
+            <h2 className={styles.heading}>你是来下载游戏的，还是来接启动器的</h2>
+            <div className={styles.audience}>
+              <div className={styles.audienceItem}>
+                <h3 className={styles.audienceLabel}>用启动器玩游戏</h3>
+                <p className={styles.audienceText}>
+                  不用装额外软件，也不用管节点和清单。换一个支持 NodeStone 的启动器，下载照常开始；启动器开着，别人也能从你这里拿到文件。
+                </p>
+                <Link className={styles.textLink} to="/news/nodestone-for-players">玩家版说明</Link>
+              </div>
+              <div className={styles.audienceItem}>
+                <h3 className={styles.audienceLabel}>给启动器接 NodeStone</h3>
+                <p className={styles.audienceText}>
+                  一个动态库就能接进来。配置好官方源和校验公钥，按路径取版本清单、游戏文件和 ModLoader 文件；下载、验签和做种交给 SDK。
+                </p>
+                <Link className={styles.textLink} to="/docs/sdk/integration">SDK 接入指南</Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.bandAlt}>
+          <div className={styles.bandInner}>
+            <h2 className={styles.heading}>玩家这边会发生什么</h2>
+            <div className={styles.split}>
+              <div>
+                <p className={styles.lead}>
+                  启动器照常列出版本和模组，文件从节点、镜像或官方源取回，每份文件都要过 SHA-256。你不需要在界面里选节点，也不需要手动切换下载源。
+                </p>
+                <p className={styles.lead}>
+                  启动器开着的时候，已经下好的文件会继续供其他玩家下载。上传带宽和每日配额由启动器按设置控制。
+                </p>
+                <Link className={styles.textLink} to="/docs/faq">常见问题</Link>
+              </div>
+              <dl className={styles.facts}>
+                <div>
+                  <dt>要不要自己装软件</dt>
+                  <dd>不用。支持 NodeStone 的启动器已经带好了接入部分。</dd>
                 </div>
-              ))}
+                <div>
+                  <dt>文件从哪来</dt>
+                  <dd>其他玩家的节点、自建镜像或官方源，由启动器挑可用的取。</dd>
+                </div>
+                <div>
+                  <dt>文件对不对</dt>
+                  <dd>签名清单先验签，每个文件再按 SHA-256 核对。</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.band}>
+          <div className={styles.bandInner}>
+            <h2 className={styles.heading}>开发者这边要做什么</h2>
+            <p className={styles.lead}>
+              SDK 0.5.0 把清单同步、缓存、索引查询和下载调度收在一个动态库里。填入 Provider 的命名空间、地址和公钥，再按文件路径请求文件。
+            </p>
+            <pre className={styles.codeSample}><code>{`nodestone_client_open(config_json, &error_json)
+nodestone_client_call(client,
+  {"op": "sync_latest", "namespace": "minecraft"},
+  NULL, NULL, NULL, NULL, &out)
+nodestone_client_call(client,
+  {"op": "download_files", "args": {"requests": [
+    {"nsfid_or_url": "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json",
+     "target_path": "version_manifest_v2.json"}
+  ]}},
+  on_progress, log_cb, user, cancel, &out)`}</code></pre>
+            <p className={styles.codeNote}>
+              C ABI 0 提供 `nodestone.dll`、`libnodestone.so.0` 和 `libnodestone.0.dylib`；另有 Java JNI、.NET 绑定与 Rust crate。下载结果需要逐项检查 `ok`，JSON 信封带 `schema_version: 1`。
+            </p>
+            <div className={styles.lastActions}>
+              <Link className="ts-button" to="/docs/sdk/integration">读接入步骤</Link>
+              <Link className={styles.textLink} to="/docs/intro">浏览文档</Link>
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.bandAlt}>
+          <div className={styles.bandInner}>
+            <h2 className={styles.heading}>一份清单，四个命名空间</h2>
+            <p className={styles.lead}>
+              Compass v0.12.0 用一份签名清单（NSCL）加一份哈希索引（NSCI），把文件 URL 映射到 SHA-256 与 BT v2 InfoHash。四类资源分开维护，启动器只同步自己需要的命名空间。
+            </p>
+            <dl className={styles.namespaces}>
+              <div><dt>minecraft</dt><dd>版本清单、客户端 JAR、libraries 与 assets</dd></div>
+              <div><dt>modloader_fabric</dt><dd>Fabric Loader 及其依赖</dd></div>
+              <div><dt>modloader_forge</dt><dd>Forge 安装器与运行时文件</dd></div>
+              <div><dt>modloader_neoforge</dt><dd>NeoForge 安装器与运行时文件</dd></div>
             </dl>
           </div>
-          <div className={styles.heroArt}>
-            <NodestoneLogo
-              layout="mark"
-              title="NodeStone 徽标：磁石方块与 NodeStone 字标"
-              className={styles.mark}
-            />
-          </div>
-        </div>
-      </header>
+        </section>
 
-      <main>
-        <section className={styles.section}>
-          <div className="container">
-            <p className={styles.sectionLabel}>NodeStone 好处都有啥，谁说对了就给他</p>
-       
-            <h2 className={styles.sectionTitle}>优点</h2>
-            <div className={styles.cards}>
-              {features.map((f) => (
-                <FeatureCard key={f.title} feature={f} />
-              ))}
-            </div>
+        <section className={styles.band}>
+          <div className={styles.bandInner}>
+            <h2 className={styles.heading}>一次下载怎么走完</h2>
+            <ol className={styles.flow}>
+              <li><span className={styles.flowStep}>取清单</span><span>拉取 <code>latest.json</code> 与按 <code>revision</code> 命名的 minisign 签名，先验签再使用。</span></li>
+              <li><span className={styles.flowStep}>查索引</span><span>按规范化的文件 URL 算出 NSFID，在 <code>latest.nsci</code> 里查到目标哈希和 InfoHash。</span></li>
+              <li><span className={styles.flowStep}>取文件</span><span>从 BT v2 节点、镜像 WebSeed 或官方源取文件，逐块按 SHA-256 核对后交给启动器。</span></li>
+              <li><span className={styles.flowStep}>兜底</span><span>节点和镜像都拿不到时回退官方源；同一份文件仍然按哈希验收。</span></li>
+            </ol>
           </div>
         </section>
 
-        <section className={clsx(styles.section, styles.sectionAlt)}>
-          <div className="container">
-            <p className={styles.sectionLabel}>这就是我们热血沸腾的组合技</p>
-            <h2 className={styles.sectionTitle}>架构</h2>
-            <div className={styles.layers}>
-              {layers.map((l, i) => (
-                <Link key={l.title} className={styles.layer} to={l.to}>
-                  <span className={styles.layerIndex}>{`0${i + 1}`}</span>
-                  <span className={styles.layerTag}>{l.tag}</span>
-                  <h3 className={styles.layerTitle}>{l.title}</h3>
-                  <p className={styles.layerBody}>{l.body}</p>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className={styles.section}>
-          <div className="container">
-            <p className={styles.sectionLabel}>下载，轻而易举啊</p>
-            <h2 className={styles.sectionTitle}>流程</h2>
-            <div className={styles.steps}>
-              {steps.map((s, i) => (
-                <div key={s.title} className={styles.step}>
-                  <span className={styles.stepNum}>{`STEP 0${i + 1}`}</span>
-                  <h3 className={styles.stepTitle}>{s.title}</h3>
-                  <p className={styles.stepBody}>{s.body}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className={clsx(styles.section, styles.sectionAlt)}>
-          <div className="container">
-            <div className={styles.quote}>
-              <p className={styles.sectionLabel}>警告</p>
-              <p className={styles.note}>
-                <strong>关于合规性：</strong>严格来讲，在客户端开启上传（做种分发官方文件）在条款上违反 Mojang
-                EULA；作为客观事实供参考，Mojang 已经 9 年没有管过 BMCLAPI。是否接入、是否默认开启上传，建议启动器作者结合自身情况自行评估。
-              </p>
-              <div className={styles.quoteLinks}>
-                <Link className="button button--primary" to="/docs/compass/protocol">
-                  阅读协议规范
-                </Link>
-                <Link className="button button--outline" to="/news/nodestone-intro">
-                  开发者版介绍
-                </Link>
+        <section className={styles.bandAlt}>
+          <div className={styles.bandInner}>
+            <h2 className={styles.heading}>技术细节单独放在这里</h2>
+            <p className={styles.lead}>
+              前面只说接入和使用。协议字段、打包规则、镜像挂载与缓存策略都在文档里，按需要查。
+            </p>
+            <div className={styles.technical}>
+              <div className={styles.technicalItem}>
+                <h3>协议与校验</h3>
+                <p>minisign 公钥钉在客户端里，验签后再读 revision 与索引；种子以 BT v2 InfoHash 标识。</p>
+                <Link className={styles.textLink} to="/docs/compass/protocol">协议规范</Link>
               </div>
+              <div className={styles.technicalItem}>
+                <h3>客户端与回退</h3>
+                <p><code>web_seed_mirrors</code> 按最长前缀挂载，换镜像不改 InfoHash；SQLite 缓存与四步自愈见推荐实现。</p>
+                <Link className={styles.textLink} to="/docs/compass/client">客户端推荐实现</Link>
+              </div>
+              <div className={styles.technicalItem}>
+                <h3>打包与自建源</h3>
+                <p>按目录布局发布 <code>latest.json</code>、索引和种子；<code>ncp-pack-policy/1</code> 让不同实现产出一致的 <code>.torrent</code>。</p>
+                <Link className={styles.textLink} to="/docs/guides/self-hosted-mirror">自建镜像源</Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.band}>
+          <div className={styles.bandInner}>
+            <h2 className={styles.heading}>接入前先看清楚</h2>
+            <p className={styles.note}>
+              在客户端开启上传、把官方文件分发给别人，严格来说与 Mojang EULA 条款有冲突。运维上已有长期存在的第三方镜像，但这不改变条款本身。是否接入、是否默认做种，请启动器作者自行评估。
+            </p>
+            <div className={styles.lastActions}>
+              <Link className={styles.textLink} to="/docs/compass/changelog">版本变更</Link>
+              <Link className={styles.textLink} to="/about">关于开发组</Link>
             </div>
           </div>
         </section>
