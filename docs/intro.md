@@ -1,40 +1,31 @@
 ---
-title: 什么是 NodeStone
+title: NodeStone 是什么
 sidebar_position: 1
-description: NodeStone 是一套开放的分发协议与 SDK，帮助启动器把 Minecraft 文件交给节点与镜像一起分发。
+description: NodeStone 由 Compass 协议、NodeStone SDK 和一组开源工具组成，把 Minecraft 文件的下载分摊到玩家节点和镜像上。
 ---
 
-# 什么是 NodeStone
+# NodeStone 是什么
 
-NodeStone 解决的是一件事：**启动器去哪里下载 Minecraft 文件，怎么确认拿到的文件没被改过。**
+NodeStone 是一套让 Minecraft Java 版文件从多个地方同时下载的开源方案。它由三部分组成，都在 GitHub 的 [NodeStoneDev](https://github.com/NodeStoneDev) 组织下，按 Apache-2.0 发布：
 
-它由三部分组成：
+- **[Compass Protocol（NCP）](/docs/compass/overview)**：一份协议规范。它规定了一份签名清单长什么样、文件地址怎么对应到 BitTorrent v2 种子，以及镜像怎么挂上去。Compass 仓库同时是官方按这份规范维护的元数据源。
+- **[NodeStone SDK](/docs/sdk)**：一个 Rust 写的核心库，带 C ABI，另有 Java 和 .NET 绑定。启动器把它接进来，就能按文件地址取到文件；验签、缓存、下载调度、做种都由它处理。
+- **[MagneticFlux 等工具](/docs/providers)**：自己搭一个 Compass 源要用到的服务端，以及测速、对比用的工具。
 
-- **Compass 协议（NCP）**：规定签名清单、文件标识、种子结构和校验方式。协议公开，谁都可以按它实现客户端或服务端。
-- **Compass 元数据源**：官方按协议维护的清单与种子，覆盖 Minecraft 本体、Fabric、Forge 和 NeoForge。
-- **NodeStone SDK 0.5.0**：启动器接入用的工具链，提供 C ABI 0 动态库，以及 Java、.NET 绑定。
+## 它解决什么问题
 
-## 对玩家意味着什么
+Minecraft 每个版本有几百个文件，分别放在 Mojang 的几个域名下。平常的下载方式是一个地址一个连接，速度看单一来源。NodeStone 把同一个大版本的文件打成一个 BitTorrent v2 种子，客户端下载时可以同时从三类来源取同一份文件：
 
-你用的启动器接入 NodeStone 后，游戏文件可以从其他玩家和镜像源一起下载，速度快时不必全靠官方服务器；清单带签名、文件带哈希，下载结果会逐项校验。
+1. 其他正在运行 NodeStone 客户端的玩家（BT 节点）；
+2. 社区维护的 HTTP 镜像（比如 BMCLAPI）；
+3. Mojang 官方源。
 
-不需要自己装 BT 客户端，也不需要改游戏目录。是否开启上传由启动器决定，SDK 也支持限速和按流量计费网络关闭上传。
+三类来源给出的字节都要按哈希核对，对不上就不会被采用。节点不够的时候，官方源和镜像照常工作，下载不会停在那里等。
 
-想了解自己怎么用，看 [玩家指南](/news/nodestone-for-players)。
+## 怎么用
 
-## 对启动器开发者意味着什么
+- **玩家**：用一个接入了 NodeStone 的启动器或者 [NodeStoneClient](https://github.com/NodeStoneDev/NodeStoneClient) 命令行工具。看[玩家指南](/docs/players)。
+- **启动器作者**：接入 NodeStone SDK。看 [SDK 总览](/docs/sdk) 和[接入步骤](/docs/sdk/integration)。
+- **想自己搭源的人**：看[自建 Compass 源](/docs/providers)。
 
-把 NodeStone SDK 集成进启动器，就能按文件 URL 或 NSFID 下载：SDK 负责拉取并验签清单、展开种子、选择直链或 BT 下载、校验每个文件，并按需驱动做种。
-
-- 先看 [启动器接入](/docs/sdk/integration) 了解调用顺序和最短示例
-- 要自己实现协议或源端，看 [Compass 协议总览](/docs/compass/overview) 和 [协议规范](/docs/compass/protocol)
-
-## 项目结构
-
-| 仓库 | 作用 |
-| --- | --- |
-| [Compass](https://github.com/NodeStoneDev/Compass) | 协议规范、清单与种子结构、打包与部署建议 |
-| [NodeStoneSDK](https://github.com/NodeStoneDev/NodeStoneSDK) | Rust 核心、C ABI 0、Java 与 .NET 绑定 |
-| [HomeSite](https://github.com/NodeStoneDev/HomeSite) | 本站与文档 |
-
-协议与文档按 Apache-2.0 许可发布。
+技术细节放在后面的文档里：协议字段在 [Compass 协议](/docs/compass/protocol)，C 接口在 [C ABI 0 参考](/docs/sdk/c-api)。

@@ -1,0 +1,68 @@
+---
+title: 多提供方聚合、修订号与缓存
+sidebar_position: 0
+synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/multi-provider.md
+synced_commit: bb64a77
+synced_date: 2026-12-26
+---
+
+> 这篇文章同步自 [NodeStoneDev/NodeStoneSDK](https://github.com/NodeStoneDev/NodeStoneSDK) 仓库的 [`docs/design/multi-provider.md`](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/multi-provider.md)（SDK 0.5.0，提交 `bb64a77`）。站内只调整了链接，内容以仓库文件为准。
+
+Compass 客户端可以同时服务多个提供方。每个提供方由命名空间、若干清单来源 URL、一组 minisign 公钥和兼容签名开关组成；提供方之间在修订号、缓存清单与信任根上相互隔离，在查询时按注册顺序合并成一份逻辑清单。公开操作见 [C ABI 0 参考](/docs/sdk/c-api)，存储与下载的协作见 [架构说明](/docs/sdk/architecture)。
+
+## 注册与查询操作
+
+| C ABI 0 操作 | 作用 | 关键规则 |
+| --- | --- | --- |
+| `add_provider` | 注册一个提供方并加入解析顺序 | 同一命名空间只能注册一次；注册时加载该提供方的本地缓存清单，并把当前并集应用到状态库 |
+| `provider_count` | 返回已注册提供方数量 | 包含尚未成功获取清单的提供方 |
+| `provider_at` | 按索引返回提供方配置 | 索引从 0 开始；越界返回 `InvalidArgument` |
+| `providers` | 按注册顺序返回全部提供方配置 | 用于调用方展示命名空间、来源与公钥配置 |
+| `provider_revision` | 返回指定命名空间的修订号 | 未注册或尚无修订记录时返回 `-1` |
+| `local_revision` | 返回当前服务内容的本地修订号 | 取最先注册提供方的修订号，没有提供方时为 `-1`（与单提供方调用方的历史语义一致） |
+| `refresh_manifest` | 强制刷新全部已注册提供方 | 返回刷新后的聚合修订号；任一提供方成功即整体成功 |
+
+`add_provider` 要求：`namespace` 非空且无首尾空白；`urls` 非空、每项为不重复的 `http`/`https` 绝对 URL；`keys` 非空、每项是可解码为 8 字节 key id 与 32 字节公钥的 minisign 公钥且不重复。参数不满足时返回 `InvalidArgument`；命名空间重复同样返回 `InvalidArgument`。
+
+## 信任根与签名隔离
+
+每个提供方只使用自己配置的 `keys` 和 `allow_legacy_signatures` 校验自己的清单，不存在跨提供方借用公钥的路径。签名 key id 必须命中该提供方的一把公钥；`ED` 算法始终可用，兼容算法 `Ed` 仅在该提供方开启 `allow_legacy_signatures` 后接受。清单的 `namespace` 与签名可信注释中的命名空间也必须匹配该提供方配置。
+
+某个提供方的密钥不可用、签名缺失、清单格式不符或修订号回退，不会改变其它提供方已加载的清单与修订号。提供方内的多个清单来源按 URL 顺序尝试，最多 `max_sources_to_try` 个；全部失败才为该提供方记录错误，只要刷新中还有任一其它提供方成功，`refresh_manifest` 仍返回成功，并把失败信息写入该提供方的诊断记录。
+
+## 并集合并规则
+
+`union_manifest` 按提供方注册顺序遍历已加载清单，生成一个供查询、路径解析与状态库使用的聚合视图：
+
+- 身份字段 `filetype`、`namespace_id`、`generatedBy`、`generateDate`、`source_url` 与 `v012` 取第一个已加载清单的值。
+- 聚合 `revision` 取所有已加载提供方修订号的最大值。
+- `raw_kv`、`torrents`、`direct_files` 按键合并，重复键保留最先注册提供方的值，不覆盖也不报冲突。
+- `web_seed_mirrors` 按主机键合并，重复主机保留最先注册提供方的挂载列表。
+- 没有任何已加载清单时聚合结果为空，列表查询返回空列表。
+
+因此最先注册的提供方在同名条目上具有优先级，包括同名哈希的交付方式与直链尺寸。提供方内部清单中的哈希歧义仍按单清单规则拒绝，即同一哈希不能在该提供方的 `torrents` 与 `direct_file` 两个容器中同时出现。
+
+## 修订号隔离与缓存
+
+每个提供方维护独立的 `ProviderState`：配置、最近一次成功解析的清单、修订号、获取时间与最近错误。其清单正文、来源 URL、修订号与获取时间分别保存为状态库元数据 `manifest.<namespace>.json`、`manifest.<namespace>.source_url`、`manifest.<namespace>.revision`、`manifest.<namespace>.fetched_at`。注册提供方时从这些键恢复缓存，命名空间不匹配或无法解析的缓存清单会被清除并记录错误。
+
+回滚下限按提供方判断：刷新某提供方时，仅与该提供方缓存修订号比较，低于缓存修订号的清单来源被拒绝并记录 `RevisionRollback`；修订号相等或更高则接受，成功后提供方修订号取旧值与新值的较大值。一个提供方的高修订号不会放宽或阻断另一个提供方的回滚检查。
+
+聚合结果应用后，状态库全局 `revision`、`revision_fetched_at`、`namespace`、`source_url`、`generate_date` 记录当前并集信息。按需刷新的 TTL 判定使用全局获取时间，`refresh_manifest` 返回聚合后的最高修订号；`local_revision` 读取最先注册提供方的独立修订号，`provider_revision` 读取指定提供方的独立修订号。状态库中的 NSFID 到种子哈希映射按聚合 `raw_kv` 写入，重复 NSFID 更新为并集中优先级更高的目标。
+
+## 并集变更的清理与 prune
+
+每次成功刷新或注册提供方后，聚合清单经 `apply_manifest` 写入状态库。聚合清单不再包含的种子哈希会从种子状态表清除并删除对应缓存 `.torrent` 文件；`raw_kv` 有发布值时按聚合结果整体替换 NSFID 索引；不再出现在任一提供方直链或内嵌 `raw_file` 条目中的 `direct_files_state` 记录会被清理；仍在并集中的哈希保留已有状态。展开状态为 0 但缓存 `.torrent` 存在的种子会在下次解析、批量下载或刷新前重新展开，单个损坏文件只记录警告并跳过。
+
+`prune` 操作先重新计算当前提供方并集并应用一次，然后枚举 `<cache_dir>/.nodestone/torrents/` 下的 `.torrent` 缓存文件：文件名去掉 `.torrent` 并在小写化后仍被状态库识别的保留，其余删除；非 `.torrent` 扩展名不处理。`cache_size` 返回 `<cache_dir>/.nodestone/` 的递归字节数，只读不清理。
+
+## 回退与失败语义
+
+- 完全没有可用清单时，`refresh_manifest` 与按需刷新返回第一个提供方的失败错误。
+- 已有可用清单且全部提供方刷新失败时，只要观察到任一提供方回退失败，最终错误为 `RevisionRollback`；其它来源中断不使调用失败，继续使用旧清单并返回当前最高修订号，同时记录失败冷却与诊断日志。
+- 取消发生在提供方来源尝试、HTTP 请求或条目索引获取过程中时立即返回 `Cancelled`，未完成提供方的状态保持刷新前内容。
+- 刷新只互斥其它刷新操作，不阻塞已加载清单上的查询与直接下载；刷新使用开始时的提供方快照，结果写回原提供方位置。
+- 按需刷新遇到取消、回退或（没有已加载清单时的）错误会直接返回；其它失败且此前已有聚合清单时，客户端继续使用旧清单与缓存，查询可能因真的不存在而返回 `NotFound`。命中缓存行的解析即使遇到回退也返回缓存行，只有取消会中断它。
+
+适用 SDK 0.5.0 · 最后核对 2026-12-22
+
