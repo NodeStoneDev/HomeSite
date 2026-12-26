@@ -53,12 +53,11 @@ export default function About(): ReactNode {
       <header className={styles.hero}>
         <div className={styles.grid} />
         <div className={styles.heroInner}>
-          <p className={styles.eyebrow}>ABOUT</p>
           <h1 className={styles.title}>关于 NodeStone</h1>
           <p className={styles.lead}>
-            NodeStone 是一个开源项目：用一份签名的清单描述 Minecraft 资源，把搬运交给
-            BitTorrent v2 节点网络。它不托管内容，也不绑定启动器——协议、参考实现和这套文档
-            都由 NodeStone 开发组维护，任何人都可以接入、自建镜像源或直接改协议。
+            NodeStone 是一个开源项目。它用一份签名的清单描述 Minecraft 文件在哪里、应该是什么哈希，
+            文件本身由 BitTorrent v2 节点、镜像站和官方源分发。它不托管内容，也不绑定某个启动器。
+            协议、SDK 和这套文档由 NodeStone 开发组维护，按 Apache-2.0 发布。
           </p>
         </div>
       </header>
@@ -90,27 +89,27 @@ export default function About(): ReactNode {
         </section>
 
         <section className={styles.section}>
-          <h2 className={styles.h2}>参与进来</h2>
-          <div className={styles.cards}>
-            <Link className={styles.card} to="/docs/compass/overview">
-              <p className={styles.cardTitle}>读协议</p>
-              <p className={styles.cardText}>
-                从 Compass Protocol 总览开始，理解清单、索引与种子是怎么拼起来的。
-              </p>
-            </Link>
-            <Link className={styles.card} to="/docs/compass/client">
-              <p className={styles.cardTitle}>读客户端实现</p>
-              <p className={styles.cardText}>
-                批量调度、缓存未命中怎么补、WebSeed 地址怎么拼，都在客户端推荐实现里。
-              </p>
-            </Link>
-            <Link className={styles.card} to="/docs/guides/self-hosted-mirror">
-              <p className={styles.cardTitle}>自建镜像源</p>
-              <p className={styles.cardText}>
-                按目录布局发布自己的索引与种子，成为网络里的一个节点。
-              </p>
-            </Link>
-          </div>
+          <h2 className={styles.h2}>从哪里开始</h2>
+          <ul className={styles.links}>
+            <li>
+              <Link to="/docs/compass/protocol">读协议规范</Link>
+              <span>清单格式、签名、种子和镜像的对应规则。</span>
+            </li>
+            <li>
+              <Link to="/docs/sdk/integration">接入 SDK</Link>
+              <span>从一份配置到第一次下载成功。</span>
+            </li>
+            <li>
+              <Link to="/docs/providers">自建 Compass 源</Link>
+              <span>用 MagneticFlux 生成并发布自己的清单。</span>
+            </li>
+            <li>
+              <a href="https://github.com/NodeStoneDev" target="_blank" rel="noreferrer noopener">
+                在 GitHub 上提 issue
+              </a>
+              <span>协议、SDK 和站点的问题都在对应的仓库里讨论。</span>
+            </li>
+          </ul>
         </section>
       </main>
     </Layout>

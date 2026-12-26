@@ -91,7 +91,7 @@ const config: Config = {
     image: 'img/nodestone-social-card.png',
     metadata: [
       {name: 'keywords', content: 'NodeStone, Minecraft, 启动器, BitTorrent v2, P2P, Compass, NCP'},
-      {name: 'description', content: 'NodeStone —— 面向玩家与启动器开发者的 Minecraft 节点分发网络。'},
+      {name: 'description', content: "NodeStone 让 Minecraft 文件同时从玩家节点、镜像和官方源下载，每个文件按哈希核对。"},
     ],
     colorMode: {
       defaultMode: 'light',
@@ -110,8 +110,8 @@ const config: Config = {
       // logo 由 src/theme/Logo 用 NodestoneLogo 组件渲染（矢量），
       // 这里不再配置 logo.src/srcDark 位图。
       items: [
-        {to: '/news/nodestone-for-players', label: '玩家', position: 'left'},
-        {to: '/docs/sdk/integration', label: '启动器开发', position: 'left'},
+        {to: '/docs/players', label: '玩家', position: 'left'},
+        {to: '/docs/sdk', label: '启动器开发', position: 'left'},
         {
           type: 'docSidebar',
           sidebarId: 'guideSidebar',
@@ -139,7 +139,7 @@ const config: Config = {
         {
           title: '玩家',
           items: [
-            {label: '玩家版介绍', to: '/news/nodestone-for-players'},
+            {label: '玩家指南', to: '/docs/players'},
             {label: '常见问题', to: '/docs/faq'},
             {label: '关于 NodeStone', to: '/about'},
           ],
@@ -147,26 +147,27 @@ const config: Config = {
         {
           title: '启动器开发',
           items: [
-            {label: 'SDK 接入', to: '/docs/sdk/integration'},
-            {label: '什么是 NodeStone', to: '/docs/intro'},
-            {label: '总体架构', to: '/docs/architecture'},
+            {label: 'SDK 总览', to: '/docs/sdk'},
+            {label: '启动器接入指南', to: '/docs/sdk/integration'},
+            {label: 'C ABI 参考', to: '/docs/sdk/c-api'},
           ],
         },
         {
           title: 'Compass 协议',
           items: [
-            {label: '协议总览', to: '/docs/compass/overview'},
+            {label: 'Compass 总览', to: '/docs/compass'},
             {label: '协议规范', to: '/docs/compass/protocol'},
             {label: '客户端推荐实现', to: '/docs/compass/client'},
             {label: '服务端推荐实现', to: '/docs/compass/server'},
-            {label: '版本历史', to: '/docs/compass/changelog'},
+            {label: '变更日志', to: '/docs/compass/changelog'},
           ],
         },
         {
           title: '更多',
           items: [
-            {label: '自建镜像源', to: '/docs/guides/self-hosted-mirror'},
+            {label: '自建 Compass 源', to: '/docs/providers'},
             {label: '新闻', to: '/news'},
+            {label: 'GitHub', to: 'https://github.com/NodeStoneDev'},
           ],
         },
       ],
