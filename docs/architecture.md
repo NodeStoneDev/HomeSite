@@ -6,7 +6,7 @@ description: NodeStone 的协议、清单、种子与 SDK 分层，以及一次�
 
 # 总体架构
 
-NodeStone 把「文件在哪里」和「文件怎么传」分开：Compass 负责前者，SDK 负责后者。
+NodeStone 把文件在哪里和文件怎么传分开：Compass 负责前者，SDK 负责后者。
 
 ## 一次下载经过什么
 
