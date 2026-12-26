@@ -96,12 +96,55 @@
 }
 
 .heading {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
   margin: 0 0 1.5rem;
   font-size: clamp(1.6rem, 2.8vw, 2.4rem);
   font-weight: 680;
   letter-spacing: -0.02em;
   line-height: 1.25;
   color: var(--ns-ink);
+}
+
+.headingIcon {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+.pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.5rem, 4vw, 4rem);
+}
+
+.pillarItem {
+  border-top: 1px solid var(--ns-line);
+  padding-top: 1rem;
+}
+
+.pillarItem h3,
+.audienceItem h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.7rem;
+  font-size: 1.18rem;
+  font-weight: 680;
+  color: var(--ns-ink);
+}
+
+.pillarIcon,
+.inlineIcon {
+  width: 1.35em;
+  height: 1.35em;
+}
+
+.pillarItem p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.8;
+  color: var(--ns-ink-soft);
 }
 
 .lead {
@@ -130,6 +173,7 @@
   font-weight: 680;
   color: var(--ns-ink);
 }
+
 
 .audienceText {
   margin: 0 0 0.9rem;
@@ -401,6 +445,12 @@
   color: #f2f5f9;
 }
 
+[data-theme='dark'] .pillarItem h3,
+[data-theme='dark'] .audienceItem h3 {
+  color: #f2f5f9;
+}
+
+[data-theme='dark'] .pillarItem p,
 [data-theme='dark'] .facts dd,
 [data-theme='dark'] .namespaces dd {
   color: #c2cbd9;
@@ -427,6 +477,7 @@
 
   .split,
   .evidence,
+  .pillars,
   .technical {
     grid-template-columns: minmax(0, 1fr);
   }
