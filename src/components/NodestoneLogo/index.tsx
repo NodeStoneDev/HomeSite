@@ -34,7 +34,7 @@ export type NodestoneLogoLayout = 'header' | 'lattice' | 'mark';
  * - `static`：全部定格在终态，不播动画
  * - `idle`：只跑常驻动画（磁石浮动、顶点脉动、外圈流动）
  * - `intro`：入场动画（弦线绘制、交点弹出、顶点偏转）后接常驻动画
- * - `showcase`：关于页大徽标：十角星绕心慢转，弦线与交点反复连接、断开；鼠标经过字标时逐字抖动
+ * - `showcase`：关于页大徽标：十角星绕心慢转，弦线与交点反复连接、断开；鼠标经过单个字符时该字轻微抖动
  */
 export type NodestoneLogoMode = 'static' | 'idle' | 'intro' | 'showcase';
 
@@ -269,7 +269,7 @@ function HeaderArt({
 }): React.ReactNode {
   const textRef = useRef<SVGTextElement>(null);
   const [typedWidth, setTypedWidth] = useState(0);
-  const [letterX, setLetterX] = useState<number[] | null>(null);
+  const [letterBoxes, setLetterBoxes] = useState<{x: number; width: number}[] | null>(null);
 
   const word = WORDMARK.text;
   const showcase = mode === 'showcase';
@@ -300,7 +300,7 @@ function HeaderArt({
     };
   }, [shown]);
 
-  // 展示态把字标拆成单字，才能逐字抖动；位置用同一套字体与字距实测，避免排版走样
+  // 展示态把字标拆成单字并各自配备命中区，才能单独检测、单独抖动；位置与宽度都用同一套字体实测
   useLayoutEffect(() => {
     if (!showcase) {
       return;
@@ -315,14 +315,19 @@ function HeaderArt({
         return;
       }
       try {
-        const xs: number[] = [];
+        const starts: number[] = [];
         for (let i = 0; i < word.length; i += 1) {
-          xs.push(el.getStartPositionOfChar(i).x);
+          starts.push(el.getStartPositionOfChar(i).x);
         }
-        setLetterX(xs);
+        const endX = el.getEndPositionOfChar(word.length - 1).x;
+        const boxes = starts.map((x, i) => ({
+          x,
+          width: (i + 1 < starts.length ? starts[i + 1] : endX) - x,
+        }));
+        setLetterBoxes(boxes.every((box) => box.width > 0) ? boxes : null);
       } catch {
         // 不支持逐字测量的环境保留整词渲染，只是没有抖动效果
-        setLetterX(null);
+        setLetterBoxes(null);
       }
     };
     measureLetters();
@@ -336,7 +341,7 @@ function HeaderArt({
   const shift = typing ? HEADER_CENTER_X - (WORDMARK.x + typedWidth / 2) : 0;
   const cap = WORDMARK.size * CAP_RATIO;
   const artClass = art ? '' : ' ns-hidden';
-  const splitWord = showcase && letterX !== null;
+  const splitWord = showcase && letterBoxes !== null;
 
   return (
     <svg
@@ -359,29 +364,29 @@ function HeaderArt({
       <g
         className={`ns-wordmark-group${typing ? ' ns-typing' : ''}`}
         style={{transform: `translateX(${shift.toFixed(2)}px)`}}>
-        {splitWord && (
-          <>
-            <rect
-              className="ns-word-hit"
-              x={WORDMARK.x - 14}
-              y={WORDMARK.y - 168}
-              width={1310}
-              height={210}
-            />
-            {word.split('').map((letter, i) => (
-              <text
-                key={`${letter}-${i}`}
-                className="ns-wordmark ns-word-letter"
-                style={{'--ns-letter': String(i)} as CSSProperties}
-                x={letterX[i]}
-                y={WORDMARK.y}
-                fontSize={WORDMARK.size}
-                fontWeight={800}>
-                {letter}
-              </text>
-            ))}
-          </>
-        )}
+        {splitWord &&
+          word.split('').map((letter, i) => {
+            const box = letterBoxes[i];
+            return (
+              <g key={`${letter}-${i}`} className="ns-word-letter">
+                <rect
+                  className="ns-letter-hit"
+                  x={box.x}
+                  y={WORDMARK.y - 170}
+                  width={box.width}
+                  height={200}
+                />
+                <text
+                  className="ns-wordmark ns-word-glyph"
+                  x={box.x}
+                  y={WORDMARK.y}
+                  fontSize={WORDMARK.size}
+                  fontWeight={800}>
+                  {letter}
+                </text>
+              </g>
+            );
+          })}
         <text
           ref={textRef}
           className={`ns-wordmark${splitWord ? ' ns-word-measure' : ''}`}
