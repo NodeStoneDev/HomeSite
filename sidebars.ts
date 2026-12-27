@@ -61,6 +61,24 @@ const sidebars: SidebarsConfig = {
       collapsible: false,
       items: ['providers/index', 'providers/magneticflux'],
     },
+    {
+      type: 'category',
+      label: 'Compass 协议',
+      collapsible: true,
+      collapsed: true,
+      items: [
+        'compass/index',
+        'compass/overview',
+        'compass/protocol',
+        'compass/client',
+        'compass/server',
+        'compass/namespaces',
+        'compass/mirrors',
+        'compass/deterministic-packaging',
+        'compass/pending',
+        'compass/changelog',
+      ],
+    },
   ],
 };
 

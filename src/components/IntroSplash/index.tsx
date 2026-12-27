@@ -2,17 +2,45 @@ import {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
 import NodestoneLogo from '@site/src/components/NodestoneLogo';
 import styles from './styles.module.css';
 
-/** 开场动画阶段：起风 → 打字机 → 星图入场 → 飞到顶栏左上角 → 卸载 */
+/** 开场动画阶段：性能探测 → 打字机 → 星图入场 → 飞到顶栏左上角 → 卸载 */
 type Phase = 'boot' | 'typing' | 'logo' | 'fly' | 'done';
+
+type IntroBootState = {
+  show?: boolean;
+  home?: boolean;
+  allowed?: boolean;
+  startedAt?: number;
+  expired?: boolean;
+  fallbackTimer?: number;
+};
+
+declare global {
+  interface Window {
+    __nsIntroBoot?: IntroBootState;
+  }
+}
 
 const WORD_LENGTH = 9; // NODESTONE
 const CHAR_MS = 90;
+/** 探测帧率的时间窗；这段时间遮罩保持不透明，不够流畅就直接收掉 */
 const BOOT_MS = 480;
-/** 褪掉遮罩纸色的时刻：波场第一帧已经画上，越早越像「背景本来就在那儿」 */
-const PAPER_MS = 160;
+/** 褪纸之后隔一小会儿再开始打字，保留「纸色先散、字再出现」的层次 */
+const TYPE_DELAY_MS = 180;
 const HOLD_MS = 300;
 const LOGO_MS = 1350;
 const FLY_MS = 900;
+/** 组件自己的总兜底，比 <head> 里的 9 秒脚本更早触发 */
+const SAFETY_MS = 7000;
+
+// 性能门槛。放宽一点：只有明显低于 25~30fps，或连续卡顿，才判定为「播不流畅」。
+const PROBE_WARMUP_FRAMES = 3;
+const PROBE_MIN_FRAMES = 6;
+const PROBE_AVG_LIMIT_MS = 38;
+const PROBE_SLOW_FRAME_MS = 50;
+const PROBE_SLOW_RATIO = 0.4;
+const PROBE_MAX_CONSECUTIVE_SLOW = 4;
+/** 播放过程中单帧超过这个间隔，说明页面已经明显卡住，立刻收尾而不是僵在半路 */
+const PLAY_STALL_MS = 160;
 
 /**
  * 开场期间要藏起来的外壳。它们是各自独立的兄弟节点，得一起藏、一起淡入，
@@ -31,17 +59,22 @@ export default function IntroSplash(): React.ReactNode {
 
   const boxRef = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
+  const rafRef = useRef<number | null>(null);
   const saved = useRef<SavedStyle[]>([]);
   const appNodes = useRef<HTMLElement[]>([]);
+  const bodyOverflow = useRef<string | null>(null);
+  const finishedRef = useRef(false);
+  const hidAppRef = useRef(false);
+  const listenersCleanupRef = useRef<(() => void) | null>(null);
 
   /** 把某个元素的 style 属性原样存下来，收尾时恢复 */
-  const stash = (el: HTMLElement | null) => {
+  const stash = useCallback((el: HTMLElement | null) => {
     if (el && !saved.current.some((s) => s.el === el)) {
       saved.current.push({el, css: el.getAttribute('style') || ''});
     }
-  };
+  }, []);
 
-  const restore = useCallback(() => {
+  const restoreSaved = useCallback(() => {
     saved.current.forEach(({el, css}) => {
       if (css) {
         el.setAttribute('style', css);
@@ -50,14 +83,67 @@ export default function IntroSplash(): React.ReactNode {
       }
     });
     saved.current = [];
-    document.body?.style.removeProperty('overflow');
-    document.getElementById('ns-intro-boot')?.remove();
+
+    if (bodyOverflow.current !== null) {
+      if (bodyOverflow.current) {
+        document.body.style.overflow = bodyOverflow.current;
+      } else {
+        document.body.style.removeProperty('overflow');
+      }
+      bodyOverflow.current = null;
+    }
+  }, []);
+
+  /** 清掉本次播放留下的定时器、监听与内联样式；不碰 <head> 的兜底和样式标签 */
+  const cleanupRun = useCallback(() => {
+    timers.current.forEach((t) => window.clearTimeout(t));
+    timers.current = [];
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    listenersCleanupRef.current?.();
+    listenersCleanupRef.current = null;
+    restoreSaved();
+  }, [restoreSaved]);
+
+  /** 开场结束后把地址里的锚点重新对齐一次（#start 这种入口用） */
+  const scrollToHash = useCallback(() => {
+    if (!hidAppRef.current) {
+      return;
+    }
+    const hash = window.location.hash;
+    if (!hash || hash === '#') {
+      return;
+    }
+    let id = hash.slice(1);
+    try {
+      id = decodeURIComponent(id);
+    } catch {
+      // 保留原样，让 getElementById 自己判断
+    }
+    window.requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView();
+    });
   }, []);
 
   const finish = useCallback(() => {
-    restore();
+    if (finishedRef.current) {
+      return;
+    }
+    finishedRef.current = true;
+    cleanupRun();
+
+    const state = window.__nsIntroBoot;
+    if (state && typeof state.fallbackTimer === 'number') {
+      window.clearTimeout(state.fallbackTimer);
+      state.fallbackTimer = undefined;
+    }
+    document.getElementById('ns-intro-boot')?.remove();
+
     setPhase('done');
-  }, [restore]);
+    scrollToHash();
+  }, [cleanupRun, scrollToHash]);
 
   const startFly = useCallback(() => {
     // 正文与波场此刻交叉淡入淡出：正文浮起来，波场退到「窗外」的浓度
@@ -71,13 +157,14 @@ export default function IntroSplash(): React.ReactNode {
     const main = nodes.find((el) => el.classList.contains('main-wrapper'));
     if (main) {
       main.style.transform = 'none';
-      // 让首页的分层浮现从这一刻开始计时（纯属性，不碰 <html class>）
-      main.setAttribute('data-ns-reveal', 'true');
     }
 
     const box = boxRef.current;
     const logos = Array.from(document.querySelectorAll<HTMLElement>('.navbar__logo'));
-    const target = logos.find((el) => el.getBoundingClientRect().width > 0);
+    const target = logos.find((el) => {
+      const rect = el.getBoundingClientRect();
+      return rect.width > 1 && rect.height > 1;
+    });
 
     if (!box || !target) {
       finish();
@@ -86,9 +173,30 @@ export default function IntroSplash(): React.ReactNode {
 
     const from = box.getBoundingClientRect();
     const to = target.getBoundingClientRect();
+    if (from.width < 1 || from.height < 1 || to.width < 1 || to.height < 1) {
+      finish();
+      return;
+    }
+
     const scale = to.height / from.height;
     const dx = to.left + to.width / 2 - (from.left + from.width / 2);
     const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+    const reachable =
+      Number.isFinite(scale) &&
+      Number.isFinite(dx) &&
+      Number.isFinite(dy) &&
+      scale > 0.02 &&
+      scale <= 1.5 &&
+      to.left >= -1 &&
+      to.top >= -1 &&
+      to.right <= window.innerWidth + 1 &&
+      to.bottom <= window.innerHeight + 1 &&
+      Math.abs(dx) <= window.innerWidth + from.width &&
+      Math.abs(dy) <= window.innerHeight + from.height;
+    if (!reachable) {
+      finish();
+      return;
+    }
 
     setFlyTransform(
       `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) scale(${scale.toFixed(4)})`,
@@ -97,17 +205,18 @@ export default function IntroSplash(): React.ReactNode {
     timers.current.push(window.setTimeout(finish, FLY_MS + 220));
   }, [finish]);
 
-  // 遮罩就位 + 藏起外壳（遮罩此刻还是不透明的纸色，避免首屏闪出正文；
-  // 等波场画上第一帧后再把纸色褪掉，波场就自然「显影」出来）
+  // 遮罩就位 + 藏起外壳（遮罩此刻还是不透明的纸色，避免首屏闪出正文）；
+  // 探测通过后再褪纸、打字、收尾。整段过程被性能监测、可见性、窗口变化和多重兜底包围。
   useLayoutEffect(() => {
-    // <head> 里的内联脚本正常会在首帧前注入这条样式；没有（被 CSP 拦掉等）就自己补上
-    if (!document.getElementById('ns-intro-boot')) {
-      const style = document.createElement('style');
-      style.id = 'ns-intro-boot';
-      style.textContent = '[data-ns-splash]{display:flex!important}';
-      document.head.appendChild(style);
+    const state = window.__nsIntroBoot;
+    const bootStyle = document.getElementById('ns-intro-boot');
+    if (!state || !state.show || state.expired || !bootStyle || document.hidden) {
+      finishedRef.current = true;
+      setPhase('done');
+      return;
     }
 
+    finishedRef.current = false;
     const nodes = Array.from(document.querySelectorAll<HTMLElement>(APP_SELECTOR));
     appNodes.current = nodes;
     nodes.forEach((el) => {
@@ -125,27 +234,113 @@ export default function IntroSplash(): React.ReactNode {
     if (logo) {
       logo.style.opacity = '0';
     }
-    document.body.style.overflow = 'hidden';
+    if (document.body) {
+      bodyOverflow.current = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+    }
+    hidAppRef.current = true;
+
+    const onVisibility = () => {
+      if (document.hidden) {
+        finish();
+      }
+    };
+    // 开场过程中窗口大小改变、方向旋转、浏览器前进后退，都直接收尾，避免飞错位置
+    const onResize = () => finish();
+    const onPopState = () => finish();
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
+    window.addEventListener('popstate', onPopState);
+    listenersCleanupRef.current = () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('orientationchange', onResize);
+      window.removeEventListener('popstate', onPopState);
+    };
+
+    const probeStart = window.performance.now();
+    let lastFrame = probeStart;
+    let frameCount = 0;
+    let measuredFrames = 0;
+    let totalMs = 0;
+    let slowFrames = 0;
+    let slowStreak = 0;
+    let playing = false;
+
+    const tick = (now: number) => {
+      if (finishedRef.current) {
+        return;
+      }
+      if (!state || state.expired || document.hidden) {
+        finish();
+        return;
+      }
+
+      const dt = now - lastFrame;
+      lastFrame = now;
+
+      if (!playing) {
+        frameCount += 1;
+        if (frameCount > PROBE_WARMUP_FRAMES && dt > 0) {
+          measuredFrames += 1;
+          totalMs += dt;
+          if (dt > PROBE_SLOW_FRAME_MS) {
+            slowFrames += 1;
+            slowStreak += 1;
+          } else {
+            slowStreak = 0;
+          }
+
+          const avg = totalMs / measuredFrames;
+          const slowRatio = slowFrames / measuredFrames;
+          if (
+            (measuredFrames >= 4 && avg > PROBE_AVG_LIMIT_MS) ||
+            (measuredFrames >= 4 && slowRatio > PROBE_SLOW_RATIO) ||
+            slowStreak >= PROBE_MAX_CONSECUTIVE_SLOW
+          ) {
+            finish();
+            return;
+          }
+        }
+
+        if (now - probeStart >= BOOT_MS && measuredFrames >= PROBE_MIN_FRAMES) {
+          playing = true;
+          slowStreak = 0;
+          setBootCleared(true);
+          const typingAt = TYPE_DELAY_MS;
+          const typingEnd = typingAt + WORD_LENGTH * CHAR_MS + HOLD_MS;
+          timers.current.push(window.setTimeout(() => setPhase('typing'), typingAt));
+          timers.current.push(window.setTimeout(() => setPhase('logo'), typingEnd));
+          timers.current.push(window.setTimeout(startFly, typingEnd + LOGO_MS));
+        }
+      } else {
+        if (dt > PLAY_STALL_MS) {
+          finish();
+          return;
+        }
+        if (dt > PROBE_SLOW_FRAME_MS) {
+          slowStreak += 1;
+          if (slowStreak >= PROBE_MAX_CONSECUTIVE_SLOW) {
+            finish();
+            return;
+          }
+        } else {
+          slowStreak = 0;
+        }
+      }
+
+      rafRef.current = window.requestAnimationFrame(tick);
+    };
+
+    rafRef.current = window.requestAnimationFrame(tick);
+    timers.current.push(window.setTimeout(finish, SAFETY_MS));
 
     return () => {
-      timers.current.forEach((t) => window.clearTimeout(t));
-      timers.current = [];
-      restore();
+      // 卸载时只还原，不删 <head> 的样式标签：开发模式下被复查挂载时还要接着用
+      cleanupRun();
     };
-  }, [restore]);
-
-  // 阶段调度
-  useEffect(() => {
-    const at = (ms: number, fn: () => void) => {
-      timers.current.push(window.setTimeout(fn, ms));
-    };
-    const typingEnd = BOOT_MS + WORD_LENGTH * CHAR_MS + HOLD_MS;
-    // 纸色先褪（露出 l9），打字机随后才开始（l1）
-    at(PAPER_MS, () => setBootCleared(true));
-    at(BOOT_MS, () => setPhase('typing'));
-    at(typingEnd, () => setPhase('logo'));
-    at(typingEnd + LOGO_MS, startFly);
-  }, [startFly]);
+  }, [cleanupRun, finish, startFly, stash]);
 
   // 打字机
   useEffect(() => {

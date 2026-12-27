@@ -1,4 +1,4 @@
-/* 首页：hero 两个按钮分流，技术细节只留链接 */
+/* 首页：Hero 两个按钮分流（开始使用）→ 四个特点 → 下载流程 → 技术细节 → 合规说明 */
 
 .hero {
   position: relative;
@@ -56,17 +56,6 @@
   margin-top: 0.5rem;
 }
 
-/* 次按钮：和主按钮同一副骨架，只描边不填色 */
-.secondaryButton {
-  --ts-fill: transparent;
-  --ts-label: var(--ns-ink);
-  box-shadow: inset 0 0 0 1.5px var(--ns-ink);
-}
-
-.secondaryButton:hover {
-  --ts-fill: rgb(34 42 53 / 8%);
-}
-
 .work {
   grid-area: work;
   display: flex;
@@ -79,6 +68,14 @@
   height: auto;
 }
 
+.buttonIcon {
+  width: 1.35em;
+  height: 1.35em;
+  margin-right: 0.35em;
+  vertical-align: -0.18em;
+}
+
+/* 浅色下用上游的半透明纸色；暗色在后面的 [data-theme='dark'] 里压回纸层。 */
 .band,
 .bandAlt {
   padding: clamp(3rem, 6vw, 5.5rem) clamp(1.25rem, 3.8vw, 6rem);
@@ -113,14 +110,6 @@
   height: 1.5em;
 }
 
-.lead {
-  margin: 0 0 2rem;
-  max-width: 62ch;
-  font-size: 1.06rem;
-  line-height: 1.75;
-  color: var(--ns-ink-soft);
-}
-
 .textLink {
   color: var(--ns-accent);
   font-weight: 600;
@@ -132,36 +121,44 @@
   color: var(--ns-ink);
 }
 
-.buttonIcon {
-  width: 1.35em;
-  height: 1.35em;
-  margin-right: 0.35em;
-  vertical-align: -0.18em;
+.features {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(2rem, 4vw, 3.5rem) clamp(2rem, 5vw, 5rem);
 }
 
-.docLinks {
-  list-style: none;
-  margin: 0 0 1.5rem;
-  padding: 0;
-  max-width: 900px;
+.feature {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--ifm-toc-border-color);
 }
 
-.docLinks li {
+.featureTitle {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.9rem;
-  padding: 0.75rem 0;
-  border-top: 1px solid var(--ns-line);
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0 0 0.85rem;
+  font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+  font-weight: 700;
+  color: var(--ns-ink);
 }
 
-.docLinks li:last-child {
-  border-bottom: 1px solid var(--ns-line);
+.featureIcon {
+  width: 1.6em;
+  height: 1.6em;
 }
 
-.docNote {
-  font-size: 0.96rem;
+.featureBody {
+  font-size: 1rem;
+  line-height: 1.85;
   color: var(--ns-ink-soft);
+}
+
+.featureBody p {
+  margin: 0;
+}
+
+.featureBody p + p {
+  margin-top: 0.7rem;
 }
 
 .flow {
@@ -191,6 +188,39 @@
   color: var(--ns-ink);
 }
 
+.lead {
+  margin: 0 0 2rem;
+  max-width: 62ch;
+  font-size: 1.06rem;
+  line-height: 1.75;
+  color: var(--ns-ink-soft);
+}
+
+.docLinks {
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  max-width: 900px;
+}
+
+.docLinks li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.9rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--ns-line);
+}
+
+.docLinks li:last-child {
+  border-bottom: 1px solid var(--ns-line);
+}
+
+.docNote {
+  font-size: 0.96rem;
+  color: var(--ns-ink-soft);
+}
+
 .note {
   margin: 0 0 1.5rem;
   max-width: 68ch;
@@ -199,7 +229,14 @@
   color: var(--ns-ink-soft);
 }
 
-/* 主按钮沿用 taste skill 的 .ts-button 形态，颜色取品牌墨蓝 */
+.lastActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+/* 主按钮形态沿用站点的 .ts-button，颜色取品牌墨蓝。 */
 :global(.ts-button) {
   --ts-fill: var(--ns-ink);
   --ts-label: #ffffff;
@@ -244,27 +281,56 @@
   outline-offset: 3px;
 }
 
-[data-theme='dark'] .hero,
-[data-theme='dark'] .band,
+/* 次按钮：和主按钮同一副骨架，只描边不填色。放在 .ts-button 之后，确保变量覆盖生效。 */
+.secondaryButton {
+  --ts-fill: transparent;
+  --ts-label: var(--ns-ink);
+  box-shadow: inset 0 0 0 1.5px var(--ns-ink);
+}
+
+.secondaryButton:hover {
+  --ts-fill: rgb(34 42 53 / 8%);
+}
+
+[data-theme='dark'] .band {
+  background: var(--ns-veil);
+}
+
 [data-theme='dark'] .bandAlt {
-  background: transparent;
+  background: var(--ns-veil-alt);
 }
 
 [data-theme='dark'] .title,
 [data-theme='dark'] .context,
 [data-theme='dark'] .heading,
+[data-theme='dark'] .featureTitle,
 [data-theme='dark'] .flowStep {
   color: #f2f5f9;
 }
 
-[data-theme='dark'] .lead,
+[data-theme='dark'] .textLink {
+  color: #b9c1dd;
+}
+
+[data-theme='dark'] .textLink:hover {
+  color: #f2f5f9;
+}
+
+[data-theme='dark'] .featureBody,
 [data-theme='dark'] .flow li,
+[data-theme='dark'] .lead,
 [data-theme='dark'] .docNote,
 [data-theme='dark'] .note {
   color: #c2cbd9;
 }
 
+[data-theme='dark'] :global(.ts-button) {
+  --ts-fill: var(--ns-on-dark);
+  --ts-label: var(--ns-dark);
+}
+
 [data-theme='dark'] .secondaryButton {
+  --ts-fill: transparent;
   --ts-label: #f2f5f9;
   box-shadow: inset 0 0 0 1.5px #f2f5f9;
 }
@@ -289,6 +355,10 @@
     margin-top: 1rem;
   }
 
+  .features {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
 }
 
 @media (max-width: 640px) {

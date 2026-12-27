@@ -1,7 +1,7 @@
 .hero {
   position: relative;
   overflow: hidden;
-  padding: 4.5rem 1.5rem 3.5rem;
+  padding: clamp(2.5rem, 5vw, 4.25rem) 1.5rem clamp(3rem, 5vw, 4rem);
   background: linear-gradient(160deg, #f7f9fb 0%, #e6e9ee 100%);
   border-bottom: 1px solid rgb(34 42 53 / 8%);
 }
@@ -20,7 +20,7 @@
       transparent 1px 22px
     ),
     repeating-linear-gradient(-45deg, rgb(100 116 140 / 10%) 0 1px, transparent 1px 22px);
-  mask-image: radial-gradient(circle at 30% 0%, #000 0%, transparent 70%);
+  mask-image: radial-gradient(circle at 50% 20%, #000 0%, transparent 70%);
   pointer-events: none;
 }
 
@@ -35,11 +35,73 @@
 
 .heroInner {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   max-width: 62rem;
   margin: 0 auto;
+  text-align: center;
 }
 
-[data-theme='dark'] .title {
+.logoWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-bottom: 1.75rem;
+}
+
+/* 鼠标靠近时在徽标后面亮起一层很淡的光，配合 NodestoneLogo 的 idle 动画。 */
+.logoWrap::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(80%, 640px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(91 107 168 / 18%) 0%, transparent 68%);
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+}
+
+.logoWrap:hover::before {
+  opacity: 1;
+}
+
+[data-theme='dark'] .logoWrap::before {
+  background: radial-gradient(circle, rgb(148 160 201 / 16%) 0%, transparent 68%);
+}
+
+.logo {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: min(100%, 760px);
+  height: auto;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.logoWrap:hover .logo {
+  transform: scale(1.018);
+}
+
+.eyebrow {
+  margin: 0 0 0.8rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ns-accent);
+}
+
+[data-theme='dark'] .eyebrow {
+  color: #b9c1dd;
+}
+
+.title {
   margin: 0 0 1.1rem;
   font-size: clamp(2rem, 4vw, 2.9rem);
   font-weight: 800;
@@ -52,7 +114,7 @@
 }
 
 .lead {
-  max-width: 44rem;
+  max-width: 48rem;
   margin: 0;
   font-size: 1.02rem;
   line-height: 1.85;
@@ -69,10 +131,6 @@
   padding: 3.5rem 1.5rem 5rem;
 }
 
-.section + .section {
-  margin-top: 3.5rem;
-}
-
 .h2 {
   margin: 0 0 0.7rem;
   font-size: 1.35rem;
@@ -82,120 +140,6 @@
 
 [data-theme='dark'] .h2 {
   color: var(--ns-on-dark);
-}
-
-.sectionLead {
-  max-width: 42rem;
-  margin: 0 0 1.6rem;
-  color: var(--ns-ink-soft);
-  line-height: 1.8;
-}
-
-[data-theme='dark'] .sectionLead {
-  color: #c3ccdd;
-}
-
-.members {
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.member {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-  padding: 1.25rem;
-  background: #fff;
-  border: 1px solid var(--ns-paper-deep);
-  border-radius: 14px;
-  box-shadow: 0 1px 2px rgb(34 42 53 / 6%);
-}
-
-[data-theme='dark'] .member {
-  background: var(--ns-dark);
-  border-color: #26303f;
-  box-shadow: none;
-}
-
-.avatar {
-  position: relative;
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  width: 3.6rem;
-  height: 3.6rem;
-  overflow: hidden;
-  background: linear-gradient(150deg, #e6e9ee, #f7f9fb);
-  border: 1px solid var(--ns-paper-deep);
-  border-radius: 50%;
-}
-
-[data-theme='dark'] .avatar {
-  background: #1f2836;
-  border-color: #33405280;
-}
-
-.avatar img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.avatarFallback {
-  font-size: 1.35rem;
-  font-weight: 800;
-  color: var(--ns-accent);
-}
-
-[data-theme='dark'] .avatarFallback {
-  color: #b9c1dd;
-}
-
-.memberBody {
-  min-width: 0;
-}
-
-.memberName {
-  margin: 0;
-  font-size: 1.08rem;
-  font-weight: 800;
-  color: var(--ns-ink);
-}
-
-[data-theme='dark'] .memberName {
-  color: var(--ns-on-dark);
-}
-
-.memberNote {
-  margin: 0.15rem 0 0.35rem;
-  font-size: 0.86rem;
-  color: #6b7688;
-}
-
-[data-theme='dark'] .memberNote {
-  color: #9aa6ba;
-}
-
-.memberLink {
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--ns-accent);
-  text-decoration: none;
-}
-
-[data-theme='dark'] .memberLink {
-  color: #b9c1dd;
-}
-
-.memberLink:hover {
-  text-decoration: underline;
 }
 
 .links {
@@ -211,11 +155,11 @@
   align-items: baseline;
   gap: 0.25rem 0.9rem;
   padding: 0.75rem 0;
-  border-top: 1px solid var(--ns-line);
+  border-top: 1px solid var(--ifm-toc-border-color);
 }
 
 .links li:last-child {
-  border-bottom: 1px solid var(--ns-line);
+  border-bottom: 1px solid var(--ifm-toc-border-color);
 }
 
 .links a {
@@ -233,6 +177,20 @@
   color: var(--ns-ink-soft);
 }
 
+[data-theme='dark'] .links a {
+  color: #b9c1dd;
+}
+
+[data-theme='dark'] .links a:hover {
+  color: var(--ns-on-dark);
+}
+
 [data-theme='dark'] .links span {
   color: #c3ccdd;
+}
+
+@media (max-width: 640px) {
+  .main {
+    padding-top: 2.75rem;
+  }
 }

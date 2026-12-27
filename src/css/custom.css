@@ -240,8 +240,8 @@ blockquote {
 }
 
 /* 全站默认铺一层半透明纸，磁感线波场透上来只有很淡的一层。
-   首页 hero 是一扇窗（body:has([data-ns-hero])），整页纸交给各 section 自己铺，
-   这样 hero 才能以全强度看见波场。 */
+   首页 hero 是一扇窗（data-ns-hero），波场在那里以全强度透上来；
+   首页其余 section 各自铺纸，避免正文直接压在动画上。 */
 .main-wrapper {
   background: var(--ns-veil);
 }
@@ -278,6 +278,16 @@ body:has([data-ns-hero]) .main-wrapper {
   margin-top: 1.5rem;
 }
 
+/* ---------- 新闻（博客） ---------- */
+
+.blog-list-page article header h2,
+.blog-post-page article header h1 {
+  letter-spacing: -0.02em;
+}
+
+article .avatar__name {
+  font-weight: 700;
+}
 
 /* ---------- 杂项 ---------- */
 
