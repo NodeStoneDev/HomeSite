@@ -1,14 +1,11 @@
 ---
 title: 常见问题
-sidebar_position: 9
 description: 关于 NodeStone 的下载来源、校验、上传和接入方式的常见问题。
 ---
 
-# 常见问题
-
 ## NodeStone 是下载站吗？
 
-不是。它不托管文件。官方维护的 [Compass](/docs/compass/overview) 是一份签名清单，告诉客户端某个文件可以从哪些地方取、取回来应该是什么哈希。文件本身来自 Mojang 官方源、社区镜像和正在做种的其他玩家。
+不是。它不托管文件。它维护的是一份签名清单，告诉客户端某个文件可以从哪些地方取、取回来应该是什么哈希。文件本身来自 Mojang 官方源、社区镜像和正在做种的其他玩家。
 
 ## 没有 BT 节点时还能下载吗？
 
@@ -28,12 +25,12 @@ description: 关于 NodeStone 的下载来源、校验、上传和接入方式�
 
 ## 我是启动器作者，接入要多少工作量？
 
-核心是一个动态库加一份配置。配置里写明缓存目录、下载目录、Compass 源地址和公钥，然后用 `download_files` 这样的操作按地址请求文件。步骤见[启动器接入指南](/docs/sdk/integration)，接口细节见 [C ABI 0 参考](/docs/sdk/c-api)。Java 和 .NET 有现成绑定。
+核心是一个动态库加一份配置。配置里写明缓存目录、下载目录、源地址和公钥，然后用 `download_files` 这样的操作按地址请求文件。步骤见[启动器接入指南](/docs/sdk/integration)，接口细节见 [C ABI 0 参考](/docs/sdk/c-api)。Java 和 .NET 有现成绑定。
 
-## 协议能改吗？
+## SDK 能改吗？
 
-协议规范和 SDK 都是 Apache-2.0。你可以按规范自己实现客户端或者服务端，也可以在 [Compass 仓库](https://github.com/NodeStoneDev/Compass) 提 issue 讨论改动。已知没有定论的问题列在[待解决问题](/docs/compass/pending)。
+SDK 按 Apache-2.0 发布，可以在 [NodeStoneSDK 仓库](https://github.com/NodeStoneDev/NodeStoneSDK)提 issue 或者直接改。已知没有定论的问题列在[路线图](/docs/sdk/internals/roadmap)。
 
 ## 自建源需要什么？
 
-最省事的做法是跑 [MagneticFlux](/docs/providers/magneticflux)：一个 Go 程序，定时拉 Mojang 的版本清单，打包、签名、发布到本地目录或 S3 兼容的存储。详细介绍见[自建 Compass 源](/docs/providers)。
+跑 [MagneticFlux](/docs/providers/magneticflux)：一个 Go 程序，定时拉 Mojang 的版本清单，打包、签名、发布到本地目录或 S3 兼容的存储。详细介绍见[自建源](/docs/providers)。

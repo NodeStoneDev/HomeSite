@@ -1,12 +1,8 @@
 ---
 title: HTTP Web Seed 下载调度器（试验）
-sidebar_position: 0
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/download-scheduler.md
-synced_commit: bb64a77
 synced_date: 2026-12-26
 ---
-
-> 这篇文章同步自 [NodeStoneDev/NodeStoneSDK](https://github.com/NodeStoneDev/NodeStoneSDK) 仓库的 [`docs/design/download-scheduler.md`](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/download-scheduler.md)（SDK 0.5.0，提交 `bb64a77`）。站内只调整了链接，内容以仓库文件为准。
 
 本文记录 Nodestone 为 HTTP web seed 增加的第一版速率感知调度器。它只在 libtorrent fork 中生效，不改变普通 BitTorrent peer、tracker、DHT 或非 Nodestone web seed 的行为。当前仍是试验实现，尚未暴露新的 SDK 选项。
 
@@ -98,5 +94,8 @@ fork 已有的 `check_web_seed_stalls()` 在调度器接入后对 `ns_lane_group
 ```bashcmake -S _toolchain/libtorrent-sched -B _toolchain/lt-sched-build -G Ninja \  -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=_toolchain/libtorrent-sched-install \  -DBUILD_SHARED_LIBS=ON -Dwebtorrent=OFF -Dbuild_tests=OFF -Dbuild_examples=OFF \  -Dbuild_tools=OFF -Dpython-bindings=OFFcmake --build _toolchain/lt-sched-buildcmake --install _toolchain/lt-sched-build```
 随后设置 `NODESTONE_LIBTORRENT_PREFIX` 指向安装前缀构建 SDK 和 Client。注意 Windows 上从工作区启动的进程可能因沙箱限制无法读取系统证书/写入 `D:/tmp`；复现真实下载时把可执行文件与 DLL 复制到可写目录（例如 `D:/tmp/nodestone-sched-bin`）运行。
 
-适用 SDK 0.5.1-pre.2 开发分支 · 最后核对 2026-12-23
+适用 SDK 0.5.1 · 最后核对 2026-12-26
 
+---
+
+原文：[docs/design/download-scheduler.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/download-scheduler.md)，同步于 2026-12-26。站内只调整了链接。

@@ -1,12 +1,8 @@
 ---
-title: Asynchronous jobs (C ABI)
-sidebar_position: 0
+title: 异步任务（C ABI）
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/async-api.md
-synced_commit: bb64a77
 synced_date: 2026-12-26
 ---
-
-> 这篇文章同步自 [NodeStoneDev/NodeStoneSDK](https://github.com/NodeStoneDev/NodeStoneSDK) 仓库的 [`docs/async-api.md`](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/async-api.md)（SDK 0.5.0，提交 `bb64a77`）。站内只调整了链接，内容以仓库文件为准。
 
 `nodestone_job_*` runs one operation JSON envelope on a background thread. It
 is the C ABI foundation for asynchronous bindings; the synchronous
@@ -77,3 +73,6 @@ is the C ABI foundation for asynchronous bindings; the synchronous
   interface for bindings or custom integrations that need explicit polling,
   wait timeouts, or worker cancellation.
 
+---
+
+原文：[docs/async-api.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/async-api.md)，同步于 2026-12-26。站内只调整了链接。
