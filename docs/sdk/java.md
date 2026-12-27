@@ -1,12 +1,8 @@
 ---
-title: Nodestone Client SDK — Java 绑定
-sidebar_position: 0
+title: Java 绑定
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/bindings/java/README.md
-synced_commit: bb64a77
-synced_date: 2026-12-26
+synced_date: 2026-12-27
 ---
-
-> 这篇文章同步自 [NodeStoneDev/NodeStoneSDK](https://github.com/NodeStoneDev/NodeStoneSDK) 仓库的 [`bindings/java/README.md`](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/bindings/java/README.md)（SDK 0.5.0，提交 `bb64a77`）。站内只调整了链接，内容以仓库文件为准。
 
 ## 1. 产物与安装
 
@@ -159,3 +155,6 @@ native 库加载顺序：`-Dnodestone.jni.path=/绝对路径/nodestone_jni.dll`�
 
 适用 SDK 0.5.0（C ABI 0） · 最后核对 2026-12-22
 
+---
+
+原文：[bindings/java/README.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/bindings/java/README.md)，同步于 2026-12-27。站内只调整了链接。

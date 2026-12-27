@@ -1,16 +1,12 @@
 ---
-title: MagneticFlux
-sidebar_position: 0
+title: MagneticFlux 使用说明
 synced_from: https://github.com/NodeStoneDev/MagneticFlux/blob/main/README.md
-synced_commit: 317b1b6
 synced_date: 2026-12-25
 ---
 
-> 这篇文章同步自 [NodeStoneDev/MagneticFlux](https://github.com/NodeStoneDev/MagneticFlux) 仓库的 [`README.md`](https://github.com/NodeStoneDev/MagneticFlux/blob/main/README.md)（提交 `317b1b6`）。站内只调整了链接，内容以仓库文件为准。
-
 A Compass Provider —— 基于 [NodeStone Compass Protocol (NCP)](https://github.com/NodeStoneDev/Compass) 规范开发的 Go 语言 Provider 服务端实现。
 
-## 核心特性
+### 核心特性
 
 1. **Mojang 官方源定时轮询与多维版本白名单**：
    * 轮询 `version_manifest_v2.json`，支持按版本类型（`allow_types`）、大版本前缀（`major_versions`，自动归并为 `minecraft-<major>-full`）、精确小版本（`exact_versions`）以及每个大版本最多打包数量（`max_versions_per_major`）控制打包规模。
@@ -49,12 +45,12 @@ A Compass Provider —— 基于 [NodeStone Compass Protocol (NCP)](https://gith
 
 ---
 
-## 目录结构
+### 目录结构
 
 ```text├── cmd/provider/main.go            # CLI 入口、定时轮询守护进程与内置 HTTP Delivery 服务├── configs/config.example.json     # 完整配置文件模板├── configs/config.controlplane.example.json # 控制平面配置模板（仅 S3/R2 桶；也作为托管模式写入 Worker 的机器配置种子）├── configs/config.modloader-fabric.example.json   # modloader_fabric 配置模板├── configs/config.modloader-forge.example.json    # modloader_forge 配置模板├── configs/config.modloader-neoforge.example.json # modloader_neoforge 配置模板├── internal/│   ├── config/                     # 配置结构体加载与校验│   ├── controlplane/               # Worker HTTP 客户端（bootstrap/锁/心跳/签名/完成/状态）│   ├── modloader/                  # Fabric/Forge/NeoForge 种子解析、热门版本选择与确定性描述│   ├── mojang/                     # Mojang 轮询、白名单过滤、依赖解析与并发缓存下载引擎│   ├── norm/                       # RFC 3986 URL 规范化与 NSFID (url:<Base64> / sha256:<Hex>) 编码│   ├── packer/                     # BitTorrent v2 (BEP-52) Merkle 树、Bencode 与种子构建器│   ├── protocol/                   # 多协议版本模块化接口 (/v011, /v010 ...)│   │   ├── protocol.go             # VersionBuilder 接口、BuildContext、SideObject│   │   ├── objects.go              # v010/v011 共享的对象路径、URL 与磁力链接构造│   │   ├── v011/                   # NCP v0.11.0 实现（nsci 外置 + assets.direct_file）│   │   ├── v010/                   # NCP v0.10.0 实现（内联 raw_kv，兼容保留）│   │   ├── v012/                   # NCP v0.12.0 实现（web_seed_mirrors + 确定性打包）│   ├── publisher/                  # 多存储桶差异化发布驱动 (Local Directory + S3 V4)│   ├── service/                    # 轮询-下载-打包-签名-多桶分发全链路编排服务│   ├── signer/                     # 纯 Go Minisign 密钥生成、签名与验签实现│   └── state/                      # 本地持久化状态与文件 Merkle 缓存管理├── Dockerfile                      # 多阶段构建 Docker 镜像├── docker-compose.yml              # 本地签名模式部署编排├── docker-compose.controlplane.yml # 本地配置的 Worker 控制平面模式编排（仅 /healthz）└── docker-compose.managed.yml      # token-only 托管模式编排（无 configs 卷、无 S3 环境变量）```
 ---
 
-## Mod-loader 命名空间
+### Mod-loader 命名空间
 
 MagneticFlux 可以为 Fabric、Forge 与 NeoForge 各运行一个独立 Provider；每个 Provider
 只维护自己的命名空间、revision 与上游镜像表：
@@ -98,11 +94,11 @@ Provider 应使用各自的 `storage.cache_dir`、`storage.state_file` 与输出
 
 ---
 
-## Docker 部署指南
+### Docker 部署指南
 
-### 1. 准备配置文件
+#### 1. 准备配置文件
 
-```bashcp configs/config.example.json configs/config.jsoncp .env.example .env          # 填 R2_/S3_ 凭据与 MF_UID/MF_GID；.env 已在 .gitignore 里# 按需修改 configs/config.json 中的 whitelist、piece_length 以及 buckets 的 public_base_url```
+```bashcp configs/config.example.json configs/config.jsoncp .env.example .env          # 填 R2_/S3_ 凭据与 MF_UID/MF_GID；.env 已在 .gitignore 里## 按需修改 configs/config.json 中的 whitelist、piece_length 以及 buckets 的 public_base_url```
 `.env` 不会被提交（`.gitignore` 里已有该行），仓库只提供 `.env.example`。`docker compose` 会自动读取同目录的 `.env`；直接 `docker run` 时用 `-e` 或 `--env-file` 传同样的变量。buckets 的 `access_key_env`/`secret_key_env` 指的是**环境变量名**，不是密钥本身——配置文件里不会出现明文凭据。
 
 > 配置文件缺失时服务会直接退出，不再回落到内置默认配置——默认配置对应全量 Mojang 目录（约 900 个版本、上百 GiB），静默回落在容器里表现为「启动成功但疯狂下载」。
@@ -124,7 +120,7 @@ Provider 应使用各自的 `storage.cache_dir`、`storage.state_file` 与输出
 * 内置 HTTP 服务只用于本地验证；生产请把 `http_listen` 改到 `127.0.0.1:8080` 或用反代挡在前面——它没有任何鉴权。
 * `mojang.max_attempts`（默认 `5`，`1..20`）与 `mojang.stall_timeout`（默认 `60s`，`5s..10m`）见下一节；`mojang.request_timeout`（默认 `60s`）现在只作用于**文档类**请求（版本清单、单个版本的 JSON），不再限制大文件下载的总时长。
 
-### 下载重试与超时
+#### 下载重试与超时
 
 `0.1.1` 及更早版本的下载器有一个会在大文件上必然触发的缺陷：`http.Client` 设了 60 秒**总额**超时，而它覆盖整个 body 读取。`client.jar` 动辄 30 MB 以上，于是每次都在第 60 秒被砍掉，重试三次后整轮失败——日志表现为 `failed after 3 attempts: context deadline exceeded`，看起来像网络问题，实际上是超时模型错了。
 
@@ -138,7 +134,7 @@ Provider 应使用各自的 `storage.cache_dir`、`storage.state_file` 与输出
 
 判据是「有没有进展」，不是「花了多久」：这正是 30 MB 的 jar 与 3 KB 的清单需要的不同规则。
 
-### Provider 取数镜像回退
+#### Provider 取数镜像回退
 
 `packer.web_seed_mirrors` 除了发布进 NSCL 供客户端使用，也用于 Provider 自己向上游取数：
 
@@ -161,12 +157,12 @@ Provider 应使用各自的 `storage.cache_dir`、`storage.state_file` 与输出
   以及 Download Engine 的文档、manifest、批量下载与 mod-loader 种子文件下载；错误信息会列出
   尝试过的候选，便于排查。引擎与 mod-loader 客户端共享同一份 host 降级状态。
 
-### 2. 启动容器
+#### 2. 启动容器
 
 ```bashdocker compose up -d --build```
 `Dockerfile` 用两个 build arg 标识镜像：
 
-```bash# GO_VERSION 是构建用的工具链，必须 >= go.mod 的 go 指令（语言下限，当前 1.22）；# 默认取当前稳定版（见 Dockerfile）。标准库会被静态链进二进制，用旧小版本构建等于# 把那个小版本的 net/http、crypto/x509 公告一起发布出去。docker build --build-arg GO_VERSION=1.27 \             --build-arg VERSION="$(git describe --tags --always --dirty)" \             -t magneticflux:local .```
+```bash## GO_VERSION 是构建用的工具链，必须 >= go.mod 的 go 指令（语言下限，当前 1.22）；## 默认取当前稳定版（见 Dockerfile）。标准库会被静态链进二进制，用旧小版本构建等于## 把那个小版本的 net/http、crypto/x509 公告一起发布出去。docker build --build-arg GO_VERSION=1.27 \             --build-arg VERSION="$(git describe --tags --always --dirty)" \             -t magneticflux:local .```
 镜像自带的 `HEALTHCHECK` 会请求 `/healthz`：发布未完成或上一次发布失败时容器直接进入 `unhealthy`，避免「容器是绿的但 CDN 上还是旧清单」。要可复现构建，请把基础镜像按 digest 固定（`golang:1.22-alpine@sha256:...`）。
 
 * 密钥的生成与存放见下面的「私钥放在数据卷之外」：私钥不在数据卷里，且以只读方式挂进来。
@@ -177,7 +173,7 @@ Provider 应使用各自的 `storage.cache_dir`、`storage.state_file` 与输出
   * 入口索引文档（v0.11 外置，文件名即其自身内容的 SHA-256，同样共享）：`http://<your-host>:8080/assets/nsci/<sha256>.json`——具体哈希由 `latest.json` 的 `nsci` 字段给出，不需要手工拼接。
   * 独立单文件（同样按 SHA-256 命名，无扩展名）：`http://<your-host>:8080/assets/files/<sha256>`——哈希取自 `assets.direct_file` 的 Key。
 
-### 3. 私钥放在数据卷之外
+#### 3. 私钥放在数据卷之外
 
 示例配置把私钥放在 `/app/keys/minisign.key`，`docker-compose.yml` 用 `./keys:/app/keys:ro` 把它**只读**挂进来，并设 `"auto_generate": false`。三条理由：
 
@@ -187,7 +183,7 @@ Provider 应使用各自的 `storage.cache_dir`、`storage.state_file` 与输出
 
 首次生成，两种等价做法，任选其一：
 
-```bash# A. 用本地编译好的二进制（最可控，普通用户即可完成）go build -o magneticflux ./cmd/provider./magneticflux -keygen ./keys/minisign.key# B. 用容器跑一次。注意要临时把 ./keys 从只读改成可写，否则 -keygen 会失败mkdir -p keysdocker compose run --rm -v ./keys:/app/keys magneticflux -keygen /app/keys/minisign.key```
+```bash## A. 用本地编译好的二进制（最可控，普通用户即可完成）go build -o magneticflux ./cmd/provider./magneticflux -keygen ./keys/minisign.key## B. 用容器跑一次。注意要临时把 ./keys 从只读改成可写，否则 -keygen 会失败mkdir -p keysdocker compose run --rm -v ./keys:/app/keys magneticflux -keygen /app/keys/minisign.key```
 B 方案生成的文件属主是容器内的 uid（默认 `100`）。宿主机上不需要读它；若确实要读（例如备份），用 `sudo` 或 `sudo chown -R "$(id -u):$(id -g)" keys`。
 
 把 `keys/minisign.key.pub` 里那一行 `RW...` 发给客户端配置 `provider.minisign_keys`。之后任何时候都可以核对身份是否被换过：
@@ -195,10 +191,10 @@ B 方案生成的文件属主是容器内的 uid（默认 `100`）。宿主机�
 ```bashdocker compose run --rm magneticflux -keycheck```
 **从旧部署迁移**（密钥原本在 `./data/keys/`）：
 
-```bashmkdir -p keysmv data/keys/minisign.key data/keys/minisign.key.pub keys/sudo chown -R 100:101 keys# 然后把 config.json 的 minisign 改成：#   "private_key_path": "/app/keys/minisign.key",#   "auto_generate": falsedocker compose up -d```
+```bashmkdir -p keysmv data/keys/minisign.key data/keys/minisign.key.pub keys/sudo chown -R 100:101 keys## 然后把 config.json 的 minisign 改成：##   "private_key_path": "/app/keys/minisign.key",##   "auto_generate": falsedocker compose up -d```
 现有 `state.json` 里固定了公钥，所以换路径不影响身份；`-keycheck` 会告诉你 `state: matches the pinned key`。如果它报 `signing key changed`，说明你将用一把与已发布清单不同的密钥签名——先停下，把原来的私钥找回来。
 
-### 4. 目录权限（bind mount 必读）
+#### 4. 目录权限（bind mount 必读）
 
 容器里的进程不是 root：镜像内固定 `uid 100 / gid 101`。而 `./data:/app/data` 这样的 bind mount 会让容器看到**宿主目录的属主**，于是在宿主机上 `data/` 属于 `ubuntu`(1000) 时，容器写不进去——表现就是启动即退出：
 
@@ -221,7 +217,7 @@ B 方案生成的文件属主是容器内的 uid（默认 `100`）。宿主机�
 
 ---
 
-## Worker 控制平面模式
+### Worker 控制平面模式
 
 `control_plane.enabled=true` 时，Provider 与 Worker 的分工是：
 
@@ -232,7 +228,7 @@ B 方案生成的文件属主是容器内的 uid（默认 `100`）。宿主机�
 
 Provider **不需要也不应该持有 Minisign 私钥**；私钥只存在 Worker secret 中。Provider 配置 `control_plane.public_key` 用于本地复核 Worker 返回的签名，并固定写入 `state.json`（与本地签名模式相同的防换钥检查）。
 
-### Token-only 托管模式（推荐，`docker-compose.managed.yml`）
+#### Token-only 托管模式（推荐，`docker-compose.managed.yml`）
 
 这是“只需要一个 token 就能完整部署”的模式：Provider 不挂载 `config.json`，也不需要 `S3_*` 环境变量，只配置 `MAGNETICFLUX_TOKEN`（`MAGNETICFLUX_CONTROL_PLANE_URL` 可选，默认 `https://flux.nodest.one`）。
 
@@ -245,7 +241,7 @@ Provider **不需要也不应该持有 Minisign 私钥**；私钥只存在 Worke
 * **检查/调试**：`docker compose -f docker-compose.managed.yml run --rm magneticflux -managed -keycheck` 会通过 bootstrap 获取公钥并与 `state.json` 中固定的公钥核对；`/healthz` 仍在容器内 8080 端口提供。单次同步可加 `-once`（与 `-force-publish` 组合使用需谨慎）。
 * **兼容性**：下方“本地配置模式”完整保留。`docker-compose.controlplane.yml`（挂载 `config.json` 并从 `.env` 读取 `S3_*`）和本地签名模式的 `docker-compose.yml` 都不受影响；只有显式 `-managed` / `MAGNETICFLUX_MANAGED=1`，或默认配置路径缺失且设置了 `MAGNETICFLUX_TOKEN` 时才会进入托管模式。
 
-### 本地配置模式（兼容，保留）
+#### 本地配置模式（兼容，保留）
 
 从 `configs/config.controlplane.example.json` 复制 `configs/config.json`，关键差异：
 
@@ -254,31 +250,31 @@ Provider **不需要也不应该持有 Minisign 私钥**；私钥只存在 Worke
 * 只能启用 `s3` 桶；`local` 桶需删除或设 `enabled: false`。`http_serve_dir` 留空时内置 HTTP 服务只提供 `/healthz`，不再提供静态投递。
 * `minisign` 块保留 `auto_generate: false` 即可，不需要 `private_key_path`；`-keycheck` 在控制平面模式下打印并核对 `control_plane.public_key` 与 state 中固定的公钥。
 
-### 本地配置模式部署（ali121 示例）
+#### 本地配置模式部署（ali121 示例）
 
-```bashmkdir -p /home/admin/apps/MagneticFlux /home/admin/apps_data/MagneticFlux/data# 把仓库放到 /home/admin/apps/MagneticFlux，将 config.controlplane.example.json 复制为 configs/config.jsonmkdir -p configscp configs/config.controlplane.example.json configs/config.jsoncat > .env <<'EOF'MF_UID=$(id -u)MF_GID=$(id -g)MF_HOST_CONFIG_DIR=/home/admin/apps/MagneticFlux/configsMF_HOST_DATA_DIR=/home/admin/apps_data/MagneticFlux/dataS3_ACCESS_KEY=...S3_SECRET_KEY=...MAGNETICFLUX_TOKEN=...EOFchmod 600 .env# 首次接管或强制修复时使用；正常运行不加 -force-publishdocker compose -f docker-compose.controlplane.yml run --rm magneticflux -once -force-publishdocker compose -f docker-compose.controlplane.yml up -d --build```
+```bashmkdir -p /home/admin/apps/MagneticFlux /home/admin/apps_data/MagneticFlux/data## 把仓库放到 /home/admin/apps/MagneticFlux，将 config.controlplane.example.json 复制为 configs/config.jsonmkdir -p configscp configs/config.controlplane.example.json configs/config.jsoncat > .env <<'EOF'MF_UID=$(id -u)MF_GID=$(id -g)MF_HOST_CONFIG_DIR=/home/admin/apps/MagneticFlux/configsMF_HOST_DATA_DIR=/home/admin/apps_data/MagneticFlux/dataS3_ACCESS_KEY=...S3_SECRET_KEY=...MAGNETICFLUX_TOKEN=...EOFchmod 600 .env## 首次接管或强制修复时使用；正常运行不加 -force-publishdocker compose -f docker-compose.controlplane.yml run --rm magneticflux -once -force-publishdocker compose -f docker-compose.controlplane.yml up -d --build```
 * 数据目录默认 `./data` 挂载到 `/app/data`；生产部署按 `MF_HOST_DATA_DIR` 指向 `/home/admin/apps_data/MagneticFlux/data`（配置目录同理可用 `MF_HOST_CONFIG_DIR`）。首次全量构建会下载全部白名单版本；在 2 vCPU / 1.6 GiB 主机上示例把 `mojang.concurrency` 降到 8，若出现内存压力可进一步降到 4。**不要**为了省资源缩小 whitelist：清单只描述白名单内的版本，缩小会让已有版本从新清单中消失。
 * `docker-compose.controlplane.yml` 不发布 8080 端口；容器健康检查请求 `http://127.0.0.1:8080/healthz`。需要查看状态时在容器内执行 `wget -qO- http://127.0.0.1:8080/healthz`。
 * `.env` 与 `configs/config.json` 不要提交进 Git；本模式中 `S3_*` 仍用于 Provider 直接上传不可变对象，`MAGNETICFLUX_TOKEN` 只用于 Worker API。托管模式见上一节。
 * 首次启动前必须让 Worker D1 的 revision 不低于线上现有 `latest.json` 的 revision（见 Worker 仓库的 `scripts/bootstrap.mjs`）；不允许把 D1 重置为 0。Worker 已发布某 revision 后不能回退，局部上传失败时保持 pending，由后续更高 revision 修复。
 * 迁移用的 `can_force` token 只在首次接管/修复时需要；接管完成后应换成普通 token 或关闭该机器的 force 权限。
 
-### Worker 端约定
+#### Worker 端约定
 
 Worker 仓库（`NodeStoneDev/MagneticFluxWorker`）提供 D1 迁移、机器 token 管理（`scripts/machine.mjs`，明文 token 只显示一次）与 `bootstrap` 脚本。API 为 `/v1/locks/{acquire,heartbeat,release,complete}`、`/v1/sign`、`/v1/status` 与 `/healthz`；错误码包括 `lock_held`、`already_published`、`stale_revision`、`lease_lost`、`publish_in_progress`、`publish_commit_failed`、`r2_write_failed` 等。Provider 对 `lock_held` / `already_published` 视为正常等待，对 `lease_lost` / `revision_mismatch` 立即取消当前租约上下文，对 5xx 的签名/完成请求做有限重试；`r2_write_failed` 与 `publish_commit_failed` 不会盲目重试完成请求（可能已写入部分指针），需按 Worker 运维说明处理后重试。
 
 ---
 
-## 本地编译与命令行参数
+### 本地编译与命令行参数
 
 `go.mod` 里的 `go 1.22` 是**语言下限**，不是要发货的工具链：标准库会被静态链进二进制，用旧的小版本构建等于把那个小版本的 `net/http`、`crypto/x509` 公告一起发出去。CI 因此分两路——`1.22.x` 只验证下限仍可编译，其余 job（测试、fuzz、lint、govulncheck）跑 `stable`；Docker 镜像的 `GO_VERSION` 默认取当前版本（见 Dockerfile 注释）。
 
-```bash# 运行全部单元测试与端到端测试go test -v ./...# 一条命令跑 CI 同款门禁（gofmt 检查 + go vet + go test）make verify# 其他常用目标：make build / make race / make cover / make lint / make vuln / make keys / make docker# 编译二进制文件go build -o magneticflux ./cmd/provider# 手动生成一对新的 Minisign 密钥./magneticflux -keygen ./keys/minisign.key# 目标路径已存在时会被拒绝；确实要覆盖旧密钥再加 -keygen-force（旧私钥会被销毁，# 客户端在拿到新公钥之前会拒收所有新签名）# 打印当前签名密钥的 key id 与指纹，并核对它是否与 state.json 里固定的公钥一致（不一致退出码为 1）./magneticflux -config ./configs/config.json -keycheck# 单次执行一轮轮询、打包、签名与发布后退出（适合 Cron 或 CI 调试）./magneticflux -config ./configs/config.example.json -once# 常驻守护进程运行./magneticflux -config ./configs/config.json# token-only 托管模式（不读本地 config；从 Worker 获取完整配置与 S3 凭据）MAGNETICFLUX_TOKEN=... ./magneticflux -managed# 托管模式单次同步 / 密钥核对（也可在 docker-compose.managed.yml 中加 -once / -keycheck）MAGNETICFLUX_TOKEN=... ./magneticflux -managed -onceMAGNETICFLUX_TOKEN=... ./magneticflux -managed -keycheck# 打印构建版本（发布产物由 -ldflags "-X main.version=..." 注入，未注入时为 dev）./magneticflux -version```
+```bash## 运行全部单元测试与端到端测试go test -v ./...## 一条命令跑 CI 同款门禁（gofmt 检查 + go vet + go test）make verify## 其他常用目标：make build / make race / make cover / make lint / make vuln / make keys / make docker## 编译二进制文件go build -o magneticflux ./cmd/provider## 手动生成一对新的 Minisign 密钥./magneticflux -keygen ./keys/minisign.key## 目标路径已存在时会被拒绝；确实要覆盖旧密钥再加 -keygen-force（旧私钥会被销毁，## 客户端在拿到新公钥之前会拒收所有新签名）## 打印当前签名密钥的 key id 与指纹，并核对它是否与 state.json 里固定的公钥一致（不一致退出码为 1）./magneticflux -config ./configs/config.json -keycheck## 单次执行一轮轮询、打包、签名与发布后退出（适合 Cron 或 CI 调试）./magneticflux -config ./configs/config.example.json -once## 常驻守护进程运行./magneticflux -config ./configs/config.json## token-only 托管模式（不读本地 config；从 Worker 获取完整配置与 S3 凭据）MAGNETICFLUX_TOKEN=... ./magneticflux -managed## 托管模式单次同步 / 密钥核对（也可在 docker-compose.managed.yml 中加 -once / -keycheck）MAGNETICFLUX_TOKEN=... ./magneticflux -managed -onceMAGNETICFLUX_TOKEN=... ./magneticflux -managed -keycheck## 打印构建版本（发布产物由 -ldflags "-X main.version=..." 注入，未注入时为 dev）./magneticflux -version```
 `/healthz` 不再恒返回 200：当存在未完成的发布（`publish_pending`）或上一次发布会话记录到错误时，返回 503 并输出 `status=degraded`、当前 `revision`、`published_revision` 与 `last_publish_error`，便于监控直接告警。
 
 ---
 
-## 构建、测试与发布
+### 构建、测试与发布
 
 | 命令 | 作用 |
 | --- | --- |
@@ -294,3 +290,7 @@ CI（`.github/workflows/ci.yml`）在每次 push 与 PR 上跑四组任务：`te
 本地 fuzz 时若 `%TEMP%` 不可写，把 `TMP`/`TEMP`/`GOFUZZCACHE` 指到工作区内即可，例如：
 
 ```bashTMP=./.gotmp TEMP=./.gotmp GOFUZZCACHE=./.gotmp/fuzzcache \  go test -run '^$' -fuzz FuzzNormalizeURLDoesNotPanic -fuzztime 30s ./internal/norm/```
+
+---
+
+原文：[README.md](https://github.com/NodeStoneDev/MagneticFlux/blob/main/README.md)，同步于 2026-12-25。站内只调整了链接。

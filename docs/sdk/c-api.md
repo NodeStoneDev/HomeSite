@@ -1,12 +1,8 @@
 ---
 title: C ABI 0 参考
-sidebar_position: 0
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/c-api-v0.md
-synced_commit: bb64a77
-synced_date: 2026-12-26
+synced_date: 2026-12-27
 ---
-
-> 这篇文章同步自 [NodeStoneDev/NodeStoneSDK](https://github.com/NodeStoneDev/NodeStoneSDK) 仓库的 [`docs/c-api-v0.md`](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/c-api-v0.md)（SDK 0.5.0，提交 `bb64a77`）。站内只调整了链接，内容以仓库文件为准。
 
 本文档描述公开 C ABI 0 的库名、头文件、导出函数、JSON 模式与调用约定。头文件是接口的最终来源，文件位于 `include/nodestone/nodestone.h`。
 
@@ -255,3 +251,6 @@ SDK 当前稳定版本为 0.5.0，ABI 版本为 0：宏 `NODESTONE_ABI_VERSION` 
 ```c#include <nodestone/nodestone.h>#include <stdio.h>static void on_log(void *user, const char *log_json) {    (void)user;    fprintf(stderr, "log: %s\n", log_json ? log_json : "");}int main(void) {    char *error = NULL;    const char *config =        "{\"cache_dir\":\"/tmp/ns/cache\","        "\"download_dir\":\"/tmp/ns/downloads\","        "\"providers\":[{\"namespace\":\"fixture\","        "\"urls\":[\"http://127.0.0.1:1/manifest.json\"],"        "\"keys\":[\"<base64 公钥>\"]}]}";    nodestone_client *client = nodestone_client_open(config, &error);    if (client == NULL) {        fprintf(stderr, "open failed: %s\n", error ? error : "(null)");        nodestone_string_free(error);        return 1;    }    nodestone_client_set_log_callback(client, on_log, NULL);    char *out = NULL;    int32_t rc = nodestone_client_call(        client, "{\"op\":\"local_revision\",\"args\":{}}",        NULL, NULL, NULL, NULL, &out);    printf("abi=%u rc=%d out=%s\n",           (unsigned)nodestone_abi_version(), (int)rc, out ? out : "");    nodestone_string_free(out);    nodestone_client_close(client);    return 0;}```
 适用 SDK 0.5.0 · 最后核对 2026-12-22
 
+---
+
+原文：[docs/c-api-v0.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/c-api-v0.md)，同步于 2026-12-27。站内只调整了链接。

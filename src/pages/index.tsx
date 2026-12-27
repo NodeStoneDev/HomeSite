@@ -128,35 +128,37 @@ function Heading({item, children}: HeadingProps): ReactNode {
 export default function Home(): ReactNode {
   return (
     <Layout
-      title="NodeStone | Minecraft 文件的多源下载网络"
-      description="NodeStone 是一个开源、公益的 Minecraft 多源下载网络：文件同时从玩家节点、镜像站和官方源获取，逐个校验。">
-      <header className={styles.hero} data-ns-hero="">
-        <div className={styles.heroGrid}>
-          <div className={styles.heroName}>
-            <h1 className={styles.title}>NodeStone</h1>
-            <nav className={styles.heroMenu} aria-label="快速导航">
-              <Link to="/docs/players">玩家</Link>
-              <Link to="/docs/sdk">启动器开发</Link>
-              <Link className="ts-button" to="/docs/intro">
-                <ItemIcon item="bookshelf" className={styles.buttonIcon} />
-                它是什么
-              </Link>
-            </nav>
-          </div>
-          <p className={styles.context}>
-            Minecraft 的文件同时从其他玩家、镜像站和官方源下载，每个文件按哈希核对。
-          </p>
-          <div className={styles.work} aria-hidden="true">
-            <NodestoneLogo
-              layout="mark"
-              title="NodeStone 徽标：磁石方块与 NodeStone 字标"
-              className={styles.mark}
-            />
-          </div>
-        </div>
-      </header>
-
+      title="NodeStone | Minecraft 文件的多源下载 SDK"
+      description="NodeStone 让 Minecraft 文件同时从玩家节点、镜像和官方源下载，逐个校验。玩家用支持的启动器即可；启动器作者接入 SDK。">
       <main>
+        <header className={styles.hero} data-ns-hero="">
+          <div className={styles.heroGrid}>
+            <div className={styles.heroName}>
+              <h1 className={styles.title}>NodeStone</h1>
+            </div>
+            <p className={styles.context}>
+              一套给 Minecraft 启动器用的分发方案。启动器读一份签名清单，再从其他玩家、镜像站或官方源取文件，逐项核对 SHA-256。
+            </p>
+            <div className={styles.actions}>
+              <Link className="ts-button" to="/docs/players">
+                <ItemIcon item="pickaxe" className={styles.buttonIcon} />
+                玩家指南
+              </Link>
+              <Link className={`ts-button ${styles.secondaryButton}`} to="/docs/sdk">
+                <ItemIcon item="anvil" className={styles.buttonIcon} />
+                开发者指南
+              </Link>
+            </div>
+            <div className={styles.work} aria-hidden="true">
+              <NodestoneLogo
+                layout="mark"
+                title="NodeStone 徽标：磁石方块与 NodeStone 字标"
+                className={styles.mark}
+              />
+            </div>
+          </div>
+        </header>
+
         <section id="start" className={clsx(styles.band, styles.start)}>
           <div className={styles.bandInner}>
             <Heading item="chest">你是哪一种</Heading>

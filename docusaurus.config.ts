@@ -160,7 +160,7 @@ const config: Config = {
   themeConfig: {
     image: 'img/nodestone-social-card.png',
     metadata: [
-      {name: 'keywords', content: 'NodeStone, Minecraft, 启动器, BitTorrent v2, P2P, Compass, NCP'},
+      {name: 'keywords', content: 'NodeStone, Minecraft, 启动器, BitTorrent v2, P2P, 资源分发'},
       {name: 'description', content: "NodeStone 让 Minecraft 文件同时从玩家节点、镜像和官方源下载，每个文件按哈希核对。"},
     ],
     colorMode: {
@@ -222,19 +222,9 @@ const config: Config = {
           ],
         },
         {
-          title: 'Compass 协议',
-          items: [
-            {label: 'Compass 总览', to: '/docs/compass'},
-            {label: '协议规范', to: '/docs/compass/protocol'},
-            {label: '客户端推荐实现', to: '/docs/compass/client'},
-            {label: '服务端推荐实现', to: '/docs/compass/server'},
-            {label: '变更日志', to: '/docs/compass/changelog'},
-          ],
-        },
-        {
           title: '更多',
           items: [
-            {label: '自建 Compass 源', to: '/docs/providers'},
+            {label: '自建源', to: '/docs/providers'},
             {label: '新闻', to: '/news'},
             {label: 'GitHub', to: 'https://github.com/NodeStoneDev'},
           ],

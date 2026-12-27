@@ -29,7 +29,7 @@ const LABELS: Record<ItemName, string> = {
   redstone: '红石',
 };
 
-/** 原版 Minecraft 物品图标，取自 Minecraft Wiki 的物品栏渲染图。 */
+/** 原版 Minecraft 物品图标，取自 Minecraft Wiki 的物品栏渲染图（128px）。 */
 export default function ItemIcon({item, className}: Props): ReactNode {
   const source = `/img/mc-icons/${item}.png`;
   return (
@@ -38,8 +38,8 @@ export default function ItemIcon({item, className}: Props): ReactNode {
       src={source}
       alt=""
       title={LABELS[item]}
-      width={16}
-      height={16}
+      width={128}
+      height={128}
       decoding="async"
       aria-hidden="true"
     />

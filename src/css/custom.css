@@ -46,11 +46,11 @@
      页面真正的底色画在 <html> 上，<body> 透明，z-index:-1 的波场才透得上来。
      --ns-veil 就是「纸」：波场被它压住，全站都很淡；首页 hero 不铺纸，所以是全强度。 */
   --ns-page: var(--ns-paper);
-  --ns-veil: rgb(255 255 255 / 0.885);
-  --ns-veil-alt: rgb(247 249 251 / 0.9);
+  --ns-veil: rgb(255 255 255 / 0.8);
+  --ns-veil-alt: rgb(247 249 251 / 0.82);
   --ns-veil-clear: rgb(255 255 255 / 0);
-  --ns-field-dot: #6b7a90;
-  --ns-field-crest: #5b6ba8;
+  --ns-field-dot: #55647a;
+  --ns-field-crest: #4a5b9b;
 }
 
 [data-theme='dark'] {

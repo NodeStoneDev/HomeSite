@@ -1,12 +1,8 @@
 ---
 title: 清单格式、签名与刷新
-sidebar_position: 0
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/manifest.md
-synced_commit: bb64a77
-synced_date: 2026-12-26
+synced_date: 2026-12-27
 ---
-
-> 这篇文章同步自 [NodeStoneDev/NodeStoneSDK](https://github.com/NodeStoneDev/NodeStoneSDK) 仓库的 [`docs/design/manifest.md`](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/manifest.md)（SDK 0.5.0，提交 `bb64a77`）。站内只调整了链接，内容以仓库文件为准。
 
 本文说明 `nodestone-core` 解析的 Compass 清单结构、交付条目、签名校验、缓存刷新与来源拒绝规则。公开操作名和错误码见 [C ABI 0 参考](/docs/sdk/c-api)，模块划分见 [架构说明](/docs/sdk/architecture)。
 
@@ -63,3 +59,6 @@ synced_date: 2026-12-26
 
 适用 SDK 0.5.0 · 最后核对 2026-12-24
 
+---
+
+原文：[docs/design/manifest.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/manifest.md)，同步于 2026-12-27。站内只调整了链接。

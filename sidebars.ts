@@ -12,7 +12,7 @@ const sidebars: SidebarsConfig = {
     },
     {
       type: 'category',
-      label: '启动器开发',
+      label: '开发者指南',
       collapsible: false,
       items: [
         'sdk/index',
@@ -57,8 +57,15 @@ const sidebars: SidebarsConfig = {
     },
     {
       type: 'category',
-      label: 'Compass 协议',
+      label: '自建源',
       collapsible: false,
+      items: ['providers/index', 'providers/magneticflux'],
+    },
+    {
+      type: 'category',
+      label: 'Compass 协议',
+      collapsible: true,
+      collapsed: true,
       items: [
         'compass/index',
         'compass/overview',
@@ -70,17 +77,6 @@ const sidebars: SidebarsConfig = {
         'compass/deterministic-packaging',
         'compass/pending',
         'compass/changelog',
-      ],
-    },
-    {
-      type: 'category',
-      label: '自建 Compass 源',
-      collapsible: false,
-      items: [
-        'providers/index',
-        'providers/magneticflux',
-        'providers/magneticflux-worker',
-        'providers/tongstone',
       ],
     },
   ],

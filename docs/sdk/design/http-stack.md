@@ -1,12 +1,8 @@
 ---
 title: Rust 核心 HTTP 栈
-sidebar_position: 0
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/http-stack.md
-synced_commit: bb64a77
-synced_date: 2026-12-26
+synced_date: 2026-12-27
 ---
-
-> 这篇文章同步自 [NodeStoneDev/NodeStoneSDK](https://github.com/NodeStoneDev/NodeStoneSDK) 仓库的 [`docs/design/http-stack.md`](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/http-stack.md)（SDK 0.5.0，提交 `bb64a77`）。站内只调整了链接，内容以仓库文件为准。
 
 本文说明 SDK 0.5 的 Rust 核心 HTTP 客户端（`crates/nodestone-core/src/http.rs`、`config.rs`、`error.rs`）的配置、请求行为、代理、TLS、限制与错误映射。该栈用于清单、签名、索引、种子元数据、磁力以外的直链交付和版本元数据；种子与 web seed 的实际网络传输由 libtorrent 引擎执行，代理设置另经 `ns_no_proxy` 传入引擎。
 
@@ -75,3 +71,6 @@ synced_date: 2026-12-26
 
 适用 SDK 0.5.0 · 最后核对 2026-12-22
 
+---
+
+原文：[docs/design/http-stack.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/http-stack.md)，同步于 2026-12-27。站内只调整了链接。

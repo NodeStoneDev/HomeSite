@@ -1,10 +1,7 @@
 ---
 title: 玩家指南
-sidebar_position: 2
 description: 用支持 NodeStone 的启动器下载 Minecraft：下载速度、文件校验和上传设置。
 ---
-
-# 玩家指南
 
 这篇只讲玩家下载时会遇到的问题：要不要额外装东西、为什么快、文件是否可信、上传怎么控制。启动器接入请看 [SDK 总览](/docs/sdk)。
 
