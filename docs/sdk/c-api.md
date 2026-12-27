@@ -2,6 +2,7 @@
 title: C ABI 0 参考
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/c-api-v0.md
 synced_date: 2026-12-27
+synced_version: 0.5.2
 ---
 
 本文档描述公开 C ABI 0 的库名、头文件、导出函数、JSON 模式与调用约定。头文件是接口的最终来源，文件位于 `include/nodestone/nodestone.h`。
@@ -16,12 +17,15 @@ synced_date: 2026-12-27
 
 调用方包含头文件后链接 `nodestone`：
 
-```c#include <nodestone/nodestone.h>```
+```c
+#include <nodestone/nodestone.h>
+```
+
 ## 版本与 ABI 策略
 
-SDK 当前稳定版本为 0.5.0，ABI 版本为 0：宏 `NODESTONE_ABI_VERSION` 的值为 `0u`，`nodestone_abi_version()` 返回同一数值。ABI 0 是稳定契约，同一 ABI 版本内的导出符号与 JSON 结构保持兼容；任何不兼容的调整都必须提升 ABI 版本，并同步更新各平台的库名、SONAME、install name 与 Windows DLL 命名规则。
+SDK 当前稳定版本为 0.5.2，ABI 版本为 0：宏 `NODESTONE_ABI_VERSION` 的值为 `0u`，`nodestone_abi_version()` 返回同一数值。ABI 0 是稳定契约，同一 ABI 版本内的导出符号与 JSON 结构保持兼容；任何不兼容的调整都必须提升 ABI 版本，并同步更新各平台的库名、SONAME、install name 与 Windows DLL 命名规则。
 
-`nodestone_version()` 返回产品版本字符串（如 `0.5.0`），它是软件版本而非 ABI 版本；集成方判断二进制兼容性时应检查 `nodestone_abi_version()` 是否等于编译期宏 `NODESTONE_ABI_VERSION`。
+`nodestone_version()` 返回产品版本字符串（如 `0.5.2`），它是软件版本而非 ABI 版本；集成方判断二进制兼容性时应检查 `nodestone_abi_version()` 是否等于编译期宏 `NODESTONE_ABI_VERSION`。
 
 ## 类型与回调
 
@@ -36,7 +40,40 @@ SDK 当前稳定版本为 0.5.0，ABI 版本为 0：宏 `NODESTONE_ABI_VERSION` 
 
 同步接口如下；异步任务接口（`nodestone_job_submit`、`nodestone_job_wait`、`nodestone_job_is_done`、`nodestone_job_cancel`、`nodestone_job_free`）属于同一 ABI 0，见 [async-api.md](/docs/sdk/async-api)。
 
-```cuint32_t nodestone_abi_version(void);const char *nodestone_version(void);const char *nodestone_libtorrent_version(void);const char *nodestone_error_code_name(int32_t code);const char *nodestone_ncp_version(void);const char *nodestone_default_compass_url(void);const char *nodestone_default_metadata_base_url(void);int32_t nodestone_nsfid_for_url(const char *orig_url,                                char **out_nsfid,                                char **error_json);void nodestone_string_free(char *string);nodestone_client *nodestone_client_open(const char *config_json,                                        char **error_json);void nodestone_client_close(nodestone_client *client);void nodestone_client_set_log_callback(nodestone_client *client,                                       nodestone_log_callback callback,                                       void *user);int32_t nodestone_client_call(nodestone_client *client,                              const char *op_json,                              nodestone_progress_callback progress_cb,                              nodestone_log_callback log_cb,                              void *user,                              nodestone_cancel *cancel,                              char **out_json);nodestone_cancel *nodestone_cancel_new(void);void nodestone_cancel_cancel(nodestone_cancel *cancel);int32_t nodestone_cancel_is_cancelled(nodestone_cancel *cancel);void nodestone_cancel_free(nodestone_cancel *cancel);```
+```c
+uint32_t nodestone_abi_version(void);
+const char *nodestone_version(void);
+const char *nodestone_libtorrent_version(void);
+const char *nodestone_error_code_name(int32_t code);
+const char *nodestone_ncp_version(void);
+const char *nodestone_default_compass_url(void);
+const char *nodestone_default_metadata_base_url(void);
+
+int32_t nodestone_nsfid_for_url(const char *orig_url,
+                                char **out_nsfid,
+                                char **error_json);
+void nodestone_string_free(char *string);
+
+nodestone_client *nodestone_client_open(const char *config_json,
+                                        char **error_json);
+void nodestone_client_close(nodestone_client *client);
+void nodestone_client_set_log_callback(nodestone_client *client,
+                                       nodestone_log_callback callback,
+                                       void *user);
+int32_t nodestone_client_call(nodestone_client *client,
+                              const char *op_json,
+                              nodestone_progress_callback progress_cb,
+                              nodestone_log_callback log_cb,
+                              void *user,
+                              nodestone_cancel *cancel,
+                              char **out_json);
+
+nodestone_cancel *nodestone_cancel_new(void);
+void nodestone_cancel_cancel(nodestone_cancel *cancel);
+int32_t nodestone_cancel_is_cancelled(nodestone_cancel *cancel);
+void nodestone_cancel_free(nodestone_cancel *cancel);
+```
+
 各函数语义如下：
 
 - `nodestone_abi_version()`：返回 `NODESTONE_ABI_VERSION`，当前为 0。
@@ -76,7 +113,19 @@ SDK 当前稳定版本为 0.5.0，ABI 版本为 0：宏 `NODESTONE_ABI_VERSION` 
 
 失败调用返回非零错误码，并通过 `out_json` 或 `error_json` 返回错误对象：
 
-```json{  "code": 1,  "code_name": "InvalidArgument",  "message": "human-readable detail",  "phase": "parse",  "orig_url": null,  "nsfid": null,  "retryable": false,  "local_revision": -1}```
+```json
+{
+  "code": 1,
+  "code_name": "InvalidArgument",
+  "message": "human-readable detail",
+  "phase": "parse",
+  "orig_url": null,
+  "nsfid": null,
+  "retryable": false,
+  "local_revision": -1
+}
+```
+
 `phase` 取值为 `parse`、`http`、`io`、`engine`、`verify`、`unknown` 之一；`local_revision` 在不可用时为 -1。
 
 | 数值 | 符号名 | 含义 |
@@ -112,7 +161,22 @@ SDK 当前稳定版本为 0.5.0，ABI 版本为 0：宏 `NODESTONE_ABI_VERSION` 
 
 ## 配置 JSON
 
-```json{  "cache_dir": "/path/to/cache",  "download_dir": "/path/to/downloads",  "providers": [    {      "namespace": "minecraft",      "urls": ["https://example.invalid/manifest.json"],      "keys": ["<base64 public key>"],      "allow_legacy_signatures": false    }  ],  "options": {}}```
+```json
+{
+  "cache_dir": "/path/to/cache",
+  "download_dir": "/path/to/downloads",
+  "providers": [
+    {
+      "namespace": "minecraft",
+      "urls": ["https://example.invalid/manifest.json"],
+      "keys": ["<base64 public key>"],
+      "allow_legacy_signatures": false
+    }
+  ],
+  "options": {}
+}
+```
+
 `cache_dir`、`download_dir`、`providers` 必填且非空；`providers` 的 `namespace` 必须非空且唯一，`urls` 与 `keys` 至少各有一项；`options` 可省略，默认 `{}`。
 
 `Options` 字段全部可选，省略时保留当前值，在配置中首次出现时取核心默认值；`set_options` 会把提供的字段作为补丁合并，不重置未提供的字段：
@@ -131,6 +195,10 @@ SDK 当前稳定版本为 0.5.0，ABI 版本为 0：宏 `NODESTONE_ABI_VERSION` 
 | `session_state_path` | 核心默认 | 会话恢复数据目录 |
 | `client_id` | 核心默认 | 客户端标识 |
 | `max_web_seed_connections` | `64` | web seed 连接上限，非负；0 视为默认值 |
+| `download_rate_limit` | `0` | libtorrent 会话级下载限速（字节/秒），范围 `0..=2147483647`；0 表示不限。只限制 peer 与 web seed 流量，不影响直链 HTTP |
+| `enable_peers` | `true` | 是否允许 BitTorrent peer 传输；关闭时断开已有 peer 连接，tracker、DHT、LSD 的发现设置不受影响 |
+| `enable_web_seeds` | `true` | 是否允许 HTTP web seed（含种子 url-list 与 NS 注入源）；关闭时立即断连并保留候选，重新开启后复用 |
+| `enable_trackers` | `true` | 是否允许 tracker announce 与 scrape；关闭时立即停止后续请求及定时器，重新开启后恢复调度，不影响 peer、web seed、DHT 与 LSD |
 | `source_filter` | `"both"` | `"both"`、`"mirror"` 或 `"origin"`；兼容整数 1/2/3 |
 | `stall_timeout_seconds` | `30` | 停滞判定秒数，0 视为默认值，负数禁用 |
 | `max_parallel_torrents` | `8` | 并行种子数上限，0 视为默认值，负数不限 |
@@ -155,6 +223,10 @@ SDK 当前稳定版本为 0.5.0，ABI 版本为 0：宏 `NODESTONE_ABI_VERSION` 
 
 `upload_policy` 三个字段的默认值为 `seed_on_metered: false`、`upload_while_downloading: true`、`detect_network_cost: true`。显式代理模式必须提供 `url`（支持 `http`、`https`、`socks5`、`socks5h`），其他模式拒绝 `url` 与 `no_proxy`；代理配置非法或额外根证书不可读、非 PEM 时，打开客户端返回 `InvalidArgument`。系统根证书之外还可增量加载 `NODESTONE_CA_BUNDLE`、Windows 模块旁 `nodestone-ca.pem` 与 `SSL_CERT_FILE` 中的 PEM 证书，这类兼容来源缺失或无效时忽略。`options_json` 返回生效后的选项值，其中包括归一化后的数值枚举常量、生效上限与 `proxy`、`tls` 对象。
 
+`enable_peers=false` 只关闭 peer 传输，不会自动关闭 tracker、DHT 或 LSD；需要纯 HTTP 下载时应在打开客户端时同时配置 `enable_trackers=false`、`enable_dht=false`、`enable_lsd=false` 与 `nat_traversal="off"`，并保留 `enable_web_seeds=true`。运行期可用 `set_peers_enabled`、`set_web_seeds_enabled` 与 `set_trackers_enabled` 切换对应开关。
+
+`upload_limits.rate_limit` 是 libtorrent 上传通道的速率上限，`daily_limit` 是每日上传字节上限，两者均为 0 时表示不限。每日用量按 UTC 日切，持久化保存且跨会话累计；统计口径是 libtorrent 各种子的上传字节之和，不含 DHT、tracker 等控制流量。达到 `daily_limit` 后，SDK 硬阻断种子分片负载上传，不再读取并发送分片数据，并保持到 UTC 日切、调高额度或取消额度；不是把上传速率降到 1 B/s。硬阻断仍放行握手、请求、控制消息与元数据扩展，以便下载继续进行，这些少量非分片字节仍可能计入 libtorrent 上传统计，因此不能把该状态理解成所有链路字节严格为 0。额度在下载进度与做种服务的轮询采样点累计，达到额度前的最后一个采样间隔可能略有超出，不能当作严格的实时上限。计费网络且 `upload_while_downloading=false` 时，客户端存在活动 torrent 下载期间同样硬阻断种子分片上传，下载结束后解除该临时阻断，后续是否做种仍由 `seed_on_metered` 与准入控制决定；它不改变 `rate_limit` 或下载速率，也不再使用 1 B/s 软降速，且不替代每日额度的硬阻断。具体推荐值见[启动器接入指南](/docs/sdk/integration)。
+
 四个 `web_seed_*` 数值遵循旧 C ABI 约定：`0` 保留当前值（打开客户端时为默认值），正数按上限 `3600` 秒、`1048576` 字节、`3600` 秒、`256` 次钳制；`web_seed_stall_timeout_seconds` 为负数时关闭停滞切换，其余三个字段的负数忽略。
 
 `nat_traversal` 默认由库内的 libtorrent 会话尝试 UPnP/NAT-PMP 端口映射，并在关闭会话时停止映射，不阻塞调用方；可通过 `set_options` 动态修改（`off`/`auto`/`upnp`/`natpmp`），`NODESTONE_NAT=off` 会强制关闭端口映射（优先于选项）。映射失败不会阻塞下载或种子；诊断快照中的 `nat_traversal`、`port_mapping_*` 与 `nat_hint` 用于展示当前与建议的手动端口转发状态。
@@ -163,7 +235,10 @@ SDK 当前稳定版本为 0.5.0，ABI 版本为 0：宏 `NODESTONE_ABI_VERSION` 
 
 `op_json` 采用统一信封：
 
-```json{"op": "local_revision", "args": {}, "schema_version": 1}```
+```json
+{"op": "local_revision", "args": {}, "schema_version": 1}
+```
+
 未知信封字段、未知操作名或格式错误的参数返回 `InvalidArgument`（1）且 `phase` 为 `parse`。成功结果为 JSON 对象，下表按用途列出全部操作：
 
 | 操作 | 参数 | 结果 |
@@ -185,6 +260,11 @@ SDK 当前稳定版本为 0.5.0，ABI 版本为 0：宏 `NODESTONE_ABI_VERSION` 
 | `seed_state` | `{"torrenthash": string}` | `{"state": "checking"\|"downloading"\|"seeding"\|"finished"\|"stalled"\|"error"\|"unknown"}` |
 | `pause_seed` / `resume_seed` / `stop_seed` | `{"torrenthash": string}` | `{}` |
 | `set_upload_limits` | `{"rate_limit": i64, "daily_limit": i64}` | `{}`，两项均须大于等于 0 |
+| `set_download_rate_limit` | `{"rate_limit": i64}` | `{}`，范围 `0..=2147483647`，0 表示不限；只影响 peer 与 web seed 流量 |
+| `set_download_threads` | `{"threads": i32}` | `{}`，负数拒绝，0 视为默认值 64；只影响后续新建连接，不中止在途分块 |
+| `set_peers_enabled` | `{"enabled": bool}` | `{}`，立即生效；关闭时断开已有 peer 连接 |
+| `set_web_seeds_enabled` | `{"enabled": bool}` | `{}`，立即生效；关闭时断连并保留候选，重新开启后可复用 |
+| `set_trackers_enabled` | `{"enabled": bool}` | `{}`，立即生效；关闭时停止后续 announce/scrape 与定时器，重新开启后恢复，不改 peer、web seed、DHT 或 LSD |
 | `upload_policy` | `{}` | `{"upload_policy": UploadPolicy}` |
 | `set_upload_policy` | `UploadPolicy` | `{}` |
 | `network_cost` | `{}` | `{"network_cost": "unknown"\|"unmetered"\|"metered"}` |
@@ -235,7 +315,27 @@ SDK 当前稳定版本为 0.5.0，ABI 版本为 0：宏 `NODESTONE_ABI_VERSION` 
 
 进度回调收到如下 JSON 对象：
 
-```json{  "files_done": 0,  "files_total": 0,  "bytes_done": 0,  "bytes_total": 0,  "rate": 0,  "upload_rate": 0,  "download_rate": 0,  "num_peers": 0,  "num_seeds": 0,  "torrent_count": 0,  "total_upload": 0,  "total_download": 0,  "scope": "batch",  "item_index": null,  "current_nsfid": null,  "terminal": true}```
+```json
+{
+  "files_done": 0,
+  "files_total": 0,
+  "bytes_done": 0,
+  "bytes_total": 0,
+  "rate": 0,
+  "upload_rate": 0,
+  "download_rate": 0,
+  "num_peers": 0,
+  "num_seeds": 0,
+  "torrent_count": 0,
+  "total_upload": 0,
+  "total_download": 0,
+  "scope": "batch",
+  "item_index": null,
+  "current_nsfid": null,
+  "terminal": true
+}
+```
+
 `scope` 取值为 `"file"`、`"batch"` 或 `"seed"`。最后一个帧始终带有 `"terminal": true`；如果核心在发送终态帧前失败或提前返回，ABI 会用最后一次观察到的计数合成终态帧，`item_index` 与 `current_nsfid` 为 `null`，未观察到进度时计数为零。非终态帧在能够从输入派生时填充 `current_nsfid`。
 
 日志回调（单次 `log_cb` 与持久回调）收到 `{"level": u8, "level_name": "info"|"warn"|"error"|"debug", "message": string}`，其中 `0` 表示 `info`、`1` 表示 `warn`、`2` 表示 `error`。回调中的字符串只在本次回调执行期间有效。
@@ -248,9 +348,44 @@ SDK 当前稳定版本为 0.5.0，ABI 版本为 0：宏 `NODESTONE_ABI_VERSION` 
 
 ## 示例
 
-```c#include <nodestone/nodestone.h>#include <stdio.h>static void on_log(void *user, const char *log_json) {    (void)user;    fprintf(stderr, "log: %s\n", log_json ? log_json : "");}int main(void) {    char *error = NULL;    const char *config =        "{\"cache_dir\":\"/tmp/ns/cache\","        "\"download_dir\":\"/tmp/ns/downloads\","        "\"providers\":[{\"namespace\":\"fixture\","        "\"urls\":[\"http://127.0.0.1:1/manifest.json\"],"        "\"keys\":[\"<base64 公钥>\"]}]}";    nodestone_client *client = nodestone_client_open(config, &error);    if (client == NULL) {        fprintf(stderr, "open failed: %s\n", error ? error : "(null)");        nodestone_string_free(error);        return 1;    }    nodestone_client_set_log_callback(client, on_log, NULL);    char *out = NULL;    int32_t rc = nodestone_client_call(        client, "{\"op\":\"local_revision\",\"args\":{}}",        NULL, NULL, NULL, NULL, &out);    printf("abi=%u rc=%d out=%s\n",           (unsigned)nodestone_abi_version(), (int)rc, out ? out : "");    nodestone_string_free(out);    nodestone_client_close(client);    return 0;}```
-适用 SDK 0.5.0 · 最后核对 2026-12-22
+```c
+#include <nodestone/nodestone.h>
+#include <stdio.h>
+
+static void on_log(void *user, const char *log_json) {
+    (void)user;
+    fprintf(stderr, "log: %s\n", log_json ? log_json : "");
+}
+
+int main(void) {
+    char *error = NULL;
+    const char *config =
+        "{\"cache_dir\":\"/tmp/ns/cache\","
+        "\"download_dir\":\"/tmp/ns/downloads\","
+        "\"providers\":[{\"namespace\":\"fixture\","
+        "\"urls\":[\"http://127.0.0.1:1/manifest.json\"],"
+        "\"keys\":[\"<base64 公钥>\"]}]}";
+    nodestone_client *client = nodestone_client_open(config, &error);
+    if (client == NULL) {
+        fprintf(stderr, "open failed: %s\n", error ? error : "(null)");
+        nodestone_string_free(error);
+        return 1;
+    }
+
+    nodestone_client_set_log_callback(client, on_log, NULL);
+
+    char *out = NULL;
+    int32_t rc = nodestone_client_call(
+        client, "{\"op\":\"local_revision\",\"args\":{}}",
+        NULL, NULL, NULL, NULL, &out);
+    printf("abi=%u rc=%d out=%s\n",
+           (unsigned)nodestone_abi_version(), (int)rc, out ? out : "");
+    nodestone_string_free(out);
+    nodestone_client_close(client);
+    return 0;
+}
+```
 
 ---
 
-原文：[docs/c-api-v0.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/c-api-v0.md)，同步于 2026-12-27。站内只调整了链接。
+原文：[docs/c-api-v0.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/c-api-v0.md)，适用 SDK 0.5.2，同步于 2026-12-27。站内只调整了链接。

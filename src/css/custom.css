@@ -113,7 +113,22 @@ h4 {
 
 .navbar {
   padding: 0.55rem 1rem;
+}
+
+/* backdrop-filter 会给 fixed 子元素新建包含块，直接把 .navbar 当滤镜层会让
+   移动端侧栏只剩顶栏高度。改由不承载侧栏的伪元素负责毛玻璃。 */
+.navbar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   backdrop-filter: saturate(180%) blur(8px);
+  pointer-events: none;
+}
+
+/* 顶栏背景是半透明的；侧栏不能沿用，否则展开后正文会透出来盖住菜单。 */
+.navbar-sidebar {
+  background-color: var(--ifm-background-color);
 }
 
 /* 顶栏 logo 由 NodestoneLogo 组件渲染（矢量十角星 + 字标），不再加载位图。

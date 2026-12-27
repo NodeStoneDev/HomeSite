@@ -2,6 +2,7 @@
 title: 路线图
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/roadmap.md
 synced_date: 2026-12-27
+synced_version: 0.5.2
 ---
 
 本文从维护者视角列出当前已完成能力、平台与持续集成现状以及后续待办。验证命令、测试分层与本地环境要求见 [testing.md](/docs/sdk/internals/testing)，模块职责与边界见 [architecture.md](/docs/sdk/architecture)。
@@ -42,10 +43,8 @@ synced_date: 2026-12-27
 
 5. **沉淀人工真实网络验收**：真实清单刷新、完整下载、回环做种回取、长时间做种与跨公网对等节点仍主要靠人工验收，自动化测试保持离线。检查项、命令与记录模板见 [real-network-acceptance.md](/docs/sdk/internals/real-network-acceptance)；Linux 与 macOS 的真实网络验证仍待按清单执行并归档结果，如需定期运行，应使用独立于常规持续集成的任务并显式允许公网访问。
 6. **建立性能回归门槛**：`scripts/benchmark.sh` 已提供回环 HTTP 与 libtorrent 的 JSON 基线；后续应在固定硬件与参数下采集各平台数据，确定吞吐、进度帧频率、回调开销与做种上传速率的可接受波动范围，再决定是否纳入发布前检查。
-7. **稳定版本后的维护**：0.5.0 为当前首个稳定版本；后续仍需按 [real-network-acceptance.md](/docs/sdk/internals/real-network-acceptance) 完成尚未记录的真实网络验收，补充安装冒烟与裁剪/性能基线。若需要不兼容调整，必须提升 ABI 版本并同步更新库名与文档。
-
-适用 SDK 0.5.0 · 最后核对 2026-12-22
+7. **稳定版本后的维护**：0.5.x 为当前稳定版本线（最新 0.5.2）；后续仍需按 [real-network-acceptance.md](/docs/sdk/internals/real-network-acceptance) 完成尚未记录的真实网络验收，补充安装冒烟与裁剪/性能基线。若需要不兼容调整，必须提升 ABI 版本并同步更新库名与文档。
 
 ---
 
-原文：[docs/roadmap.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/roadmap.md)，同步于 2026-12-27。站内只调整了链接。
+原文：[docs/roadmap.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/roadmap.md)，适用 SDK 0.5.2，同步于 2026-12-27。站内只调整了链接。

@@ -2,6 +2,7 @@
 title: 发布手册
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/release-playbook.md
 synced_date: 2026-12-27
+synced_version: 0.5.2
 ---
 
 本文面向拥有仓库写权限的维护者，说明如何通过 [native-release.yml](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/.github/workflows/native-release.yml) 构建、打包并发布 NodeStone SDK 的原生库、Java 绑定与 .NET 绑定。发布工作流当前覆盖 Linux x64、Linux arm64、Windows x64、Windows arm64（MSYS2 CLANGARM64、gnullvm 工具链）与 macOS arm64/x64 六个目标；MSVC 等其他平台或架构不在发布范围内。发布内容由工作流生成，只描述本次标签对应的产物；每个归档还会生成并携带 SBOM、第三方声明、`native.json` 与 `sha256sums.txt`。
@@ -9,7 +10,7 @@ synced_date: 2026-12-27
 ### 版本与标签
 
 - 版本的唯一来源是根目录 `Cargo.toml` 中 `[workspace.package]` 的 `version`，工作区各 crate、Java JAR 名和 .NET 程序集版本都应与之相同。发布工作流不会读取 `Cargo.toml` 校验版本，它只使用标签或手动输入中的版本字符串；维护者必须自行确保两者一致。
-- 触发自动发布的标签格式为 `native-v<SDK 版本>`，例如当前版本的标签是 `native-v0.5.0`。推送该格式的标签会运行六个平台的构建任务与逐平台归档校验任务，全部成功后才执行发布任务。
+- 触发自动发布的标签格式为 `native-v<SDK 版本>`，例如当前版本的标签是 `native-v0.5.2`。推送该格式的标签会运行六个平台的构建任务与逐平台归档校验任务，全部成功后才执行发布任务。
 - 预发布判断基于去掉 `native-v` 前缀后的版本字符串：包含连字符 `-` 时，发布任务自动传入 `--prerelease`；不含连字符时按正式版本发布。标签名前缀不参与该判断。
 - 手动试运行（`workflow_dispatch`）用于验证六平台构建、打包与归档校验。在 Actions 页面选择 `native-release`，填入 `version` 后运行即可；此时发布任务的条件不满足，不会创建或修改 GitHub Release，只会上传六个平台的构建产物。合并发布前应先完成一次手动试运行，或确认分支上的提交已有通过的发布工作流记录。
 - 不要用 `ci.yml` 的普通分支构建代替发布验证：`ci.yml` 的默认门槛只在 Linux x64、Linux arm64 与 Windows x64 上检查 Rust 与 C 冒烟测试，以及 Java 与 .NET 绑定构建和冒烟；Windows arm64 与 macOS 只在 `native-release.yml` 中构建。`ci.yml` 不生成发布压缩包，也不执行归档校验。
@@ -39,24 +40,63 @@ synced_date: 2026-12-27
 
 `native` 包布局如下（只包含当前平台对应的库文件；`README.md`、`LICENSE` 与头文件在三个平台都提供）：
 
-```textLICENSEREADME.mdinclude/nodestone/nodestone.hbin/nodestone.dll                      # Windowsbin/<运行时依赖 DLL>                   # Windowslib/libnodestone.dll.a                 # Windows 导入库lib/libnodestone.so.0                  # Linuxlib/libnodestone.so -> libnodestone.so.0lib/<运行时依赖库>                     # Linuxlib/libnodestone.0.dylib               # macOSlib/libnodestone.dylib -> libnodestone.0.dyliblib/<运行时依赖库>                     # macOS```
+```text
+LICENSE
+README.md
+include/nodestone/nodestone.h
+bin/nodestone.dll                      # Windows
+bin/<运行时依赖 DLL>                   # Windows
+lib/libnodestone.dll.a                 # Windows 导入库
+lib/libnodestone.so.0                  # Linux
+lib/libnodestone.so -> libnodestone.so.0
+lib/<运行时依赖库>                     # Linux
+lib/libnodestone.0.dylib               # macOS
+lib/libnodestone.dylib -> libnodestone.0.dylib
+lib/<运行时依赖库>                     # macOS
+```
+
 `java` 包把所有文件放在归档根目录，包含 JAR、对应平台的 JNI 库、`nodestone` 原生库、运行时依赖库以及 `LICENSE`、`README.md`：
 
-```textLICENSEREADME.mdnodestone-sdk-<version>.jarnodestone_jni.dll                      # Windowslibnodestone_jni.so                    # Linuxlibnodestone_jni.dylib                 # macOSnodestone.dll                          # Windowslibnodestone.so.0 + libnodestone.so 符号链接          # Linuxlibnodestone.0.dylib + libnodestone.dylib 符号链接    # macOS<对应平台的运行时依赖库>```
+```text
+LICENSE
+README.md
+nodestone-sdk-<version>.jar
+nodestone_jni.dll                      # Windows
+libnodestone_jni.so                    # Linux
+libnodestone_jni.dylib                 # macOS
+nodestone.dll                          # Windows
+libnodestone.so.0 + libnodestone.so 符号链接          # Linux
+libnodestone.0.dylib + libnodestone.dylib 符号链接    # macOS
+<对应平台的运行时依赖库>
+```
+
 `dotnet` 包把托管程序集放在 `lib/netstandard2.0/`，把原生库与运行时依赖放在 `bin/`，根目录同样有 `LICENSE` 与 `README.md`：
 
-```textLICENSEREADME.mdlib/netstandard2.0/Nodestone.Sdk.dllbin/nodestone.dll                      # Windowsbin/libnodestone.so.0 + libnodestone.so 符号链接      # Linuxbin/libnodestone.0.dylib + libnodestone.dylib 符号链接 # macOSbin/<对应平台的运行时依赖库>```
+```text
+LICENSE
+README.md
+lib/netstandard2.0/Nodestone.Sdk.dll
+bin/nodestone.dll                      # Windows
+bin/libnodestone.so.0 + libnodestone.so 符号链接      # Linux
+bin/libnodestone.0.dylib + libnodestone.dylib 符号链接 # macOS
+bin/<对应平台的运行时依赖库>
+```
+
 Linux 共享库的 SONAME 为 `libnodestone.so.0`，打包时用 `patchelf` 清理构建期搜索路径并把运行时依赖目录设为 `$ORIGIN`；macOS 的 install name 为 `@rpath/libnodestone.0.dylib`，依赖使用 `@loader_path` 并执行 ad-hoc 签名；Windows 使用导入库 `libnodestone.dll.a`，并把所需 DLL 收集到对应目录。打包脚本会剥离符号与调试信息（`strip` 失败不致命，可用环境变量 `STRIP` 覆盖工具）。脚本每次用临时目录暂存文件，并在写入前删除同名归档及其 `.sha256`；每次发布仍建议从干净的 `dist` 开始。生成元数据需要 Python 3、`NODESTONE_LIBTORRENT_PIN`（或前缀下的 `.pin.json`）、`SOURCE_DATE_EPOCH` 与 `GITHUB_SHA` 等输入；缺少随包库的 SBOM 映射或无法取得许可证文本时脚本会失败，而不是生成不完整元数据。
 
 ### GitHub Release 约定
 
-- 标题固定为 `Nodestone native bundle <标签>`，其中 `<标签>` 包含 `native-v` 前缀，例如 `Nodestone native bundle native-v0.5.0`。
+- 标题固定为 `Nodestone native bundle <标签>`，其中 `<标签>` 包含 `native-v` 前缀，例如 `Nodestone native bundle native-v0.5.2`。
 - 正文由工作流内嵌的中文模板生成，不读取仓库中的其它文件。模板说明这是预构建原生层，并列出 Windows x64、Linux x64/arm64、macOS arm64/x64 的原生库与头文件，Java 绑定的 JAR、JNI 库与原生库，.NET 绑定的 `Nodestone.Sdk.dll` 与原生库，以及每个包都包含 `README.md`、`LICENSE`、对应平台库和运行时依赖，以及 `sbom.cdx.json`、`THIRD-PARTY-NOTICES.txt`、`licenses/`、`native.json` 与 `sha256sums.txt`。
 - 同一标签重跑时，工作流会覆盖 Release 标题与正文，并重新上传 `dist/*`；手工修改过的 Release 说明不会保留。
 - 预发布版本自动带 `--prerelease`，无需在标签或输入中额外声明；正式版本不应带预发布后缀。
 - 上传的资产为 `dist/*`，包括三种归档及其 `.sha256` 校验文件。下载后可在同一目录校验：
 
-```bashsha256sum -c *.sha256## macOS 未安装 sha256sum 时使用：shasum -a 256 -c *.sha256```
+```bash
+sha256sum -c *.sha256
+## macOS 未安装 sha256sum 时使用：shasum -a 256 -c *.sha256
+```
+
 ### 发布前检查清单
 
 - [ ] 根 `Cargo.toml` 的工作区版本已经确定，且与计划使用的 `native-v<SDK 版本>` 标签后缀一致；`Cargo.lock` 已随依赖变化提交。
@@ -78,11 +118,14 @@ Linux 共享库的 SONAME 为 `libnodestone.so.0`，打包时用 `patchelf` 清�
 - **只需重跑发布任务。** 六个平台任务与 `verify` 均成功后，若 `publish` 失败，可在工作流运行页重跑失败任务。发布任务会识别已有 Release，更新标题与正文，并用 `--clobber` 覆盖上传 `dist/*`。但它不会删除已在 Release 中、而本次 `dist` 中不存在的多余资产；需要彻底清理时先删除 Release，再重跑六个平台任务、`verify` 与发布任务。
 - **移除错误的 Release 与标签。** 在确认需要撤回后，删除 Release、远端标签与本地标签，再按修正后的提交重新打标签：
 
-```bashgh release delete <标签> --yesgit push origin :refs/tags/<标签>git tag -d <标签>```
-- **只验证不发布。** 任何不确定的改动都应先用手动 `workflow_dispatch` 在分支上试运行；确认产物无误后再创建并推送 `native-v*` 标签。删除标签前不要推送同名新标签，以免触发两次并发生成 Release 的发布任务。
+```bash
+gh release delete <标签> --yes
+git push origin :refs/tags/<标签>
+git tag -d <标签>
+```
 
-适用 SDK 0.5.0 · 最后核对 2026-12-22
+- **只验证不发布。** 任何不确定的改动都应先用手动 `workflow_dispatch` 在分支上试运行；确认产物无误后再创建并推送 `native-v*` 标签。删除标签前不要推送同名新标签，以免触发两次并发生成 Release 的发布任务。
 
 ---
 
-原文：[docs/release-playbook.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/release-playbook.md)，同步于 2026-12-27。站内只调整了链接。
+原文：[docs/release-playbook.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/release-playbook.md)，适用 SDK 0.5.2，同步于 2026-12-27。站内只调整了链接。

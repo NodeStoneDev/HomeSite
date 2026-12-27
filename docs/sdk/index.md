@@ -5,7 +5,7 @@ description: 给启动器作者：NodeStone SDK 的组成部分、支持的平�
 
 [NodeStone SDK](https://github.com/NodeStoneDev/NodeStoneSDK) 是一个 Rust 核心加 C ABI 的下载库。它取清单、验签、解析文件地址，再用一个魔改过的 libtorrent 2.1.3 从 BT 节点、HTTP 镜像和官方源同时拉文件。启动器作者只需要处理界面和调用，下载细节不用自己写。
 
-当前版本 0.5.0，ABI 版本 0。
+当前版本 0.5.2，ABI 版本 0。
 
 ## 组成部分
 

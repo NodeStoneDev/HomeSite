@@ -2,6 +2,7 @@
 title: 真实网络与安装验收
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/real-network-acceptance.md
 synced_date: 2026-12-27
+synced_version: 0.5.2
 ---
 
 本清单用于稳定版本发布前的人工验收，覆盖持续集成刻意不做的公网访问、干净环境安装与长时运行。所有步骤都是可重复执行的命令或记录项；结果按文末表格记录并随发布记录归档。自动化测试仍保持离线，详见 [testing.md](/docs/sdk/internals/testing)。
@@ -16,7 +17,12 @@ synced_date: 2026-12-27
 
 对解包后的 native 包含执行：
 
-```bashc/tests/smoke.c                                            # 按包内头文件与库路径编译并运行bindings/java/README.md                                     # 按 Java 包 README 编译 SmokeTest 并运行dotnet run --project bindings/dotnet/Nodestone.Sdk.Smoke    # 按 .NET 包 README 使用归档 SDK 运行```
+```bash
+c/tests/smoke.c                                            # 按包内头文件与库路径编译并运行
+bindings/java/README.md                                     # 按 Java 包 README 编译 SmokeTest 并运行
+dotnet run --project bindings/dotnet/Nodestone.Sdk.Smoke    # 按 .NET 包 README 使用归档 SDK 运行
+```
+
 记录每个平台通过或失败的首个命令、退出码与耗时；失败时保留完整 stderr。Java 与 .NET 需记录所用 JDK / .NET SDK 版本。
 
 ## 3. 真实网络下载与做种
@@ -50,8 +56,6 @@ synced_date: 2026-12-27
 | --- | --- | --- | --- | --- | --- | --- | --- |
 |  |  |  |  |  |  |  |  |
 
-适用 SDK 0.5.0 · 最后核对 2026-12-22
-
 ---
 
-原文：[docs/real-network-acceptance.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/real-network-acceptance.md)，同步于 2026-12-27。站内只调整了链接。
+原文：[docs/real-network-acceptance.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/real-network-acceptance.md)，适用 SDK 0.5.2，同步于 2026-12-27。站内只调整了链接。

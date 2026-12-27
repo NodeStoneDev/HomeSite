@@ -2,6 +2,7 @@
 title: 架构
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/architecture.md
 synced_date: 2026-12-27
+synced_version: 0.5.2
 ---
 
 本文描述 NodeStone SDK 当前的分层结构、模块职责与主要数据流。
@@ -10,7 +11,25 @@ synced_date: 2026-12-27
 
 SDK 以 Rust 工作区为核心，向上暴露稳定的 C ABI 0 与两种语言绑定，向下通过私有的本机引擎垫片驱动 libtorrent：
 
-```textJava 应用        .NET 应用        C / 其他语言   |                |                 |nodestone_jni   Nodestone.Sdk         |   \________________|_________________/                    |              C ABI 0（nodestone 动态库）                    |             crates/nodestone-capi                    |             crates/nodestone-core                    |           crates/nodestone-engine                    |          native/engine 垫片（nse_*）                    |             libtorrent 2.x```
+```text
+Java 应用        .NET 应用        C / 其他语言
+   |                |                 |
+nodestone_jni   Nodestone.Sdk         |
+   \________________|_________________/
+                    |
+              C ABI 0（nodestone 动态库）
+                    |
+             crates/nodestone-capi
+                    |
+             crates/nodestone-core
+                    |
+           crates/nodestone-engine
+                    |
+          native/engine 垫片（nse_*）
+                    |
+             libtorrent 2.x
+```
+
 所有跨语言结构化数据都以 UTF-8 JSON 字符串传递，公开头文件只暴露不透明句柄、标量返回码、回调类型与字符串，不暴露任何 Rust 内存布局。
 
 ## 工作区组成
@@ -99,7 +118,7 @@ SDK 以 Rust 工作区为核心，向上暴露稳定的 C ABI 0 与两种语言�
 
 做种能力按需创建引擎会话，不自动在后台常驻。`seed_torrent` 接纳单个种子，`seed_version` 扫描已安装版本目录并把命中的文件就地映射到已缓存种子，`service_seed` 在限定时间内驱动会话并上报状态，`seed_downloaded` 标记已下载内容可做种。
 
-准入控制由网络计费状态与上传策略共同决定：当网络被判定为计费且策略禁止计费网络做种时，操作返回 `UploadDisabled`（43）。上传速率由手动限速、每日配额与策略共同计算；达到每日配额或处于受限策略时，上传限速降为最低值。已上传字节数持久化在状态库中。
+准入控制由网络计费状态与上传策略共同决定：当网络被判定为计费且策略禁止计费网络做种时，操作返回 `UploadDisabled`（43）。达到每日配额后，引擎硬阻断种子分片负载上传；计费网络且 `upload_while_downloading=false` 时，客户端有活动 torrent 下载期间也同样硬阻断，下载结束后解除该临时阻断，是否继续做种仍由 `seed_on_metered` 与准入控制决定。后一种阻断不改变上传限速或下载速率，不再使用 1 B/s 的软降速。硬阻断仅停止分片负载，握手、请求、控制消息与元数据扩展仍可通行，否则下载本身也会停住；这些少量非分片字节仍可能计入 libtorrent 上传统计。已上传字节数持久化在状态库中。
 
 引擎会话恢复状态保存在 `session_state_path` 下的 `fastresume` 目录，每个种子对应 `.resume` 与指纹文件；指纹不匹配、恢复数据损坏或引擎拒绝解析时丢弃恢复数据并强制重新校验。
 
@@ -128,8 +147,6 @@ SDK 以 Rust 工作区为核心，向上暴露稳定的 C ABI 0 与两种语言�
 
 版本元数据校验支持 `disabled`、`mojang`、`bmclapi` 与 `auto` 四种模式；`auto` 按可用性选择镜像，`metadata_base_url` 为空时使用内置镜像地址。
 
-适用 SDK 0.5.0 · 最后核对 2026-12-22
-
 ---
 
-原文：[docs/architecture.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/architecture.md)，同步于 2026-12-27。站内只调整了链接。
+原文：[docs/architecture.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/architecture.md)，适用 SDK 0.5.2，同步于 2026-12-27。站内只调整了链接。

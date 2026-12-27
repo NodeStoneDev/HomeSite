@@ -2,6 +2,7 @@
 title: .NET 绑定
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/bindings/dotnet/README.md
 synced_date: 2026-12-27
+synced_version: 0.5.2
 ---
 
 `Nodestone.Sdk` 是 Nodestone Client SDK **C ABI（`nodestone`）** 的托管 C# 封装，目标框架为 `netstandard2.0`；同一个程序集可被 .NET Framework 4.7.2+ 以及 .NET 6/7/8 的启动器加载。
@@ -14,8 +15,11 @@ synced_date: 2026-12-27
 
 ## 2. 构建
 
-```bashdotnet build bindings/dotnet/Nodestone.Sdk/Nodestone.Sdk.csproj -p:NodestoneSdkVersion=0.5.0```
-`NodestoneSdkVersion` 建议显式传成根 `Cargo.toml` 的 workspace 版本（上例为 `0.5.0`）；不传时构建只发警告，程序集不带版本号。smoke 项目可通过 `-p:NODESTONE_NATIVE_DIR=<目录>`（或同名环境变量）把 `nodestone.dll` 复制到输出目录。
+```bash
+dotnet build bindings/dotnet/Nodestone.Sdk/Nodestone.Sdk.csproj -p:NodestoneSdkVersion=0.5.2
+```
+
+`NodestoneSdkVersion` 建议显式传成根 `Cargo.toml` 的 workspace 版本（上例为 `0.5.2`）；不传时构建只发警告，程序集不带版本号。smoke 项目可通过 `-p:NODESTONE_NATIVE_DIR=<目录>`（或同名环境变量）把 `nodestone.dll` 复制到输出目录。
 
 ## 3. 公开 API 与 C ABI 对应
 
@@ -31,6 +35,9 @@ C ABI 是基于 JSON 信封的不透明句柄接口：`nodestone_client_open(con
 | `SeedVersion`（含 `assetsDir`/`librariesDir` 重载） | `seed_version` |
 | `AddProvider`, `Providers`, `ProviderRevision` | `add_provider`, `provider_count`/`provider_at`, `provider_revision` |
 | `SetOptions`, `OptionsJson` | `set_options`, `options_json` |
+| `SetDownloadRateLimit`, `SetDownloadThreads` | `set_download_rate_limit`, `set_download_threads` |
+| `SetPeersEnabled`, `SetWebSeedsEnabled` | `set_peers_enabled`, `set_web_seeds_enabled` |
+| `SetTrackersEnabled` | `set_trackers_enabled` |
 | `SetUploadLimits`, `UploadLimits`, `UploadedToday`, `RemainingDailyUpload`, `CacheSize` | `set_upload_limits`, `upload_limits`, `uploaded_today`, `remaining_daily_upload`, `cache_size` |
 | `GetUploadPolicy`, `SetUploadPolicy`, `GetNetworkCost`, `SetNetworkCost` | `upload_policy`, `set_upload_policy`, `network_cost`, `set_network_cost` |
 | `Prune`, `Diagnostics` | `prune`, `diagnostics` |
@@ -40,9 +47,11 @@ C ABI 是基于 JSON 信封的不透明句柄接口：`nodestone_client_open(con
 补充约定：
 
 * `GetTorrent(..., targetPath)` 把 `targetPath` 映射到 `get_torrent` 的可选 `target_path`（仅用于 direct-file 投递）；`GetTorrentForUrl` 没有目标路径参数。
-* `GetFile(url, targetPath)` 在 `targetPath == null` 时只解析；传入 `targetPath` 时由 `get_file` 直接下载到该路径。
+* `GetFile(url, targetPath)` 与 `GetFiles` 只调用 `get_file` / `get_files` 解析本地路径，不下载或校验文件内容；`targetPath` 只用于选择解析得到的目标路径。
 * `SetOptions` 只修改本次 `NodestoneOptions` 中设置的字段；`OptionsJson()` 返回当前生效的选项 JSON。启动后不可变的字段在运行期修改会被核心拒绝。
-* `NodestoneOptions` 覆盖全部选项字段，所有属性可空，`null` 保持核心默认值：`ManifestTtlSeconds`、`ConnectTimeoutSeconds`、`RequestTimeoutSeconds`、`MaxManifestBytes`、`MaxTorrentBytes`、`MaxSourcesToTry`、`StallTimeoutSeconds`、`MaxParallelTorrents`、`SessionStatePath`、`ListenPortStart`、`ListenPortEnd`、`ExtraTrackers`、`EnableDht`、`EnableLsd`、`MaxWebSeedConnections`、`SourceFilter`、`UploadRateLimit`、`UploadLimits`、`FailFast`、`UserAgent`、`ClientId`、`MetadataVerification`（`VerifyDisabled` … `VerifyAuto`）、`MetadataBaseUrl`、`MetadataTimeoutSeconds`、`VersionMetadataIds`、`WebSeedStallTimeoutSeconds`、`WebSeedStallRateBytes`、`WebSeedDwellSeconds`、`WebSeedStallLimit`、`UploadPolicy`、`ProxyMode`、`ProxyUrl`、`ProxyNoProxy`、`TlsExtraRootCertificates`。
+* `NodestoneOptions` 覆盖全部选项字段，所有属性可空，`null` 保持核心默认值：`ManifestTtlSeconds`、`ConnectTimeoutSeconds`、`RequestTimeoutSeconds`、`MaxManifestBytes`、`MaxTorrentBytes`、`MaxSourcesToTry`、`StallTimeoutSeconds`、`MaxParallelTorrents`、`SessionStatePath`、`ListenPortStart`、`ListenPortEnd`、`ExtraTrackers`、`EnableDht`、`EnableLsd`、`MaxWebSeedConnections`（默认 64）、`DownloadRateLimit`（0 不限，只限制 libtorrent peer/web-seed）、`EnablePeers`、`EnableWebSeeds`、`EnableTrackers`、`SourceFilter`、`UploadRateLimit`、`UploadLimits`、`FailFast`、`UserAgent`、`ClientId`、`MetadataVerification`（`VerifyDisabled` … `VerifyAuto`）、`MetadataBaseUrl`、`MetadataTimeoutSeconds`、`VersionMetadataIds`、`WebSeedStallTimeoutSeconds`、`WebSeedStallRateBytes`、`WebSeedDwellSeconds`、`WebSeedStallLimit`、`UploadPolicy`、`ProxyMode`、`ProxyUrl`、`ProxyNoProxy`、`TlsExtraRootCertificates`。
+* `SetDownloadRateLimit(0)` 取消限速；`SetDownloadThreads(0)` 恢复默认 64；`SetPeersEnabled(false)` / `SetWebSeedsEnabled(false)` 断开对应连接但不丢失候选源，重开即重新连接；`SetTrackersEnabled(false)` 停止后续 tracker announce/scrape，不影响 peer、web seed、DHT 或 LSD。直链 HTTP 不受下载限速影响。
+* 每日上传额度按 UTC 日切并跨会话累计，统计 libtorrent 种子上传字节；达到额度后硬阻断种子分片负载上传，直到日切或调高、取消额度。硬阻断仍放行握手、请求、控制消息与元数据扩展，以便下载继续，这些少量非分片字节仍可能计入上传统计。计费网络且 `UploadWhileDownloading=false` 时，仅在该客户端有活动 torrent 下载期间硬阻断分片上传，下载结束后解除该临时阻断，后续是否做种仍由 `seed_on_metered` 与准入控制决定；不改变上传限速或下载速率，不再使用 1 B/s 软降速。额度按轮询采样，达到前最后一个间隔可能少量超出。
 
 ## 4. 进度与取消
 
@@ -72,9 +81,15 @@ C ABI 是基于 JSON 信封的不透明句柄接口：`nodestone_client_open(con
 
 示例命令（需先构建 `nodestone.dll` 及其 libtorrent/OpenSSL 依赖；`NODESTONE_NATIVE_DIR` 让 smoke 项目复制 `nodestone.dll`，`PATH` 让运行时找到它的依赖）：
 
-```bashexport NODESTONE_NATIVE_DIR="$PWD/target/debug"export PATH="$PWD/target/debug:$PATH"dotnet build bindings/dotnet/Nodestone.Sdk.Smoke/Nodestone.Sdk.Smoke.csproj -p:NodestoneSdkVersion=0.5.0dotnet run --project bindings/dotnet/Nodestone.Sdk.Smoke/Nodestone.Sdk.Smoke.csproj --no-builddotnet build bindings/dotnet/Nodestone.Sdk.SeedingSmoke/Nodestone.Sdk.SeedingSmoke.csproj -p:NodestoneSdkVersion=0.5.0dotnet run --project bindings/dotnet/Nodestone.Sdk.SeedingSmoke/Nodestone.Sdk.SeedingSmoke.csproj --no-build -- bindings/test-fixtures/seeding```
-适用 SDK 0.5.0 · 最后核对 2026-12-22
+```bash
+export NODESTONE_NATIVE_DIR="$PWD/target/debug"
+export PATH="$PWD/target/debug:$PATH"
+dotnet build bindings/dotnet/Nodestone.Sdk.Smoke/Nodestone.Sdk.Smoke.csproj -p:NodestoneSdkVersion=0.5.2
+dotnet run --project bindings/dotnet/Nodestone.Sdk.Smoke/Nodestone.Sdk.Smoke.csproj --no-build
+dotnet build bindings/dotnet/Nodestone.Sdk.SeedingSmoke/Nodestone.Sdk.SeedingSmoke.csproj -p:NodestoneSdkVersion=0.5.2
+dotnet run --project bindings/dotnet/Nodestone.Sdk.SeedingSmoke/Nodestone.Sdk.SeedingSmoke.csproj --no-build -- bindings/test-fixtures/seeding
+```
 
 ---
 
-原文：[bindings/dotnet/README.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/bindings/dotnet/README.md)，同步于 2026-12-27。站内只调整了链接。
+原文：[bindings/dotnet/README.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/bindings/dotnet/README.md)，适用 SDK 0.5.2，同步于 2026-12-27。站内只调整了链接。

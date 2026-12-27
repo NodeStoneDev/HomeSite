@@ -2,6 +2,7 @@
 title: libtorrent 固定提交与补丁
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/libtorrent-patch.md
 synced_date: 2026-12-27
+synced_version: 0.5.2
 ---
 
 本文说明 SDK 构建输入中 libtorrent 源码的固定方式、拉取校验流程、附加补丁机制与本地复现方法。内容以当前锁定文件、拉取脚本、引擎垫片源码与持续集成配置为准。
@@ -14,10 +15,10 @@ synced_date: 2026-12-27
 | --- | --- |
 | 仓库 | `https://github.com/NodeStoneDev/libtorrent-ns` |
 | 分支 | `NS` |
-| 固定提交 | `49bf469bffa4fb1928c862c4a3a4855a113659b6` |
+| 固定提交 | `d70acb0e8eba892a205e716dc231aab16e1f6612` |
 | 子模块 `deps/try_signal` 提交 | `105cce59972f925a33aa6b1c3109e4cd3caf583d` |
 
-选择固定 fork 与固定提交，是因为 SDK 依赖 fork 在 `NS` 分支提供的设置项与 `add_torrent_params` 扩展，而不是跟随分支顶端。锁文件注释说明，提交 `fc9e4963c` 引入了 SDK 需要的 `ns_web_seed_stall_*` 设置，提交 `d0c3489f0` 合入 NS HTTP web seed 调度器（动态 lane、速率感知在途上限与组级停滞处理，见 [design/download-scheduler.md](/docs/sdk/design/download-scheduler)），提交 `519ebaf01` 在 `add_torrent_params` 中加入 `web_seed_mirrors` 外部镜像挂载表并让 Nodestone web seed 消费它；早于包含这些改动的提交无法通过构建。当前引擎垫片还会无条件引用 `ns_source_filter` 与 `ns_no_proxy`（见下文清单）。拉取脚本只把 `deps/try_signal` 作为必需子模块初始化，因为构建关闭了 webtorrent 并改用 OpenSSL。该子模块的 gitlink 由固定提交的源码树决定，锁文件中的对应记录用于审核；若两者不一致，脚本打印警告并以源码树内的 gitlink 为准。
+选择固定 fork 与固定提交，是因为 SDK 依赖 fork 在 `NS` 分支提供的设置项、`add_torrent_params` 扩展和诊断快照接口，而不是跟随分支顶端。锁文件注释说明，提交 `fc9e4963c` 引入了 SDK 需要的 `ns_web_seed_stall_*` 设置，提交 `d0c3489f0` 合入 NS HTTP web seed 调度器（动态 lane、速率感知在途上限与组级停滞处理，见 [design/download-scheduler.md](/docs/sdk/design/download-scheduler)），提交 `49bf469bb` 让调度器使用全局 lane 预算并优化尾部重试，当前提交 `d70acb0e8` 加入 `ns_enable_peers`、`ns_enable_web_seeds`、默认 64 的 web-seed 连接数以及 `torrent_handle::ns_diagnostics` 快照接口；早于包含这些改动的提交无法通过构建。当前引擎垫片还会无条件引用 `ns_source_filter` 与 `ns_no_proxy`（见下文清单）。拉取脚本只把 `deps/try_signal` 作为必需子模块初始化，因为构建关闭了 webtorrent 并改用 OpenSSL。该子模块的 gitlink 由固定提交的源码树决定，锁文件中的对应记录用于审核；若两者不一致，脚本打印警告并以源码树内的 gitlink 为准。
 
 ## 拉取与校验流程
 
@@ -36,12 +37,12 @@ synced_date: 2026-12-27
 
 ## fork-pending 补丁机制
 
-- `cmake/fork-pending/` 存放固定提交之上需要额外应用的补丁，默认只保留 [说明文件](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/cmake/fork-pending/README.md)，此时构建输入就是锁文件记录的提交本身。
+- `cmake/fork-pending/` 存放固定提交之上需要额外应用的补丁与[说明文件](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/cmake/fork-pending/README.md)。当前包含 `0001-tracker-switch-and-upload-hard-block.patch`；没有 `*.patch` 时构建输入就是锁文件记录的提交本身。
 - 只识别 `*.patch` 文件，建议使用 `NNNN-简短说明.patch` 命名；补丁以固定提交的源码树根目录为基准。
 - 应用顺序固定为文件名字节序，结果与运行机器区域设置无关；补丁与固定提交必须匹配，升级固定提交时需同步重做或删除补丁。
 - 已有补丁进入 fork 的 `NS` 分支后，应删除对应文件并移动固定提交，避免锁文件与补丁文件形成两份事实来源。
 
-当前事实：固定提交为 `49bf469bffa4fb1928c862c4a3a4855a113659b6`，`cmake/fork-pending/` 中有 1 个补丁 `0001-ns-clear-picker-on-lane-erase.patch`，因此拉取结果应为 `fork_pending_patches_count=1`，`.pin.json` 的 `fork_pending_patches` 记录该补丁的 `name`、`sha256` 与 `bytes`。补丁修复下载连接被重置后的崩溃（issue #19）：`torrent::ns_ensure_web_seed_lanes()` 清理空闲 lane 时直接 `erase` `web_seed_t`，但该表项内嵌的 `torrent_peer` 仍被分片选择器引用，哈希完成后 `torrent::piece_passed()` 会解引用已释放的内存；改为调用 `remove_web_seed_iter()`，先清除选择器中的 peer 引用再删除表项。补丁合入 fork `NS` 分支后应移动固定提交并删除该补丁。
+当前事实：固定提交为 `d70acb0e8eba892a205e716dc231aab16e1f6612`，`cmake/fork-pending/` 中有且仅有一个补丁 `0001-tracker-switch-and-upload-hard-block.patch`（7582 字节，SHA-256 `dfe1dc743315aa359682309bb247f76709591fe873c84b5abe138bf397644205`）。拉取脚本应输出 `fork_pending_patches_count=1`，并在 `.pin.json` 的 `fork_pending_patches` 中记录该文件的名称、摘要与字节数。该补丁已对固定提交执行 `git apply --check --whitespace=nowarn` 通过；合入 fork 的 `NS` 分支后应删除补丁并更新固定提交。
 
 ## 当前 SDK 依赖的 fork 能力
 
@@ -55,18 +56,40 @@ synced_date: 2026-12-27
 | `ns_web_seed_dwell` | 会话创建与运行期设置；被降级 web seed 的驻留秒数，SDK 默认 8 |
 | `ns_web_seed_stall_limit` | 会话创建与运行期设置；最大降级次数，SDK 默认 24，0 表示不限 |
 | `ns_no_proxy` | 显式代理配置；向 web seed 传递逐条代理豁免列表，取自代理选项的 `no_proxy` |
+| `ns_enable_peers` | 会话运行期设置；BitTorrent peer 开关，关闭时暂停接入与连出并立即断开现有 peer 连接，默认开启 |
+| `ns_enable_web_seeds` | 会话运行期设置；torrent web seed 与 NS 镜像 web seed 开关，关闭时立即断开并保留候选列表，默认开启 |
+| `ns_enable_trackers` | 由待应用补丁新增；会话运行期设置，控制 tracker announce 与 scrape，关闭时取消定时器并抑制显式重新 announce，重新开启后恢复，默认开启 |
+| `ns_block_upload` | 由待应用补丁新增；会话运行期设置，每日额度耗尽或计费网络下载期间硬阻断种子分片负载上传：保留握手、请求、控制消息与元数据交换，只暂停分片读取和发送，解除后继续处理排队请求，默认关闭 |
 
-提交 `519ebaf01` 还在 `add_torrent_params` 中加入 `web_seed_mirrors`（归一化源主机到已展开、已校验的 `from` 挂载项列表的映射），供引擎垫片把 manifest 的 WebSeed 镜像表在添加种子时交给 libtorrent。键存在即对该主机生效：空挂载列表或无效挂载会禁止该主机的 legacy `info["ns-mirrors"]` 回退；键缺失的主机保留 legacy 回退。Nodestone 种子忽略顶层 `url-list`，官方源 WebSeed 始终保留，镜像 URL 按最长 `from` 匹配拼接。对应 SDK 接口为 `AddTorrentOptions::web_seed_mirrors`（`WebSeedMirrorHost` / `WebSeedMirrorMount`）。
+固定提交 `d70acb0e8` 还在 `add_torrent_params` 中保留 `web_seed_mirrors`（归一化源主机到已展开、已校验的 `from` 挂载项列表的映射），供引擎垫片把 manifest 的 WebSeed 镜像表在添加种子时交给 libtorrent。键存在即对该主机生效：空挂载列表或无效挂载会禁止该主机的 legacy `info["ns-mirrors"]` 回退；键缺失的主机保留 legacy 回退。Nodestone 种子忽略顶层 `url-list`，官方源 WebSeed 始终保留，镜像 URL 按最长 `from` 匹配拼接。对应 SDK 接口为 `AddTorrentOptions::web_seed_mirrors`（`WebSeedMirrorHost` / `WebSeedMirrorMount`）。
 
-提交 `d0c3489f0` 合入的调度器仅对 Nodestone 元数据种子启用。它不增加 SDK 设置项，但会按连接速率限制在途请求、为同一来源增加最多 8 条 HTTP lane，并按来源组聚合停滞检测。普通 BitTorrent peer 与非 NS web seed 不受影响；实现说明与模拟器结果见 [design/download-scheduler.md](/docs/sdk/design/download-scheduler)。
+固定提交 `d0c3489f0` 合入的调度器仅对 Nodestone 元数据种子启用。它不增加 SDK 设置项，但会按连接速率限制在途请求、为同一来源增加最多 8 条 HTTP lane，并按来源组聚合停滞检测。普通 BitTorrent peer 与非 NS web seed 不受影响；实现说明与模拟器结果见 [design/download-scheduler.md](/docs/sdk/design/download-scheduler)。
 
-可核实范围：本仓库不包含 fork 的源码树，本文对 fork 行为的描述以当前锁定的 `49bf469bf`、`cmake/fork-pending/` 中的补丁及引擎测试为准；当前可核实的事实还包括锁文件记录、拉取脚本行为、补丁清单、垫片引用的上述设置项，以及持续集成与发布工作流都从该固定提交构建。
+同一提交还提供 `torrent_handle::ns_diagnostics(ns_torrent_diagnostic&)`（头文件 `include/libtorrent/ns_diagnostics.hpp`）：返回 torrent 的 web-seed 状态、NS scheduler 组/条目、lane 目标、peer 优先级与停滞次数，供引擎垫片的 `nse_session_diagnostics_json` 组装只读快照。该接口是同步调用，不改变 torrent 行为。默认 `max_web_seed_connections` 改为 64，SDK 的 ABI 线协议也保持 0 映射到 64。peer 与 web seed 开关由会话级布尔设置控制，切换时立即断开对应连接；重新打开不会重新创建 peer，但会保留 web-seed 候选并允许再次连接。
+
+可核实范围：本仓库不包含 fork 的源码树，本文对锁定提交行为的描述以当前锁定的 `d70acb0e8` 及引擎测试为准；待应用补丁中的 `ns_enable_trackers` 与 `ns_block_upload` 由 `0001-tracker-switch-and-upload-hard-block.patch` 提供，未打补丁的固定提交不含这两个设置项。当前可核实的事实还包括锁文件记录、拉取脚本行为、补丁目录内容与上述校验摘要、垫片引用的设置项，以及持续集成与发布工作流从固定提交加补丁构建。
 
 ## 本地复现拉取与构建
 
 以下命令与持续集成中的共享库构建方式一致，可在仓库根目录执行：
 
-```bashscripts/fetch-libtorrent.sh /tmp/libtorrent-nscat /tmp/libtorrent-ns/.pin.jsoncmake -S /tmp/libtorrent-ns -B /tmp/libtorrent-build -G Ninja \  -DCMAKE_BUILD_TYPE=MinSizeRel \  -DCMAKE_INSTALL_PREFIX=/tmp/libtorrent-prefix \  -DCMAKE_INSTALL_LIBDIR=lib \  -DBUILD_SHARED_LIBS=ON \  -Dwebtorrent=OFF -Dbuild_tests=OFF -Dbuild_examples=OFF \  -Dbuild_tools=OFF -Dpython-bindings=OFFcmake --build /tmp/libtorrent-buildcmake --install /tmp/libtorrent-buildexport NODESTONE_LIBTORRENT_PREFIX=/tmp/libtorrent-prefixcargo build --workspacecargo test --workspace```
+```bash
+scripts/fetch-libtorrent.sh /tmp/libtorrent-ns
+cat /tmp/libtorrent-ns/.pin.json
+cmake -S /tmp/libtorrent-ns -B /tmp/libtorrent-build -G Ninja \
+  -DCMAKE_BUILD_TYPE=MinSizeRel \
+  -DCMAKE_INSTALL_PREFIX=/tmp/libtorrent-prefix \
+  -DCMAKE_INSTALL_LIBDIR=lib \
+  -DBUILD_SHARED_LIBS=ON \
+  -Dwebtorrent=OFF -Dbuild_tests=OFF -Dbuild_examples=OFF \
+  -Dbuild_tools=OFF -Dpython-bindings=OFF
+cmake --build /tmp/libtorrent-build
+cmake --install /tmp/libtorrent-build
+export NODESTONE_LIBTORRENT_PREFIX=/tmp/libtorrent-prefix
+cargo build --workspace
+cargo test --workspace
+```
+
 macOS 需通过 `CMAKE_PREFIX_PATH` 传入 OpenSSL 3 与 Boost 前缀，并设置 `NODESTONE_BOOST_PREFIX`、`NODESTONE_OPENSSL_PREFIX`；Windows 的 MSYS2 UCRT64 环境还需提供 Boost 与 OpenSSL 前缀，也可按 [测试说明](/docs/sdk/internals/testing) 与 [架构说明](/docs/sdk/architecture) 使用已有工具链目录。Windows x64 的 CI 与发布构建改用锁定源码构建的最小静态 OpenSSL，具体步骤见 [最小静态 OpenSSL](/docs/sdk/internals/openssl-minimal)。完整测试分层、C 冒烟与绑定验证命令见 [testing.md](/docs/sdk/internals/testing)。
 
 ## 升级固定提交
@@ -80,8 +103,6 @@ macOS 需通过 `CMAKE_PREFIX_PATH` 传入 OpenSSL 3 与 Boost 前缀，并设�
 
 新增补丁时，把以固定提交源码树根目录为基准的 `.patch` 文件放入 `cmake/fork-pending/`，运行拉取脚本确认可干净应用，并核对 `.pin.json` 中 `fork_pending_patches_count` 与数组记录包含文件名、`sha256` 与字节数；随后运行完整测试与打包验证。移除补丁时直接删除对应文件，重新拉取并确认补丁数量为 0、数组为空。补丁只用于尚未合入 fork 的临时修复；修复进入 `NS` 分支后，应移动固定提交并删除补丁，使发布产物元数据与源码保持一一对应。
 
-适用 SDK 0.5.1 · 最后核对 2026-12-26
-
 ---
 
-原文：[docs/libtorrent-patch.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/libtorrent-patch.md)，同步于 2026-12-27。站内只调整了链接。
+原文：[docs/libtorrent-patch.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/libtorrent-patch.md)，适用 SDK 0.5.2，同步于 2026-12-27。站内只调整了链接。

@@ -2,6 +2,7 @@
 title: 多提供方聚合、修订号与缓存
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/multi-provider.md
 synced_date: 2026-12-27
+synced_version: 0.5.2
 ---
 
 Compass 客户端可以同时服务多个提供方。每个提供方由命名空间、若干清单来源 URL、一组 minisign 公钥和兼容签名开关组成；提供方之间在修订号、缓存清单与信任根上相互隔离，在查询时按注册顺序合并成一份逻辑清单。公开操作见 [C ABI 0 参考](/docs/sdk/c-api)，存储与下载的协作见 [架构说明](/docs/sdk/architecture)。
@@ -60,8 +61,6 @@ Compass 客户端可以同时服务多个提供方。每个提供方由命名空
 - 刷新只互斥其它刷新操作，不阻塞已加载清单上的查询与直接下载；刷新使用开始时的提供方快照，结果写回原提供方位置。
 - 按需刷新遇到取消、回退或（没有已加载清单时的）错误会直接返回；其它失败且此前已有聚合清单时，客户端继续使用旧清单与缓存，查询可能因真的不存在而返回 `NotFound`。命中缓存行的解析即使遇到回退也返回缓存行，只有取消会中断它。
 
-适用 SDK 0.5.0 · 最后核对 2026-12-22
-
 ---
 
-原文：[docs/design/multi-provider.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/multi-provider.md)，同步于 2026-12-27。站内只调整了链接。
+原文：[docs/design/multi-provider.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/multi-provider.md)，适用 SDK 0.5.2，同步于 2026-12-27。站内只调整了链接。

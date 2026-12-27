@@ -2,6 +2,7 @@
 title: 清单格式、签名与刷新
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/manifest.md
 synced_date: 2026-12-27
+synced_version: 0.5.2
 ---
 
 本文说明 `nodestone-core` 解析的 Compass 清单结构、交付条目、签名校验、缓存刷新与来源拒绝规则。公开操作名和错误码见 [C ABI 0 参考](/docs/sdk/c-api)，模块划分见 [架构说明](/docs/sdk/architecture)。
@@ -57,8 +58,6 @@ synced_date: 2026-12-27
 
 按需刷新由 `manifest_ttl_seconds` 决定（默认 60 秒）：`0` 表示每次检查都刷新，负值关闭按时间过期，聚合清单为空、从未记录刷新时间或距上次刷新达到 TTL 时视为过期。尚无任何已加载清单时，按需刷新失败会直接返回错误；已有清单时刷新失败被忽略并继续在现有清单与缓存中查找，已知缓存标识也会在刷新后复查缓存。单次提供方内，清单、签名、签名校验、解析、命名空间核对与索引安装依次尝试，来源不可达、签名缺失或不可信、格式不符合约定、命名空间不符、修订号回退和索引完整性失败分别转换为对应错误；取消立即终止当前刷新，不会在后续来源上重试。
 
-适用 SDK 0.5.0 · 最后核对 2026-12-24
-
 ---
 
-原文：[docs/design/manifest.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/manifest.md)，同步于 2026-12-27。站内只调整了链接。
+原文：[docs/design/manifest.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/manifest.md)，适用 SDK 0.5.2，同步于 2026-12-27。站内只调整了链接。

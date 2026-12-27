@@ -16,7 +16,7 @@ NodeStone 是一个开源、去中心化的 Minecraft 文件分发网络，用�
 ## 组成
 
 - **Compass Protocol（NCP）**：规定签名清单长什么样、文件地址怎样对应到 BitTorrent v2 种子，以及镜像如何挂上去。Compass 仓库同时维护官方元数据源。当前版本为 NCP v0.12.0。
-- **NodeStone SDK**：Rust 核心加 C ABI，另有 Java 和 .NET 绑定。启动器接入后只需按文件地址请求文件；验签、清单解析、缓存、下载调度和做种都由 SDK 负责。当前版本为 0.5.0，对应 NCP v0.12。
+- **NodeStone SDK**：Rust 核心加 C ABI，另有 Java 和 .NET 绑定。启动器接入后只需按文件地址请求文件；验签、清单解析、缓存、下载调度和做种都由 SDK 负责。当前版本为 0.5.2，对应 NCP v0.12。
 - **MagneticFlux 等工具**：用来生成并发布自己的 Compass 源，不用依赖官方团队。
 
 ## 主要特性
