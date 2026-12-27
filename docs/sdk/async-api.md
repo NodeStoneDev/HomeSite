@@ -19,7 +19,27 @@ synced_version: 0.5.2
 
 ## 示例
 
-```cnodestone_cancel *cancel = nodestone_cancel_new();nodestone_job *job = NULL;char *err = NULL;job = nodestone_job_submit(client,    "{\"op\":\"refresh_manifest\",\"args\":{}}",    NULL, NULL, NULL, cancel, &job, &err);if (!job) { /* 检查 err 里的 JSON，用 nodestone_string_free 释放 */ }char *out = NULL;for (;;) {    int rc = nodestone_job_wait(job, 200, &out);    if (rc == NODESTONE_JOB_WAIT_TIMEOUT) continue;   /* 仍在运行 */    /* rc == 0 表示成功；非 0 为错误码，out 里是错误 JSON */    nodestone_string_free(out);    break;}nodestone_job_free(job);nodestone_cancel_free(cancel);```
+```c
+nodestone_cancel *cancel = nodestone_cancel_new();
+nodestone_job *job = NULL;
+char *err = NULL;
+job = nodestone_job_submit(client,
+    "{\"op\":\"refresh_manifest\",\"args\":{}}",
+    NULL, NULL, NULL, cancel, &job, &err);
+if (!job) { /* 检查 err 里的 JSON，用 nodestone_string_free 释放 */ }
+
+char *out = NULL;
+for (;;) {
+    int rc = nodestone_job_wait(job, 200, &out);
+    if (rc == NODESTONE_JOB_WAIT_TIMEOUT) continue;   /* 仍在运行 */
+    /* rc == 0 表示成功；非 0 为错误码，out 里是错误 JSON */
+    nodestone_string_free(out);
+    break;
+}
+nodestone_job_free(job);
+nodestone_cancel_free(cancel);
+```
+
 ## 语义与生命周期
 
 - 输入的 `op_json` 在 `submit` 返回前已经复制，调用方可以随即释放。

@@ -19,12 +19,52 @@ Java 绑定由 CI 在 Linux 和 Windows 上构建 JNI 并运行 smoke 测试（`
 
 native 库加载顺序：`-Dnodestone.jni.path=/绝对路径/nodestone_jni.dll`（Linux 为 `libnodestone_jni.so`，macOS 为 `libnodestone_jni.dylib`）→ `System.loadLibrary("nodestone_jni")`（即 `java.library.path`）→ jar 所在目录。三条都失败时 `UnsatisfiedLinkError` 会列出试过的每个位置。
 
-```bashcargo build -p nodestone-capi                 # 先构建 nodestone（target/debug 或 target/release）cmake -S bindings/java -B build-binding-java -G Ninjacmake --build build-binding-java --target nodestone_jni```
+```bash
+cargo build -p nodestone-capi                 # 先构建 nodestone（target/debug 或 target/release）
+cmake -S bindings/java -B build-binding-java -G Ninja
+cmake --build build-binding-java --target nodestone_jni
+```
+
 需要 JDK 11 或更新（CI 使用 17；含 JNI 头文件与导入库）。`find_package(JNI REQUIRED)` 找不到 JDK 时配置直接失败；找到 JNI 但没有 `javac`/`jar` 时只构建 native `nodestone_jni`，跳过 Java 类与测试目标。CMake 在 `target/debug`、`target/release`、`build` 下查找 `nodestone` 导入库，也可用 `-DNODESTONE_LIBRARY=<路径>` 指定。
 
 ## 2. 最小可运行示例
 
-```javaimport io.nodestone.sdk.*;import java.nio.file.Path;import java.nio.file.Paths;import java.util.List;import java.util.Map;Path cacheDir = Paths.get("./cache");Path downloadDir = Paths.get("./downloads");String jarTarget = downloadDir.toAbsolutePath().resolve("libs/brigadier-1.0.0.jar").toString();Provider provider = Provider.minecraft();Options options = Options.builder()        .maxWebSeedConnections(64)        .sourceFilter(SourceFilter.MIRRORS_ONLY)        .build();try (NodestoneClient client = NodestoneClient.create(provider, cacheDir, downloadDir, options)) {    System.out.println(client.getFile("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"));    BatchResult batch = client.downloadFiles(            List.of(                    FileRequest.to("https://libraries.minecraft.net/com/mojang/brigadier/1.0.0/brigadier-1.0.0.jar", jarTarget),                    FileRequest.of("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json")),            progress -> {                System.out.println(progress.filesDone() + "/" + progress.filesTotal());                return true;            });    for (FileResult file : batch.files())        System.out.println(file.nsfid() + " -> " + file.localPath());    for (Map.Entry<String, ErrorCode> entry : batch.failures().entrySet())        System.out.println("FAILED " + entry.getKey() + ": " + entry.getValue());}```
+```java
+import io.nodestone.sdk.*;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.List;
+import java.util.Map;
+
+Path cacheDir = Paths.get("./cache");
+Path downloadDir = Paths.get("./downloads");
+String jarTarget = downloadDir.toAbsolutePath().resolve("libs/brigadier-1.0.0.jar").toString();
+
+Provider provider = Provider.minecraft();
+Options options = Options.builder()
+        .maxWebSeedConnections(64)
+        .sourceFilter(SourceFilter.MIRRORS_ONLY)
+        .build();
+
+try (NodestoneClient client = NodestoneClient.create(provider, cacheDir, downloadDir, options)) {
+    System.out.println(client.getFile("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"));
+
+    BatchResult batch = client.downloadFiles(
+            List.of(
+                    FileRequest.to("https://libraries.minecraft.net/com/mojang/brigadier/1.0.0/brigadier-1.0.0.jar", jarTarget),
+                    FileRequest.of("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json")),
+            progress -> {
+                System.out.println(progress.filesDone() + "/" + progress.filesTotal());
+                return true;
+            });
+
+    for (FileResult file : batch.files())
+        System.out.println(file.nsfid() + " -> " + file.localPath());
+    for (Map.Entry<String, ErrorCode> entry : batch.failures().entrySet())
+        System.out.println("FAILED " + entry.getKey() + ": " + entry.getValue());
+}
+```
+
 `FileRequest.of(url)` 让 SDK 从 URL 推导目标路径，`FileRequest.to(url, path)` 用你给的绝对路径；两者可以混在同一个列表里。
 
 `BatchResult.filesVerified()` / `filesUnverifiable()` 来自 ABI 批量结果顶层的 `files_verified` / `files_unverifiable`；未启用元数据校验时两者均为 0。
@@ -109,14 +149,29 @@ native 库加载顺序：`-Dnodestone.jni.path=/绝对路径/nodestone_jni.dll`�
 
 `seedVersion(versionJson, seedDir, fetchMissingMetadata)` 调用 `seed_version` 操作，返回 `SeedVersionResult`：
 
-```javaSeedVersionResult result = client.seedVersion(versionJson, seedDir.toString(), true);System.out.println(result.versionId() + "：" + result.torrentsAdded() + " 个种子、"        + result.filesSeeded() + " 个文件已进入会话，" + result.filesMissing() + " 个缺失");result.torrentHashes();  // 进会话的 v2 info-hashresult.missing();        // 磁盘上没有、因此做不了种的文件result.unknown();        // 元数据里查不到哈希、无法判断的文件```
+```java
+SeedVersionResult result = client.seedVersion(versionJson, seedDir.toString(), true);
+System.out.println(result.versionId() + "：" + result.torrentsAdded() + " 个种子、"
+        + result.filesSeeded() + " 个文件已进入会话，" + result.filesMissing() + " 个缺失");
+
+result.torrentHashes();  // 进会话的 v2 info-hash
+result.missing();        // 磁盘上没有、因此做不了种的文件
+result.unknown();        // 元数据里查不到哈希、无法判断的文件
+```
+
 `seed_version` 还接受 `assets_dir` 与 `libraries_dir`：使用 `seedVersion(versionJson, seedDir, assetsDir, librariesDir, fetchMissingMetadata)` 显式传入，或使用四参数重载 `seedVersion(versionJson, seedDir, assetsDir, librariesDir)`（`fetchMissingMetadata` 为 `false`）；任一目录传 `null` 时由核心按 `seedDir` 下的默认目录查找。旧的三参数与两参数重载保留，`fetchMissingMetadata` 仍默认为 `false`（C ABI 省略该字段时为 `true`），需要抓取缺失元数据时必须显式传 `true`。`seedDir` 省略时核心把 `version_json` 所在目录当作做种根目录。该操作与普通做种共用上传准入，网络/策略不允许上传时抛 `UPLOAD_DISABLED`（43）。
 
 ## 7. 枚举清单与默认地址
 
 `listTorrents()` 按清单顺序列出当前可解析的全部种子：
 
-```javafor (TorrentListing listing : client.listTorrents()) {    System.out.println(listing.torrentHash() + " " + listing.name() + " "            + listing.deliveryKind() + " " + listing.totalSize());}```
+```java
+for (TorrentListing listing : client.listTorrents()) {
+    System.out.println(listing.torrentHash() + " " + listing.name() + " "
+            + listing.deliveryKind() + " " + listing.totalSize());
+}
+```
+
 每条给出 info-hash、磁力显示名、投递方式（`integrated` / `url` / `magnetic`）、第一个 `.torrent` 地址与磁力链接。它是“清单”，不是 `TorrentMeta`：**不展开文件树**；`totalSize()` 在 `getTorrent(...)` 展开该种子之前可能是 `-1`。数据来自已验签的清单（缓存里没有时先刷新并验签），因此列出来的东西此刻都能被 `getTorrent()` 解析。
 
 `Nodestone.defaultCompassUrl()` 与 `Nodestone.defaultMetadataBaseUrl()` 返回 SDK 内置默认地址；`Nodestone.nsfidForUrl(url)` 可直接计算 NSFID。
@@ -125,7 +180,45 @@ native 库加载顺序：`-Dnodestone.jni.path=/绝对路径/nodestone_jni.dll`�
 
 `Options` 接受与 C ABI 同名的一组顶层键；未知字段会被核心拒绝（`INVALID_ARGUMENT`）。`Options.builder()` 覆盖全部字段，未设置的字段不发送 JSON；除有独立含义的字段外，`0`、`null` 与 `TriState.DEFAULT` 按未设置处理。`downloadRateLimit` 用单独的 `hasDownloadRateLimit()` 区分“未设置”和显式 `0`（不限）：
 
-```javaOptions options = Options.builder()        .manifestTtlSeconds(0)                         // 0 = 默认        .connectTimeoutSeconds(10)        .requestTimeoutSeconds(20)        .maxManifestBytes(33554432L)        .maxTorrentBytes(33554432L)        .maxSourcesToTry(4)        .enableDht(Options.TriState.ENABLED)           // DEFAULT / ENABLED / DISABLED        .enableLsd(Options.TriState.DISABLED)        .failFast(Options.TriState.DEFAULT)        .listenPorts(6881, 6889)        .extraTrackers(List.of("udp://tracker.example:80/announce"))        .sessionStatePath("./state")        .userAgent("MyClient/1.0")        .clientId("my-client")        .maxWebSeedConnections(64)                     // 0 = 默认（64）        .downloadRateLimit(0)                          // 显式 0 = 不限；不调用则不发送        .enablePeers(Options.TriState.ENABLED)         // DEFAULT / ENABLED / DISABLED        .enableWebSeeds(Options.TriState.ENABLED)        .enableTrackers(Options.TriState.ENABLED)        .sourceFilter(SourceFilter.ALL)                // ALL / MIRRORS_ONLY / ORIGIN_ONLY        .stallTimeoutSeconds(45)                       // 0 = 默认（30），<0 = 关闭        .maxParallelTorrents(4)                        // 0 = 默认（8），<0 = 不限        .uploadLimits(UploadLimits.of(1024, 0))         // 0 = 不限        .uploadPolicy(UploadPolicy.of(false, true, true))        .metadataVerification(Options.VERIFY_AUTO)      // DISABLED / MOJANG / BMCLAPI / AUTO        .metadataBaseUrl("https://example.invalid/metadata")        .metadataTimeoutSeconds(15)        .versionMetadataIds("1.20.1")        .webSeedStallTimeoutSeconds(30)        .webSeedStallRateBytes(512)        .webSeedDwellSeconds(60)        .webSeedStallLimit(3)        .proxy("auto", null, null)                     // auto / disabled / explicit        .tlsExtraRootCertificates(List.of("/path/ca.pem"))        .build();```
+```java
+Options options = Options.builder()
+        .manifestTtlSeconds(0)                         // 0 = 默认
+        .connectTimeoutSeconds(10)
+        .requestTimeoutSeconds(20)
+        .maxManifestBytes(33554432L)
+        .maxTorrentBytes(33554432L)
+        .maxSourcesToTry(4)
+        .enableDht(Options.TriState.ENABLED)           // DEFAULT / ENABLED / DISABLED
+        .enableLsd(Options.TriState.DISABLED)
+        .failFast(Options.TriState.DEFAULT)
+        .listenPorts(6881, 6889)
+        .extraTrackers(List.of("udp://tracker.example:80/announce"))
+        .sessionStatePath("./state")
+        .userAgent("MyClient/1.0")
+        .clientId("my-client")
+        .maxWebSeedConnections(64)                     // 0 = 默认（64）
+        .downloadRateLimit(0)                          // 显式 0 = 不限；不调用则不发送
+        .enablePeers(Options.TriState.ENABLED)         // DEFAULT / ENABLED / DISABLED
+        .enableWebSeeds(Options.TriState.ENABLED)
+        .enableTrackers(Options.TriState.ENABLED)
+        .sourceFilter(SourceFilter.ALL)                // ALL / MIRRORS_ONLY / ORIGIN_ONLY
+        .stallTimeoutSeconds(45)                       // 0 = 默认（30），<0 = 关闭
+        .maxParallelTorrents(4)                        // 0 = 默认（8），<0 = 不限
+        .uploadLimits(UploadLimits.of(1024, 0))         // 0 = 不限
+        .uploadPolicy(UploadPolicy.of(false, true, true))
+        .metadataVerification(Options.VERIFY_AUTO)      // DISABLED / MOJANG / BMCLAPI / AUTO
+        .metadataBaseUrl("https://example.invalid/metadata")
+        .metadataTimeoutSeconds(15)
+        .versionMetadataIds("1.20.1")
+        .webSeedStallTimeoutSeconds(30)
+        .webSeedStallRateBytes(512)
+        .webSeedDwellSeconds(60)
+        .webSeedStallLimit(3)
+        .proxy("auto", null, null)                     // auto / disabled / explicit
+        .tlsExtraRootCertificates(List.of("/path/ca.pem"))
+        .build();
+```
+
 * `maxWebSeedConnections` 是吞吐的第一杠杆：Nodestone 的种子是纯 HTTP、暴露大量 URL 种子；默认 64。
 * `downloadRateLimit` 只限制 libtorrent 的 peer/web-seed 流量，直链 HTTP 不受影响；`enablePeers` / `enableWebSeeds` 可独立关闭，关闭后对应连接会被断开，重新开启保留候选源；`enableTrackers` 控制 announce 与 scrape，不改变其他发现和传输开关。
 * `sourceFilter` 的 Java 枚举经绑定映射为 `"mirror"` / `"origin"`，`ALL` 不发送该字段（核心默认 `"both"`）。

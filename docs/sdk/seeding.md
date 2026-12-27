@@ -17,21 +17,45 @@ synced_version: 0.5.2
 
 `seed_torrent` 接收 `.torrent` 文件路径 `path`，以及可选的 `save_path` 与 `content_path`。若 `path` 不是存在的文件但恰好是 64 位十六进制哈希，则按哈希查找缓存目录中的种子文件；文件不存在时返回 `TorrentUnavailable`（30）。新哈希必须至少提供 `save_path` 或 `content_path`，两者都省略时返回 `InvalidArgument`；同时提供时 `content_path` 优先。路径应使用规范化的绝对路径：`content_path` 对多文件种子指向内容根目录，对单文件种子指向文件本身；`save_path` 指向保存位置的父目录。路径中含 `..` 时引擎可能无法解析并导致进度长期为零，应在传入前自行规范化。
 
-```json{  "op": "seed_torrent",  "args": {    "path": "C:/Nodestone/cache/torrents/6f1d2c9a4b8e7f0a1b2c3d4e5f60718293a4b5c6d7e8f901234567890abcdef1.torrent",    "content_path": "C:/Nodestone/downloads"  }}```
+```json
+{
+  "op": "seed_torrent",
+  "args": {
+    "path": "C:/Nodestone/cache/torrents/6f1d2c9a4b8e7f0a1b2c3d4e5f60718293a4b5c6d7e8f901234567890abcdef1.torrent",
+    "content_path": "C:/Nodestone/downloads"
+  }
+}
+```
+
 若该哈希已在当前会话做种，操作直接返回哈希而不再检查 `save_path` 与 `content_path`；此时修改这两个路径不会生效，需要先 `stop_seed` 再重新添加。本地内容与种子清单不一致不会在添加时报错：引擎只是保持或进入下载状态补全缺失分片，因此做种前应核对文件。成功结果为 `{"torrenthash": "..."}`。
 
 ## 3. 规划与下载后做种
 
 `plan_seed` 针对缓存目录中已存在的 `.torrent` 检查 `download_dir` 下的文件布局，返回 `SeedPlan`。没有缓存的种子时返回 `NotFound`（20），应先通过下载流程取得种子。计划包含 `torrenthash`、`name`、`content_path`、`files`、`missing` 与 `size_mismatch`：每个 `SeedFilePlan` 给出 `file_index`、`rel_path`、`expected_path`、`size`、`actual_size` 与 `present`，填充文件会被跳过。单文件种子的 `content_path` 是期望文件路径，多文件种子是下载根目录。
 
-```json{"op": "plan_seed", "args": {"torrenthash": "6f1d2c9a4b8e7f0a1b2c3d4e5f60718293a4b5c6d7e8f901234567890abcdef1"}}```
+```json
+{"op": "plan_seed", "args": {"torrenthash": "6f1d2c9a4b8e7f0a1b2c3d4e5f60718293a4b5c6d7e8f901234567890abcdef1"}}
+```
+
 `seed_downloaded` 是便捷入口：它先执行同样的计划，再把计划得到的 `content_path` 作为内容路径加入做种，返回哈希。它同样受准入检查控制，适合在 `download_files` 或 `fetch_files` 完成后把已落盘内容转为做种；若用户移动过文件，应改用 `seed_torrent` 显式指定新的内容路径。
 
 ## 4. 本地版本目录做种
 
 `seed_version` 根据版本 JSON 与本地已安装目录建立做种映射。`version_json` 是版本文档路径，`seed_dir` 省略时取其所在目录；`assets_dir` 与 `libraries_dir` 显式传入时按给定路径使用，省略时依次尝试 `seed_dir` 下的同名子目录、`seed_dir` 上一级目录下的同名目录，最后回退到 `seed_dir` 下的路径。核心读取版本 JSON，把其中通过已发布 URL 与 NSFID 能对应到缓存种子的普通文件按大小匹配，只选择大小一致的文件映射到原有位置；缺失文件保持不动，不会被创建或移动。资源索引优先使用本地 `assets_dir` 中的副本，本地不存在且 `fetch_missing_metadata` 为真时才尝试下载元数据；资源索引获取失败不会阻止其余已识别文件做种。
 
-```json{  "op": "seed_version",  "args": {    "version_json": "C:/Nodestone/game/versions/1.20.1/1.20.1.json",    "seed_dir": "C:/Nodestone/game/versions/1.20.1",    "assets_dir": "C:/Nodestone/game/assets",    "libraries_dir": "C:/Nodestone/game/libraries",    "fetch_missing_metadata": true  }}```
+```json
+{
+  "op": "seed_version",
+  "args": {
+    "version_json": "C:/Nodestone/game/versions/1.20.1/1.20.1.json",
+    "seed_dir": "C:/Nodestone/game/versions/1.20.1",
+    "assets_dir": "C:/Nodestone/game/assets",
+    "libraries_dir": "C:/Nodestone/game/libraries",
+    "fetch_missing_metadata": true
+  }
+}
+```
+
 结果包含 `version_id`、`torrents_added`、`files_seeded`、`files_missing`、`files_unknown`、`torrent_hashes`、`missing` 与 `unknown`。`missing` 是匹配到种子但本地缺失的文件，`unknown` 是无法从已发布信息映射到种子的文件。若版本没有任何文件能映射到缓存种子且没有选中任何文件，操作返回 `MetadataUnavailable`（44）或此前记录的错误。C ABI 中省略 `fetch_missing_metadata` 时默认为 `true`；Java 与 .NET 的旧重载默认传入 `false`，需要开启抓取时要显式传参。该操作受准入检查控制，返回 `UploadDisabled` 时不会扫描文件也不会添加种子。
 
 ## 5. 服务做种、状态与生命周期
@@ -40,7 +64,10 @@ synced_version: 0.5.2
 
 `service_seed` 在限定时间内驱动做种。`run_for_ms` 默认为 `1000`，负数按 `0` 处理；它阻塞轮询并每 50 毫秒左右上报一条 `scope: "seed"` 的进度帧，直到状态进入 `seeding`、`finished`、`stalled`、`error` 之一或者等待时间用尽。此时最后一条进度帧带 `"terminal": true`，并返回当前 `SeedStatus`。即使状态为 `stalled` 或 `error`，操作本身仍返回成功并把状态放在结果中；未知哈希返回 `TorrentUnavailable`，取消或关闭引起的终止返回 `Cancelled`（33）。
 
-```json{"op": "service_seed", "args": {"torrenthash": "6f1d2c9a4b8e7f0a1b2c3d4e5f60718293a4b5c6d7e8f901234567890abcdef1", "run_for_ms": 1000}}```
+```json
+{"op": "service_seed", "args": {"torrenthash": "6f1d2c9a4b8e7f0a1b2c3d4e5f60718293a4b5c6d7e8f901234567890abcdef1", "run_for_ms": 1000}}
+```
+
 `pause_seed` 将指定种子暂停并标记为显式暂停；`resume_seed` 会重新执行准入检查，通过后恢复被显式或策略暂停的种子；`stop_seed` 把种子从会话移除但保留磁盘文件，同时丢弃其恢复数据与指纹。三者对不存在的哈希都返回 `TorrentUnavailable`。停止后若想再次做种，需要重新调用 `seed_torrent` 或 `seed_downloaded`。若该哈希仍在进行下载，`stop_seed` 会同时取消该下载并返回成功；下载调用以 `Cancelled`（33）结束并提示下载已停止，随后该哈希不再处于做种或下载注册状态，再次 `stop_seed` 返回 `TorrentUnavailable`。
 
 ## 6. 上传限速、每日额度与策略
@@ -49,15 +76,30 @@ synced_version: 0.5.2
 
 `upload_policy` 读取策略，`set_upload_policy` 设置策略，三个布尔字段为 `seed_on_metered`（默认 `false`）、`upload_while_downloading`（默认 `true`）与 `detect_network_cost`（默认 `true`）。策略修改立即生效：当策略拒绝在计费网络做种时，正在运行的种子会被策略暂停；策略恢复允许后，被策略暂停的种子会自动恢复，但显式暂停的种子保持暂停。`network_cost` 返回 `unknown`、`unmetered` 或 `metered`；`set_network_cost` 可以声明当前网络类型，传 `unknown` 会清除声明并交回自动探测。探测仅在未声明且启用 `detect_network_cost` 时进行，且最多每 30 秒一次；网络类型变化会立即重新计算准入与上传速率。
 
-```json{"op": "set_upload_limits", "args": {"rate_limit": 1048576, "daily_limit": 10737418240}}```
-```json{"op": "set_upload_policy", "args": {"seed_on_metered": false, "upload_while_downloading": true, "detect_network_cost": true}}```
-```json{"op": "network_cost", "args": {}}```
+```json
+{"op": "set_upload_limits", "args": {"rate_limit": 1048576, "daily_limit": 10737418240}}
+```
+
+```json
+{"op": "set_upload_policy", "args": {"seed_on_metered": false, "upload_while_downloading": true, "detect_network_cost": true}}
+```
+
+```json
+{"op": "network_cost", "args": {}}
+```
+
 ## 7. 恢复数据与文件指纹
 
 恢复数据保存在 `session_state_path` 配置的目录，默认由核心决定；单个种子对应 `fastresume/<hash>.resume` 与 `fastresume/<hash>.fingerprint.json`。指纹记录版本、种子哈希以及每个目标文件的索引、相对路径、绝对路径、大小与修改时间纳秒值。只有目标文件全部存在且大小匹配时才会写入指纹；启动加载时仅当指纹一致且恢复数据大小在 1 到 32 MiB 之间才尝试使用恢复数据；若引擎判定恢复数据无法解析，会丢弃它并回退到强制重新校验。文件被移动、替换或修改时间变化会使指纹失效，做过种内容移动后首次校验可能较慢，这是预期行为。不要在客户端运行期间手工编辑或删除这些文件；需要重置时先停止对应种子或关闭客户端。
 
-```json{"op": "seed_status", "args": {}}```
-```json{"op": "seed_state", "args": {"torrenthash": "6f1d2c9a4b8e7f0a1b2c3d4e5f60718293a4b5c6d7e8f901234567890abcdef1"}}```
+```json
+{"op": "seed_status", "args": {}}
+```
+
+```json
+{"op": "seed_state", "args": {"torrenthash": "6f1d2c9a4b8e7f0a1b2c3d4e5f60718293a4b5c6d7e8f901234567890abcdef1"}}
+```
+
 ## 8. Java 与 .NET 对应方法
 
 Java 绑定通过 `seedTorrent(path, savePath, contentPath)` 添加种子，`planSeed`、`seedDownloaded`、`seedVersion(versionJson, seedDir, fetchMissingMetadata)`、`seedStatus`、`seedState(hash)`、`serviceSeed(hash, runForMs)`、`pauseSeed`、`resumeSeed` 与 `stopSeed` 对应同名操作；上传控制方法为 `uploadLimits`、`setUploadLimits(UploadLimits)`、`uploadedToday`、`remainingDailyUpload`、`uploadPolicy`、`setUploadPolicy(UploadPolicy)`、`networkCost` 与 `setNetworkCost(String)`。Java 的 `seedVersion` 另有 `(versionJson, seedDir, assetsDir, librariesDir, fetchMissingMetadata)` 与四参数便捷重载，`assetsDir` 或 `librariesDir` 为 `null` 时由核心按默认目录查找；`seedState` 返回状态名，未知哈希抛 `TorrentUnavailable`。

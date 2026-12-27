@@ -28,15 +28,44 @@ synced_version: 0.5.2
 
 如需判断某次变更是构建输入变化、工具链变化还是元数据变化，建议在同一台机器、同一依赖前缀和同一工具链下做两次干净构建，先比较原始库，再比较打包归档。先按 [building.md](/docs/sdk/internals/building) 准备好 `NODESTONE_LIBTORRENT_PREFIX` 等变量并确保工作区干净；`--locked` 是验证时额外加入的参数，不在当前 CI 命令中。两次打包应使用相同的 `SOURCE_DATE_EPOCH`、`GITHUB_SHA` 与 `.pin.json`：
 
-```bashSDK_VERSION="$(sed -n 's/^version = "\([^"]*\)".*/\1/p' Cargo.toml | head -n1)"export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"## 第一遍cargo cleancargo build --workspace --release --lockedrm -rf dist-abash scripts/package-050.sh native "$SDK_VERSION" dist-a(cd dist-a && sha256sum * > ../hashes-a.txt)bash scripts/verify-package.sh dist-a## 第二遍：重新编译并打包到另一个目录cargo cleancargo build --workspace --release --lockedrm -rf dist-bbash scripts/package-050.sh native "$SDK_VERSION" dist-b(cd dist-b && sha256sum * > ../hashes-b.txt)bash scripts/verify-package.sh dist-bdiff -u hashes-a.txt hashes-b.txt```
+```bash
+SDK_VERSION="$(sed -n 's/^version = "\([^"]*\)".*/\1/p' Cargo.toml | head -n1)"
+export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+
+## 第一遍
+cargo clean
+cargo build --workspace --release --locked
+rm -rf dist-a
+bash scripts/package-050.sh native "$SDK_VERSION" dist-a
+(cd dist-a && sha256sum * > ../hashes-a.txt)
+bash scripts/verify-package.sh dist-a
+
+## 第二遍：重新编译并打包到另一个目录
+cargo clean
+cargo build --workspace --release --locked
+rm -rf dist-b
+bash scripts/package-050.sh native "$SDK_VERSION" dist-b
+(cd dist-b && sha256sum * > ../hashes-b.txt)
+bash scripts/verify-package.sh dist-b
+
+diff -u hashes-a.txt hashes-b.txt
+```
+
 macOS 若没有 `sha256sum`，把两处 `sha256sum *` 换成 `shasum -a 256 *`；Windows 可在 MSYS2 中同样使用 `sha256sum`。若要比较 `java` 或 `dotnet` 包，把 `native` 换成对应参数并设置 `JAVA_JNI_LIB`、`JAVA_JAR`、`DOTNET_DLL` 等所需环境变量，然后重复同样的流程。除归档哈希外，还应比较 `target/release` 中未打包的共享库：Linux 为 `libnodestone.so`，macOS 为 `libnodestone.dylib`，Windows 为 `nodestone.dll`。如果原始共享库相同而归档不同，差异来自剥离、路径改写、依赖收集或归档元数据；如果原始共享库也不同，应优先检查 Rust 工具链、libtorrent 前缀、编译器与系统依赖。若只是 `native.json`、SBOM 或 NOTICES 不同，检查两次打包的 `SOURCE_DATE_EPOCH`、`GITHUB_SHA`、`GITHUB_REF_NAME`、`.pin.json` 与随包文件集合是否一致。
 
 `verify-package.sh` 解包后会检查每个包携带的元数据是否自洽：`sha256sums.txt` 中每个文件存在且哈希一致，`native.json` 可解析且其中 payload 哈希与实际文件一致，SBOM 为合法 JSON 且包含基本结构，NOTICES 非空且引用的 `licenses/` 文件存在，`README.md` 列出实际文件。元数据与校验逻辑的单元测试不联网，也不依赖 Cargo 构建，可直接运行：
 
-```bashpython3 scripts/test_packaging.py```
+```bash
+python3 scripts/test_packaging.py
+```
+
 核对 libtorrent 输入时，可重新运行拉取脚本并用 JSON 工具查看生成的 `.pin.json`（脚本会清空并重建目标目录，目标应由调用方自行指定）：
 
-```bashbash scripts/fetch-libtorrent.sh /tmp/nodestone-lt-pin-checkpython3 -m json.tool /tmp/nodestone-lt-pin-check/.pin.json```
+```bash
+bash scripts/fetch-libtorrent.sh /tmp/nodestone-lt-pin-check
+python3 -m json.tool /tmp/nodestone-lt-pin-check/.pin.json
+```
+
 确认 `libtorrent_commit` 与 `try_signal_commit` 等于锁文件中的值，`fork_pending_patches` 中每个补丁的 `name`、`sha256`、`bytes` 与 `cmake/fork-pending/` 当前文件一致；没有 `*.patch` 时应为 `[]`。`libtorrent_branch_tip` 与 `libtorrent_branch_ahead_by` 只说明抓取时分支远端的状态，不应作为固定输入写回锁文件。归档旁的 `.sha256` 只能证明下载后的压缩包完整，不能证明其字节可复现；包内 `sha256sums.txt` 只能证明包内文件未被替换，同样不能代替双构建比较。
 
 ### 维护者变更流程

@@ -17,7 +17,10 @@ synced_version: 0.5.2
 
 调用方包含头文件后链接 `nodestone`：
 
-```c#include <nodestone/nodestone.h>```
+```c
+#include <nodestone/nodestone.h>
+```
+
 ## 版本与 ABI 策略
 
 SDK 当前稳定版本为 0.5.2，ABI 版本为 0：宏 `NODESTONE_ABI_VERSION` 的值为 `0u`，`nodestone_abi_version()` 返回同一数值。ABI 0 是稳定契约，同一 ABI 版本内的导出符号与 JSON 结构保持兼容；任何不兼容的调整都必须提升 ABI 版本，并同步更新各平台的库名、SONAME、install name 与 Windows DLL 命名规则。
@@ -37,7 +40,40 @@ SDK 当前稳定版本为 0.5.2，ABI 版本为 0：宏 `NODESTONE_ABI_VERSION` 
 
 同步接口如下；异步任务接口（`nodestone_job_submit`、`nodestone_job_wait`、`nodestone_job_is_done`、`nodestone_job_cancel`、`nodestone_job_free`）属于同一 ABI 0，见 [async-api.md](/docs/sdk/async-api)。
 
-```cuint32_t nodestone_abi_version(void);const char *nodestone_version(void);const char *nodestone_libtorrent_version(void);const char *nodestone_error_code_name(int32_t code);const char *nodestone_ncp_version(void);const char *nodestone_default_compass_url(void);const char *nodestone_default_metadata_base_url(void);int32_t nodestone_nsfid_for_url(const char *orig_url,                                char **out_nsfid,                                char **error_json);void nodestone_string_free(char *string);nodestone_client *nodestone_client_open(const char *config_json,                                        char **error_json);void nodestone_client_close(nodestone_client *client);void nodestone_client_set_log_callback(nodestone_client *client,                                       nodestone_log_callback callback,                                       void *user);int32_t nodestone_client_call(nodestone_client *client,                              const char *op_json,                              nodestone_progress_callback progress_cb,                              nodestone_log_callback log_cb,                              void *user,                              nodestone_cancel *cancel,                              char **out_json);nodestone_cancel *nodestone_cancel_new(void);void nodestone_cancel_cancel(nodestone_cancel *cancel);int32_t nodestone_cancel_is_cancelled(nodestone_cancel *cancel);void nodestone_cancel_free(nodestone_cancel *cancel);```
+```c
+uint32_t nodestone_abi_version(void);
+const char *nodestone_version(void);
+const char *nodestone_libtorrent_version(void);
+const char *nodestone_error_code_name(int32_t code);
+const char *nodestone_ncp_version(void);
+const char *nodestone_default_compass_url(void);
+const char *nodestone_default_metadata_base_url(void);
+
+int32_t nodestone_nsfid_for_url(const char *orig_url,
+                                char **out_nsfid,
+                                char **error_json);
+void nodestone_string_free(char *string);
+
+nodestone_client *nodestone_client_open(const char *config_json,
+                                        char **error_json);
+void nodestone_client_close(nodestone_client *client);
+void nodestone_client_set_log_callback(nodestone_client *client,
+                                       nodestone_log_callback callback,
+                                       void *user);
+int32_t nodestone_client_call(nodestone_client *client,
+                              const char *op_json,
+                              nodestone_progress_callback progress_cb,
+                              nodestone_log_callback log_cb,
+                              void *user,
+                              nodestone_cancel *cancel,
+                              char **out_json);
+
+nodestone_cancel *nodestone_cancel_new(void);
+void nodestone_cancel_cancel(nodestone_cancel *cancel);
+int32_t nodestone_cancel_is_cancelled(nodestone_cancel *cancel);
+void nodestone_cancel_free(nodestone_cancel *cancel);
+```
+
 各函数语义如下：
 
 - `nodestone_abi_version()`：返回 `NODESTONE_ABI_VERSION`，当前为 0。
@@ -77,7 +113,19 @@ SDK 当前稳定版本为 0.5.2，ABI 版本为 0：宏 `NODESTONE_ABI_VERSION` 
 
 失败调用返回非零错误码，并通过 `out_json` 或 `error_json` 返回错误对象：
 
-```json{  "code": 1,  "code_name": "InvalidArgument",  "message": "human-readable detail",  "phase": "parse",  "orig_url": null,  "nsfid": null,  "retryable": false,  "local_revision": -1}```
+```json
+{
+  "code": 1,
+  "code_name": "InvalidArgument",
+  "message": "human-readable detail",
+  "phase": "parse",
+  "orig_url": null,
+  "nsfid": null,
+  "retryable": false,
+  "local_revision": -1
+}
+```
+
 `phase` 取值为 `parse`、`http`、`io`、`engine`、`verify`、`unknown` 之一；`local_revision` 在不可用时为 -1。
 
 | 数值 | 符号名 | 含义 |
@@ -113,7 +161,22 @@ SDK 当前稳定版本为 0.5.2，ABI 版本为 0：宏 `NODESTONE_ABI_VERSION` 
 
 ## 配置 JSON
 
-```json{  "cache_dir": "/path/to/cache",  "download_dir": "/path/to/downloads",  "providers": [    {      "namespace": "minecraft",      "urls": ["https://example.invalid/manifest.json"],      "keys": ["<base64 public key>"],      "allow_legacy_signatures": false    }  ],  "options": {}}```
+```json
+{
+  "cache_dir": "/path/to/cache",
+  "download_dir": "/path/to/downloads",
+  "providers": [
+    {
+      "namespace": "minecraft",
+      "urls": ["https://example.invalid/manifest.json"],
+      "keys": ["<base64 public key>"],
+      "allow_legacy_signatures": false
+    }
+  ],
+  "options": {}
+}
+```
+
 `cache_dir`、`download_dir`、`providers` 必填且非空；`providers` 的 `namespace` 必须非空且唯一，`urls` 与 `keys` 至少各有一项；`options` 可省略，默认 `{}`。
 
 `Options` 字段全部可选，省略时保留当前值，在配置中首次出现时取核心默认值；`set_options` 会把提供的字段作为补丁合并，不重置未提供的字段：
@@ -172,7 +235,10 @@ SDK 当前稳定版本为 0.5.2，ABI 版本为 0：宏 `NODESTONE_ABI_VERSION` 
 
 `op_json` 采用统一信封：
 
-```json{"op": "local_revision", "args": {}, "schema_version": 1}```
+```json
+{"op": "local_revision", "args": {}, "schema_version": 1}
+```
+
 未知信封字段、未知操作名或格式错误的参数返回 `InvalidArgument`（1）且 `phase` 为 `parse`。成功结果为 JSON 对象，下表按用途列出全部操作：
 
 | 操作 | 参数 | 结果 |
@@ -249,7 +315,27 @@ SDK 当前稳定版本为 0.5.2，ABI 版本为 0：宏 `NODESTONE_ABI_VERSION` 
 
 进度回调收到如下 JSON 对象：
 
-```json{  "files_done": 0,  "files_total": 0,  "bytes_done": 0,  "bytes_total": 0,  "rate": 0,  "upload_rate": 0,  "download_rate": 0,  "num_peers": 0,  "num_seeds": 0,  "torrent_count": 0,  "total_upload": 0,  "total_download": 0,  "scope": "batch",  "item_index": null,  "current_nsfid": null,  "terminal": true}```
+```json
+{
+  "files_done": 0,
+  "files_total": 0,
+  "bytes_done": 0,
+  "bytes_total": 0,
+  "rate": 0,
+  "upload_rate": 0,
+  "download_rate": 0,
+  "num_peers": 0,
+  "num_seeds": 0,
+  "torrent_count": 0,
+  "total_upload": 0,
+  "total_download": 0,
+  "scope": "batch",
+  "item_index": null,
+  "current_nsfid": null,
+  "terminal": true
+}
+```
+
 `scope` 取值为 `"file"`、`"batch"` 或 `"seed"`。最后一个帧始终带有 `"terminal": true`；如果核心在发送终态帧前失败或提前返回，ABI 会用最后一次观察到的计数合成终态帧，`item_index` 与 `current_nsfid` 为 `null`，未观察到进度时计数为零。非终态帧在能够从输入派生时填充 `current_nsfid`。
 
 日志回调（单次 `log_cb` 与持久回调）收到 `{"level": u8, "level_name": "info"|"warn"|"error"|"debug", "message": string}`，其中 `0` 表示 `info`、`1` 表示 `warn`、`2` 表示 `error`。回调中的字符串只在本次回调执行期间有效。
@@ -262,7 +348,43 @@ SDK 当前稳定版本为 0.5.2，ABI 版本为 0：宏 `NODESTONE_ABI_VERSION` 
 
 ## 示例
 
-```c#include <nodestone/nodestone.h>#include <stdio.h>static void on_log(void *user, const char *log_json) {    (void)user;    fprintf(stderr, "log: %s\n", log_json ? log_json : "");}int main(void) {    char *error = NULL;    const char *config =        "{\"cache_dir\":\"/tmp/ns/cache\","        "\"download_dir\":\"/tmp/ns/downloads\","        "\"providers\":[{\"namespace\":\"fixture\","        "\"urls\":[\"http://127.0.0.1:1/manifest.json\"],"        "\"keys\":[\"<base64 公钥>\"]}]}";    nodestone_client *client = nodestone_client_open(config, &error);    if (client == NULL) {        fprintf(stderr, "open failed: %s\n", error ? error : "(null)");        nodestone_string_free(error);        return 1;    }    nodestone_client_set_log_callback(client, on_log, NULL);    char *out = NULL;    int32_t rc = nodestone_client_call(        client, "{\"op\":\"local_revision\",\"args\":{}}",        NULL, NULL, NULL, NULL, &out);    printf("abi=%u rc=%d out=%s\n",           (unsigned)nodestone_abi_version(), (int)rc, out ? out : "");    nodestone_string_free(out);    nodestone_client_close(client);    return 0;}```
+```c
+#include <nodestone/nodestone.h>
+#include <stdio.h>
+
+static void on_log(void *user, const char *log_json) {
+    (void)user;
+    fprintf(stderr, "log: %s\n", log_json ? log_json : "");
+}
+
+int main(void) {
+    char *error = NULL;
+    const char *config =
+        "{\"cache_dir\":\"/tmp/ns/cache\","
+        "\"download_dir\":\"/tmp/ns/downloads\","
+        "\"providers\":[{\"namespace\":\"fixture\","
+        "\"urls\":[\"http://127.0.0.1:1/manifest.json\"],"
+        "\"keys\":[\"<base64 公钥>\"]}]}";
+    nodestone_client *client = nodestone_client_open(config, &error);
+    if (client == NULL) {
+        fprintf(stderr, "open failed: %s\n", error ? error : "(null)");
+        nodestone_string_free(error);
+        return 1;
+    }
+
+    nodestone_client_set_log_callback(client, on_log, NULL);
+
+    char *out = NULL;
+    int32_t rc = nodestone_client_call(
+        client, "{\"op\":\"local_revision\",\"args\":{}}",
+        NULL, NULL, NULL, NULL, &out);
+    printf("abi=%u rc=%d out=%s\n",
+           (unsigned)nodestone_abi_version(), (int)rc, out ? out : "");
+    nodestone_string_free(out);
+    nodestone_client_close(client);
+    return 0;
+}
+```
 
 ---
 

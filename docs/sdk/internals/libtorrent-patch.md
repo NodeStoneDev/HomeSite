@@ -73,7 +73,23 @@ synced_version: 0.5.2
 
 以下命令与持续集成中的共享库构建方式一致，可在仓库根目录执行：
 
-```bashscripts/fetch-libtorrent.sh /tmp/libtorrent-nscat /tmp/libtorrent-ns/.pin.jsoncmake -S /tmp/libtorrent-ns -B /tmp/libtorrent-build -G Ninja \  -DCMAKE_BUILD_TYPE=MinSizeRel \  -DCMAKE_INSTALL_PREFIX=/tmp/libtorrent-prefix \  -DCMAKE_INSTALL_LIBDIR=lib \  -DBUILD_SHARED_LIBS=ON \  -Dwebtorrent=OFF -Dbuild_tests=OFF -Dbuild_examples=OFF \  -Dbuild_tools=OFF -Dpython-bindings=OFFcmake --build /tmp/libtorrent-buildcmake --install /tmp/libtorrent-buildexport NODESTONE_LIBTORRENT_PREFIX=/tmp/libtorrent-prefixcargo build --workspacecargo test --workspace```
+```bash
+scripts/fetch-libtorrent.sh /tmp/libtorrent-ns
+cat /tmp/libtorrent-ns/.pin.json
+cmake -S /tmp/libtorrent-ns -B /tmp/libtorrent-build -G Ninja \
+  -DCMAKE_BUILD_TYPE=MinSizeRel \
+  -DCMAKE_INSTALL_PREFIX=/tmp/libtorrent-prefix \
+  -DCMAKE_INSTALL_LIBDIR=lib \
+  -DBUILD_SHARED_LIBS=ON \
+  -Dwebtorrent=OFF -Dbuild_tests=OFF -Dbuild_examples=OFF \
+  -Dbuild_tools=OFF -Dpython-bindings=OFF
+cmake --build /tmp/libtorrent-build
+cmake --install /tmp/libtorrent-build
+export NODESTONE_LIBTORRENT_PREFIX=/tmp/libtorrent-prefix
+cargo build --workspace
+cargo test --workspace
+```
+
 macOS 需通过 `CMAKE_PREFIX_PATH` 传入 OpenSSL 3 与 Boost 前缀，并设置 `NODESTONE_BOOST_PREFIX`、`NODESTONE_OPENSSL_PREFIX`；Windows 的 MSYS2 UCRT64 环境还需提供 Boost 与 OpenSSL 前缀，也可按 [测试说明](/docs/sdk/internals/testing) 与 [架构说明](/docs/sdk/architecture) 使用已有工具链目录。Windows x64 的 CI 与发布构建改用锁定源码构建的最小静态 OpenSSL，具体步骤见 [最小静态 OpenSSL](/docs/sdk/internals/openssl-minimal)。完整测试分层、C 冒烟与绑定验证命令见 [testing.md](/docs/sdk/internals/testing)。
 
 ## 升级固定提交

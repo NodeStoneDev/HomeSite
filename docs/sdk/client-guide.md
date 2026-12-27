@@ -17,21 +17,49 @@ synced_version: 0.5.2
 | Linux | `libnodestone.so.0` 与符号链接 `libnodestone.so` | `-lnodestone`，必要时设置 `LD_LIBRARY_PATH` |
 | macOS | `libnodestone.0.dylib` 与符号链接 `libnodestone.dylib` | `-lnodestone`，必要时设置 `DYLD_LIBRARY_PATH` |
 
-```bashcargo build -p nodestone-capicc -std=c11 -Wall -Wextra app.c -Iinclude -Ltarget/debug -lnodestone -o app```
+```bash
+cargo build -p nodestone-capi
+cc -std=c11 -Wall -Wextra app.c -Iinclude -Ltarget/debug -lnodestone -o app
+```
+
 头文件定义 `NODESTONE_ABI_VERSION` 为 `0`、`NODESTONE_MAX_JSON_BYTES` 为 `16777216`。启动时用 `nodestone_abi_version()` 核对版本，再用 `nodestone_version()`、`nodestone_ncp_version()` 与 `nodestone_libtorrent_version()` 读取版本信息；这些函数返回静态字符串，不得释放。
 
 ## 2. 打开客户端
 
 `nodestone_client_open()` 接收配置 JSON，成功返回不透明句柄，失败返回 `NULL` 并在可选的 `error_json` 中写入错误对象。`cache_dir` 保存缓存、数据库与种子文件，`download_dir` 是未指定目标路径时的默认下载目录，两者都必须是非空字符串。`providers` 不能为空，每个提供方的 `namespace` 在配置内唯一，`urls` 是清单源地址列表，`keys` 是 Base64 minisign 公钥列表且至少一个；可选的 `allow_legacy_signatures` 默认为 `false`。`options` 可省略，省略等价于默认值，选项字段与默认值见 [c-api-v0.md](/docs/sdk/c-api)。
 
-```json{  "cache_dir": "C:/nodestone/cache",  "download_dir": "C:/nodestone/downloads",  "providers": [    {      "namespace": "minecraft",      "urls": ["https://compass.nodest.one"],      "keys": ["RWSDsxUzF3dwx5sVM6sxlIE1S2HzTJtaOtEOSKQiX6ArWc7u3hcDcaTk"]    }  ]}```
+```json
+{
+  "cache_dir": "C:/nodestone/cache",
+  "download_dir": "C:/nodestone/downloads",
+  "providers": [
+    {
+      "namespace": "minecraft",
+      "urls": ["https://compass.nodest.one"],
+      "keys": ["RWSDsxUzF3dwx5sVM6sxlIE1S2HzTJtaOtEOSKQiX6ArWc7u3hcDcaTk"]
+    }
+  ]
+}
+```
+
 打开客户端不要求网络可达：核心会加载并校验本地已缓存的清单，刷新由后续的 `refresh_manifest` 触发。配置中的未知字段会被拒绝，路径以 UTF-8 字符串传递，Windows 反斜杠需要在 JSON 中转义，示例统一使用正斜杠。
 
 ## 3. 操作信封与结果
 
 打开之后，功能都通过 `nodestone_client_call()` 发送操作信封来执行。信封用 `op` 指定操作名，`args` 放参数，两者之外可以有可选的 `schema_version`；它出现时必须是 `1`。`args` 可以省略或写成 `null`，都等价于 `{}`；操作名长度为 1 到 128 字节，配置、参数与选项对象都拒绝未知字段。例如 `{"schema_version": 1, "op": "local_revision", "args": {}}` 是合法的信封。每次调用都必须提供非空的 `out_json`，无论成功还是失败，返回前都会把一段由库分配的 JSON 写入 `*out_json`。成功时函数返回 `0`，结果形如 `{"revision": 42}`；失败时返回非零错误码，`*out_json` 中是错误对象：
 
-```json{  "code": 20,  "code_name": "NotFound",  "message": "the URL is not covered by the manifest",  "phase": "parse",  "orig_url": "https://example.invalid/missing.jar",  "retryable": false,  "local_revision": 42}```
+```json
+{
+  "code": 20,
+  "code_name": "NotFound",
+  "message": "the URL is not covered by the manifest",
+  "phase": "parse",
+  "orig_url": "https://example.invalid/missing.jar",
+  "retryable": false,
+  "local_revision": 42
+}
+```
+
 `phase` 取值为 `parse`、`http`、`io`、`engine`、`verify`、`unknown` 之一；`local_revision` 在不可用时为 `-1`。常见错误码如下，完整列表以 [c-api-v0.md](/docs/sdk/c-api) 为准；`nodestone_error_code_name()` 可把数字转换为符号名，未知数值返回 `"Unknown"`。
 
 | 数值 | 符号名 | 含义 |
@@ -64,15 +92,102 @@ synced_version: 0.5.2
 
 下面的示例打开客户端后依次执行 `local_revision`、`refresh_manifest`、`get_file` 与 `download_files`，最后关闭客户端；所有返回字符串都调用 `nodestone_string_free()`，打开失败的错误也会释放。
 
-```c#include <nodestone/nodestone.h>#include <stdio.h>#include <stdlib.h>#include <string.h>static void on_progress(void *user, const char *progress_json) {    (void)user;    if (strstr(progress_json, "\"terminal\":true") != NULL)        printf("progress: %s\n", progress_json);}static int run_op(nodestone_client *client, const char *op_json) {    char *out = NULL;    int32_t rc = nodestone_client_call(client, op_json, on_progress, NULL, NULL, NULL, &out);    if (rc != 0) {        fprintf(stderr, "operation failed (%d): %s\n", (int)rc, out != NULL ? out : "(null)");        nodestone_string_free(out);        return 1;    }    printf("ok: %s\n", out);    nodestone_string_free(out);    return 0;}int main(void) {    const char *config =        "{\"cache_dir\":\"C:/nodestone/cache\","        "\"download_dir\":\"C:/nodestone/downloads\","        "\"providers\":[{\"namespace\":\"minecraft\","        "\"urls\":[\"https://compass.nodest.one\"],"        "\"keys\":[\"RWSDsxUzF3dwx5sVM6sxlIE1S2HzTJtaOtEOSKQiX6ArWc7u3hcDcaTk\"]}]}";    char *error_json = NULL;    nodestone_client *client = nodestone_client_open(config, &error_json);    if (client == NULL) {        fprintf(stderr, "open failed: %s\n", error_json != NULL ? error_json : "(no detail)");        nodestone_string_free(error_json);        return 1;    }    nodestone_string_free(error_json); /* 成功时为 NULL，释放是空操作 */    const char *url = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";    char op[1024];    int failed = run_op(client, "{\"op\":\"local_revision\",\"args\":{}}");    if (!failed)        failed = run_op(client, "{\"op\":\"refresh_manifest\",\"args\":{}}");    if (!failed) {        snprintf(op, sizeof op, "{\"op\":\"get_file\",\"args\":{\"nsfid_or_url\":\"%s\"}}", url);        failed = run_op(client, op);    }    if (!failed) {        snprintf(op, sizeof op,                 "{\"op\":\"download_files\",\"args\":{\"requests\":[{"                 "\"nsfid_or_url\":\"%s\","                 "\"target_path\":\"C:/nodestone/downloads/version_manifest_v2.json\"}]}}}",                 url);        failed = run_op(client, op);    }    nodestone_client_close(client);    return failed;}```
+```c
+#include <nodestone/nodestone.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static void on_progress(void *user, const char *progress_json) {
+    (void)user;
+    if (strstr(progress_json, "\"terminal\":true") != NULL)
+        printf("progress: %s\n", progress_json);
+}
+
+static int run_op(nodestone_client *client, const char *op_json) {
+    char *out = NULL;
+    int32_t rc = nodestone_client_call(client, op_json, on_progress, NULL, NULL, NULL, &out);
+    if (rc != 0) {
+        fprintf(stderr, "operation failed (%d): %s\n", (int)rc, out != NULL ? out : "(null)");
+        nodestone_string_free(out);
+        return 1;
+    }
+    printf("ok: %s\n", out);
+    nodestone_string_free(out);
+    return 0;
+}
+
+int main(void) {
+    const char *config =
+        "{\"cache_dir\":\"C:/nodestone/cache\","
+        "\"download_dir\":\"C:/nodestone/downloads\","
+        "\"providers\":[{\"namespace\":\"minecraft\","
+        "\"urls\":[\"https://compass.nodest.one\"],"
+        "\"keys\":[\"RWSDsxUzF3dwx5sVM6sxlIE1S2HzTJtaOtEOSKQiX6ArWc7u3hcDcaTk\"]}]}";
+    char *error_json = NULL;
+    nodestone_client *client = nodestone_client_open(config, &error_json);
+    if (client == NULL) {
+        fprintf(stderr, "open failed: %s\n", error_json != NULL ? error_json : "(no detail)");
+        nodestone_string_free(error_json);
+        return 1;
+    }
+    nodestone_string_free(error_json); /* 成功时为 NULL，释放是空操作 */
+
+    const char *url = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
+    char op[1024];
+    int failed = run_op(client, "{\"op\":\"local_revision\",\"args\":{}}");
+    if (!failed)
+        failed = run_op(client, "{\"op\":\"refresh_manifest\",\"args\":{}}");
+    if (!failed) {
+        snprintf(op, sizeof op, "{\"op\":\"get_file\",\"args\":{\"nsfid_or_url\":\"%s\"}}", url);
+        failed = run_op(client, op);
+    }
+    if (!failed) {
+        snprintf(op, sizeof op,
+                 "{\"op\":\"download_files\",\"args\":{\"requests\":[{"
+                 "\"nsfid_or_url\":\"%s\","
+                 "\"target_path\":\"C:/nodestone/downloads/version_manifest_v2.json\"}]}}}",
+                 url);
+        failed = run_op(client, op);
+    }
+    nodestone_client_close(client);
+    return failed;
+}
+```
+
 示例中的 URL 只是演示，实际使用时换成清单覆盖的文件地址，并确保目标路径位于有写权限的位置；更小的可编译调用见 [smoke.c](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/c/tests/smoke.c)。
 
 ## 6. Java 与 .NET 最短示例
 
 Java 绑定 `io.nodestone.sdk` 与 .NET 绑定 `Nodestone` 都是 C ABI 的薄封装，负责拼装 JSON 与解码结果。下面只保留打开客户端、解析路径、下载一个文件、关闭客户端的最短路径；完整 API 见 [Java 绑定说明](/docs/sdk/java) 与 [.NET 绑定说明](/docs/sdk/dotnet)。
 
-```javaimport io.nodestone.sdk.*;import java.nio.file.Paths;import java.util.List;Provider provider = Provider.minecraft();try (NodestoneClient client = NodestoneClient.create(        provider, Paths.get("./cache"), Paths.get("./downloads"))) {    String localPath = client.getFile("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json");    BatchResult batch = client.downloadFiles(List.of(FileRequest.to(            "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json", localPath)));    System.out.println(batch.files().get(0).localPath());}```
-```csharpusing System;using Nodestone;var provider = Provider.Minecraft();using var client = NodestoneClient.Create(provider, "./cache", "./downloads");string localPath = client.GetFile("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json");BatchResult batch = client.DownloadFiles(    new[] { new FileRequest("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json", localPath) });Console.WriteLine(batch.Files[0].LocalPath);```
+```java
+import io.nodestone.sdk.*;
+import java.nio.file.Paths;
+import java.util.List;
+
+Provider provider = Provider.minecraft();
+try (NodestoneClient client = NodestoneClient.create(
+        provider, Paths.get("./cache"), Paths.get("./downloads"))) {
+    String localPath = client.getFile("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json");
+    BatchResult batch = client.downloadFiles(List.of(FileRequest.to(
+            "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json", localPath)));
+    System.out.println(batch.files().get(0).localPath());
+}
+```
+
+```csharp
+using System;
+using Nodestone;
+
+var provider = Provider.Minecraft();
+using var client = NodestoneClient.Create(provider, "./cache", "./downloads");
+string localPath = client.GetFile("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json");
+BatchResult batch = client.DownloadFiles(
+    new[] { new FileRequest("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json", localPath) });
+Console.WriteLine(batch.Files[0].LocalPath);
+```
+
 Java 的 `Provider.minecraft()` 与 .NET 的 `Provider.Minecraft()` 使用内置的官方清单源与公钥。两个绑定都把单次操作失败转换为各自的异常类型，批量调用的逐项失败保留在结果对象中而不抛异常；进度监听器返回 `false` 或者请求取消时，调用以 `Cancelled` 结束，终态回调仍会出现。
 
 ## 7. 常见接入步骤与文档分工

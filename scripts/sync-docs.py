@@ -120,9 +120,11 @@ def escape_placeholders(text: str) -> str:
         if line.lstrip().startswith('```'):
             in_fence = not in_fence
             out.append(line)
+            out.append('\n')
             continue
         if in_fence:
             out.append(line)
+            out.append('\n')
             continue
         parts = re.split(r'(`[^`]*`)', line)
         for i, part in enumerate(parts):
@@ -131,6 +133,20 @@ def escape_placeholders(text: str) -> str:
             out.append(part)
         out.append('\n')
     return ''.join(out)
+
+
+def validate_code_fences(text: str, source: str) -> None:
+    """拒绝被压成单行的代码围栏，避免把整段代码渲染成行内代码。"""
+    in_fence = False
+    for lineno, line in enumerate(text.split('\n'), 1):
+        stripped = line.lstrip()
+        if not stripped.startswith('```'):
+            continue
+        if not in_fence and not re.fullmatch(r'```[A-Za-z0-9_+-]*', stripped):
+            raise RuntimeError(f'{source}:{lineno}: 代码围栏起始行异常：{stripped[:80]}')
+        in_fence = not in_fence
+    if in_fence:
+        raise RuntimeError(f'{source}: 代码围栏未闭合')
 
 
 def main() -> int:
@@ -160,6 +176,7 @@ def main() -> int:
                 body = re.sub(r'^(#{1,6}) ', lambda m: '#' * max(2, len(m.group(1)) - shift) + ' ', body, flags=re.M)
         body = rewrite_links(body, repo_path, repo, src, report)
         body = escape_placeholders(body)
+        validate_code_fences(body, f'{repo}/{src}')
         version = versions.get(repo_dir)
         version_text = f'适用 SDK {version}，' if version else ''
         version_meta = f'synced_version: {version}\n' if version else ''

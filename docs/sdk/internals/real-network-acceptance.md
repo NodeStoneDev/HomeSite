@@ -17,7 +17,12 @@ synced_version: 0.5.2
 
 对解包后的 native 包含执行：
 
-```bashc/tests/smoke.c                                            # 按包内头文件与库路径编译并运行bindings/java/README.md                                     # 按 Java 包 README 编译 SmokeTest 并运行dotnet run --project bindings/dotnet/Nodestone.Sdk.Smoke    # 按 .NET 包 README 使用归档 SDK 运行```
+```bash
+c/tests/smoke.c                                            # 按包内头文件与库路径编译并运行
+bindings/java/README.md                                     # 按 Java 包 README 编译 SmokeTest 并运行
+dotnet run --project bindings/dotnet/Nodestone.Sdk.Smoke    # 按 .NET 包 README 使用归档 SDK 运行
+```
+
 记录每个平台通过或失败的首个命令、退出码与耗时；失败时保留完整 stderr。Java 与 .NET 需记录所用 JDK / .NET SDK 版本。
 
 ## 3. 真实网络下载与做种

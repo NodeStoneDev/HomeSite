@@ -22,7 +22,10 @@ synced_version: 0.5.2
 
 ### Rust 工作区测试
 
-```bashcargo test --workspace```
+```bash
+cargo test --workspace
+```
+
 - **核心单元测试**：位于 `crates/nodestone-core/src` 各模块内，覆盖 URL 规范化与 NSFID、清单解析与签名、种子元数据、存储事务、配置合并、HTTP 重试与取消、上传策略等。
 - **核心集成测试**：位于 `crates/nodestone-core/tests/`，包括 `client_direct`、`client_parity`、`client_seed`、`client_torrent`、`config_parity`、`cache_layout`、`http_config`、`http_parity`、`metadata_parity`、`torrent_protocol`；使用本地夹具与回环 HTTP 服务模拟清单源、直链与种子下载。
 - **离线端到端测试**：`e2e_offline_matrix`、`e2e_recovery`、`e2e_http_codec`、`e2e_manifest_lifecycle`、`e2e_proxy_paths`、`e2e_tracker_seed` 与 `e2e_transfer_failure` 组合多个提供方、gzip/deflate 解码、HTTP 重定向与代理路径、清单刷新清理与未展开种子恢复、损坏的 `.resume`、指纹不匹配重检、跨进程重启、反复创建销毁、传输中断与磁盘空间不足预检；`e2e_recovery` 通过子进程 helper 模拟重启。
@@ -33,14 +36,23 @@ synced_version: 0.5.2
 
 `c/tests/smoke.c` 以普通 C 编译，用于验证头文件可由 C 编译器独立包含、导出符号可链接且最小调用链可用。测试不访问网络：使用一个不可达的夹具提供方打开客户端，检查版本号与 ABI 版本，执行若干只读操作、空请求批处理的进度终态帧以及未知操作返回的 JSON 错误。
 
-```bashcc -std=c11 -Wall -Wextra -Werror c/tests/smoke.c -Iinclude -Ltarget/debug -lnodestone -o c-smoke./c-smoke /tmp/nodestone-smoke-root```
+```bash
+cc -std=c11 -Wall -Wextra -Werror c/tests/smoke.c -Iinclude -Ltarget/debug -lnodestone -o c-smoke
+./c-smoke /tmp/nodestone-smoke-root
+```
+
 在 Windows（MSYS2）中同样使用 `cc` 编译，需要把 `target/debug` 与 libtorrent 依赖 DLL 所在目录加入 `PATH`；链接目标为 `libnodestone.dll.a`。Linux 与 macOS 运行时需让 `target/debug` 中的动态库可被加载，例如设置 `LD_LIBRARY_PATH` 或 `DYLD_LIBRARY_PATH`。
 
 ### Java 绑定测试
 
 Java 测试通过 CMake 构建后由 ctest 运行：
 
-```bashcmake -S bindings/java -B build/java -G Ninjacmake --build build/java --target nodestone_jni nodestone_java_classes nodestone_java_test_classesctest --test-dir build/java --output-on-failure```
+```bash
+cmake -S bindings/java -B build/java -G Ninja
+cmake --build build/java --target nodestone_jni nodestone_java_classes nodestone_java_test_classes
+ctest --test-dir build/java --output-on-failure
+```
+
 - `SmokeTest`：无网络、无夹具，验证 JNI 库加载与基本调用。
 - `SeedingSmokeTest`：基于 `bindings/test-fixtures/seeding` 验证做种相关接口。
 - `OfflineConsistencyTest`：通过本地回环服务与夹具校验 Java 与 C ABI 的 ABI 版本、静态信息、错误码、NSFID 规范化、离线失败矩阵与设置项回显。
@@ -51,14 +63,26 @@ Java 测试通过 CMake 构建后由 ctest 运行：
 
 ### .NET 绑定测试
 
-```bashdotnet build bindings/dotnet/Nodestone.Sdk/Nodestone.Sdk.csproj -c Release -p:NodestoneSdkVersion=0.5.2dotnet build bindings/dotnet/Nodestone.Sdk.Smoke/Nodestone.Sdk.Smoke.csproj -c Release -p:NodestoneSdkVersion=0.5.2dotnet build bindings/dotnet/Nodestone.Sdk.SeedingSmoke/Nodestone.Sdk.SeedingSmoke.csproj -c Release -p:NodestoneSdkVersion=0.5.2dotnet build bindings/dotnet/Nodestone.Sdk.OfflineTests/Nodestone.Sdk.OfflineTests.csproj -c Release -p:NodestoneSdkVersion=0.5.2dotnet run --project bindings/dotnet/Nodestone.Sdk.Smoke --no-builddotnet run --project bindings/dotnet/Nodestone.Sdk.SeedingSmoke --no-build -- bindings/test-fixtures/seedingdotnet run --project bindings/dotnet/Nodestone.Sdk.OfflineTests --no-build```
+```bash
+dotnet build bindings/dotnet/Nodestone.Sdk/Nodestone.Sdk.csproj -c Release -p:NodestoneSdkVersion=0.5.2
+dotnet build bindings/dotnet/Nodestone.Sdk.Smoke/Nodestone.Sdk.Smoke.csproj -c Release -p:NodestoneSdkVersion=0.5.2
+dotnet build bindings/dotnet/Nodestone.Sdk.SeedingSmoke/Nodestone.Sdk.SeedingSmoke.csproj -c Release -p:NodestoneSdkVersion=0.5.2
+dotnet build bindings/dotnet/Nodestone.Sdk.OfflineTests/Nodestone.Sdk.OfflineTests.csproj -c Release -p:NodestoneSdkVersion=0.5.2
+dotnet run --project bindings/dotnet/Nodestone.Sdk.Smoke --no-build
+dotnet run --project bindings/dotnet/Nodestone.Sdk.SeedingSmoke --no-build -- bindings/test-fixtures/seeding
+dotnet run --project bindings/dotnet/Nodestone.Sdk.OfflineTests --no-build
+```
+
 `Nodestone.Sdk.Smoke` 验证 ABI 版本为 0、基本调用与错误映射；`Nodestone.Sdk.SeedingSmoke` 使用做种夹具验证做种控制面；`Nodestone.Sdk.OfflineTests` 是不依赖测试框架的离线一致性与压力测试程序，退出码为 0 表示全部用例通过，覆盖 ABI/静态信息、离线错误矩阵、设置项、Unicode 大批量、回调隔离、持久日志回调与关闭重入、并发、取消与关闭竞态，以及 `SeedVersion` 重载。运行前需让 `nodestone` 动态库位于加载器搜索路径；Windows 上可设置 `NODESTONE_NATIVE_DIR=target/debug`，构建时会把 `nodestone.dll` 复制到输出目录。
 
 ### 性能基线
 
 `scripts/benchmark.sh` 运行离线基准示例（回环 HTTP 直链下载与回环 libtorrent 做种/下载），输出或保存 JSON 报告；它不会由 `cargo test` 编译或执行，也不会访问公网：
 
-```bashscripts/benchmark.sh -o baseline.json -- --http-iterations 3 --loopback-iterations 3 --download-mib 8```
+```bash
+scripts/benchmark.sh -o baseline.json -- --http-iterations 3 --loopback-iterations 3 --download-mib 8
+```
+
 基准只用于本地对比与趋势观察，不在 CI 中运行。测量应固定硬件、工具链与参数；命令参数见脚本 `--help`。
 
 ## 持续集成
@@ -85,7 +109,13 @@ Java 测试通过 CMake 构建后由 ctest 运行：
 
 文档修改后运行内置检查脚本（仅依赖 Python 标准库）：
 
-```bashpython3 scripts/docs-lint.pypython3 scripts/docs-lint.py --strictpython3 scripts/docs-lint.py --only link-checkpython3 scripts/docs-lint.py --list```
+```bash
+python3 scripts/docs-lint.py
+python3 scripts/docs-lint.py --strict
+python3 scripts/docs-lint.py --only link-check
+python3 scripts/docs-lint.py --list
+```
+
 脚本检查行数预算、代码围栏语言、中文占比、纯英文段落、本地链接与锚点、禁止出现的术语、版本字面量以及文档末尾的版本/日期页脚。
 
 ---

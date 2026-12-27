@@ -11,7 +11,25 @@ synced_version: 0.5.2
 
 SDK 以 Rust 工作区为核心，向上暴露稳定的 C ABI 0 与两种语言绑定，向下通过私有的本机引擎垫片驱动 libtorrent：
 
-```textJava 应用        .NET 应用        C / 其他语言   |                |                 |nodestone_jni   Nodestone.Sdk         |   \________________|_________________/                    |              C ABI 0（nodestone 动态库）                    |             crates/nodestone-capi                    |             crates/nodestone-core                    |           crates/nodestone-engine                    |          native/engine 垫片（nse_*）                    |             libtorrent 2.x```
+```text
+Java 应用        .NET 应用        C / 其他语言
+   |                |                 |
+nodestone_jni   Nodestone.Sdk         |
+   \________________|_________________/
+                    |
+              C ABI 0（nodestone 动态库）
+                    |
+             crates/nodestone-capi
+                    |
+             crates/nodestone-core
+                    |
+           crates/nodestone-engine
+                    |
+          native/engine 垫片（nse_*）
+                    |
+             libtorrent 2.x
+```
+
 所有跨语言结构化数据都以 UTF-8 JSON 字符串传递，公开头文件只暴露不透明句柄、标量返回码、回调类型与字符串，不暴露任何 Rust 内存布局。
 
 ## 工作区组成
