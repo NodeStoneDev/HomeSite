@@ -20,7 +20,7 @@ export default function About(): ReactNode {
           <div className={styles.logoWrap}>
             <NodestoneLogo
               layout="header"
-              mode="idle"
+              mode="showcase"
               title="NodeStone 徽标：十角星、磁石与 NodeStone 字标"
               className={styles.logo}
             />

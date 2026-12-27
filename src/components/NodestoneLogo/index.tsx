@@ -34,8 +34,9 @@ export type NodestoneLogoLayout = 'header' | 'lattice' | 'mark';
  * - `static`：全部定格在终态，不播动画
  * - `idle`：只跑常驻动画（磁石浮动、顶点脉动、外圈流动）
  * - `intro`：入场动画（弦线绘制、交点弹出、顶点偏转）后接常驻动画
+ * - `showcase`：关于页大徽标：十角星绕心慢转，弦线与交点反复连接、断开；鼠标经过字标时逐字抖动
  */
-export type NodestoneLogoMode = 'static' | 'idle' | 'intro';
+export type NodestoneLogoMode = 'static' | 'idle' | 'intro' | 'showcase';
 
 export type NodestoneLogoProps = {
   layout?: NodestoneLogoLayout;
@@ -59,6 +60,8 @@ const CAP_RATIO = 0.745;
  */
 const HEADER_BOX = {x: 110, y: 79, w: 2030, h: 560};
 const HEADER_CENTER_X = HEADER_BOX.x + HEADER_BOX.w / 2;
+/** 十角星的回转中心：顶点几何的中心，与磁石浮动用的 transform-origin 一致 */
+const STAR_CENTER = {x: 395, y: 360};
 
 /** 晶格单元：132×132 里放 2 个点 + 2 个交叉，与 kit 原图的半格错位一致 */
 const TILE = 132;
@@ -151,6 +154,104 @@ function MarkArt({
   );
 }
 
+function StarArt({artClass, showcase}: {artClass: string; showcase: boolean}): React.ReactNode {
+  return (
+    <g className="ns-star-frame" transform={`translate(${STAR_CENTER.x} ${STAR_CENTER.y})`}>
+      <g className="ns-star-rotor">
+        {showcase && (
+          <animateTransform
+            attributeName="transform"
+            attributeType="XML"
+            type="rotate"
+            from="0"
+            to="360"
+            dur="30s"
+            repeatCount="indefinite"
+          />
+        )}
+        <g transform={`translate(${-STAR_CENTER.x} ${-STAR_CENTER.y})`}>
+          <g className={`ns-star${artClass}`}>
+            <g className="ns-perim">
+              {PERIMETER.map(([x1, y1, x2, y2], i) => (
+                <line
+                  key={`p${i}`}
+                  className="ns-perim-line"
+                  x1={x1}
+                  y1={y1}
+                  x2={x2}
+                  y2={y2}
+                  strokeWidth={1.39}
+                  strokeLinecap="round"
+                />
+              ))}
+            </g>
+            <g className="ns-chords">
+              {CHORDS_2.map(([x1, y1, x2, y2, len, idx], i) => (
+                <line
+                  key={`c2-${i}`}
+                  className="ns-chord-2"
+                  style={{'--ns-len': String(len), '--ns-idx': String(idx)} as CSSProperties}
+                  x1={x1}
+                  y1={y1}
+                  x2={x2}
+                  y2={y2}
+                  strokeWidth={1.22}
+                  strokeLinecap="round"
+                />
+              ))}
+              {CHORDS_3.map(([x1, y1, x2, y2, len, idx], i) => (
+                <line
+                  key={`c3-${i}`}
+                  className="ns-chord-3"
+                  style={{'--ns-len': String(len), '--ns-idx': String(idx)} as CSSProperties}
+                  x1={x1}
+                  y1={y1}
+                  x2={x2}
+                  y2={y2}
+                  strokeWidth={1.68}
+                  strokeLinecap="round"
+                />
+              ))}
+            </g>
+            <g className="ns-intersections">
+              {INTERSECTIONS.map(([cx, cy, r, idx], i) => (
+                <circle
+                  key={`i${i}`}
+                  className="ns-int-dot"
+                  style={{'--ns-idx': String(idx)} as CSSProperties}
+                  cx={cx}
+                  cy={cy}
+                  r={r}
+                />
+              ))}
+            </g>
+            <g className="ns-vertices">
+              {VERTICES.map(([idx, dx, dy, cx, cy]) => (
+                <g
+                  key={`v${idx}`}
+                  className="ns-vertex"
+                  style={
+                    {
+                      '--ns-idx': String(idx),
+                      '--ns-dx': `${dx}px`,
+                      '--ns-dy': `${dy}px`,
+                    } as CSSProperties
+                  }>
+                  <path
+                    d={crossPath(cx, cy, VERTEX_HALF)}
+                    strokeWidth={2.78}
+                    strokeLinecap="round"
+                  />
+                </g>
+              ))}
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+  );
+}
+
 function HeaderArt({
   mode,
   typed,
@@ -168,8 +269,10 @@ function HeaderArt({
 }): React.ReactNode {
   const textRef = useRef<SVGTextElement>(null);
   const [typedWidth, setTypedWidth] = useState(0);
+  const [letterX, setLetterX] = useState<number[] | null>(null);
 
   const word = WORDMARK.text;
+  const showcase = mode === 'showcase';
   const typing = typed !== undefined && typed < word.length;
   const shown = typed === undefined ? word : word.slice(0, typed);
 
@@ -197,10 +300,43 @@ function HeaderArt({
     };
   }, [shown]);
 
+  // 展示态把字标拆成单字，才能逐字抖动；位置用同一套字体与字距实测，避免排版走样
+  useLayoutEffect(() => {
+    if (!showcase) {
+      return;
+    }
+    const el = textRef.current;
+    if (!el) {
+      return;
+    }
+    let alive = true;
+    const measureLetters = () => {
+      if (!alive) {
+        return;
+      }
+      try {
+        const xs: number[] = [];
+        for (let i = 0; i < word.length; i += 1) {
+          xs.push(el.getStartPositionOfChar(i).x);
+        }
+        setLetterX(xs);
+      } catch {
+        // 不支持逐字测量的环境保留整词渲染，只是没有抖动效果
+        setLetterX(null);
+      }
+    };
+    measureLetters();
+    document.fonts?.ready.then(measureLetters).catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [showcase, word]);
+
   // 打字时整词居中；打完回到 kit 的原位，保证终帧与顶栏完全同框
   const shift = typing ? HEADER_CENTER_X - (WORDMARK.x + typedWidth / 2) : 0;
   const cap = WORDMARK.size * CAP_RATIO;
   const artClass = art ? '' : ' ns-hidden';
+  const splitWord = showcase && letterX !== null;
 
   return (
     <svg
@@ -209,82 +345,7 @@ function HeaderArt({
       role={title ? 'img' : undefined}
       aria-label={title}
       aria-hidden={title ? undefined : true}>
-      <g className={`ns-star${artClass}`}>
-        <g className="ns-perim">
-          {PERIMETER.map(([x1, y1, x2, y2], i) => (
-            <line
-              key={`p${i}`}
-              className="ns-perim-line"
-              x1={x1}
-              y1={y1}
-              x2={x2}
-              y2={y2}
-              strokeWidth={1.39}
-              strokeLinecap="round"
-            />
-          ))}
-        </g>
-        <g className="ns-chords">
-          {CHORDS_2.map(([x1, y1, x2, y2, len, idx], i) => (
-            <line
-              key={`c2-${i}`}
-              className="ns-chord-2"
-              style={{'--ns-len': String(len), '--ns-idx': String(idx)} as CSSProperties}
-              x1={x1}
-              y1={y1}
-              x2={x2}
-              y2={y2}
-              strokeWidth={1.22}
-              strokeLinecap="round"
-            />
-          ))}
-          {CHORDS_3.map(([x1, y1, x2, y2, len, idx], i) => (
-            <line
-              key={`c3-${i}`}
-              className="ns-chord-3"
-              style={{'--ns-len': String(len), '--ns-idx': String(idx)} as CSSProperties}
-              x1={x1}
-              y1={y1}
-              x2={x2}
-              y2={y2}
-              strokeWidth={1.68}
-              strokeLinecap="round"
-            />
-          ))}
-        </g>
-        <g className="ns-intersections">
-          {INTERSECTIONS.map(([cx, cy, r, idx], i) => (
-            <circle
-              key={`i${i}`}
-              className="ns-int-dot"
-              style={{'--ns-idx': String(idx)} as CSSProperties}
-              cx={cx}
-              cy={cy}
-              r={r}
-            />
-          ))}
-        </g>
-        <g className="ns-vertices">
-          {VERTICES.map(([idx, dx, dy, cx, cy]) => (
-            <g
-              key={`v${idx}`}
-              className="ns-vertex"
-              style={
-                {
-                  '--ns-idx': String(idx),
-                  '--ns-dx': `${dx}px`,
-                  '--ns-dy': `${dy}px`,
-                } as CSSProperties
-              }>
-              <path
-                d={crossPath(cx, cy, VERTEX_HALF)}
-                strokeWidth={2.78}
-                strokeLinecap="round"
-              />
-            </g>
-          ))}
-        </g>
-      </g>
+      <StarArt artClass={artClass} showcase={showcase} />
       <g className={`ns-lodestone${artClass}`}>
         <image
           x={LODESTONE.x}
@@ -298,9 +359,32 @@ function HeaderArt({
       <g
         className={`ns-wordmark-group${typing ? ' ns-typing' : ''}`}
         style={{transform: `translateX(${shift.toFixed(2)}px)`}}>
+        {splitWord && (
+          <>
+            <rect
+              className="ns-word-hit"
+              x={WORDMARK.x - 14}
+              y={WORDMARK.y - 168}
+              width={1310}
+              height={210}
+            />
+            {word.split('').map((letter, i) => (
+              <text
+                key={`${letter}-${i}`}
+                className="ns-wordmark ns-word-letter"
+                style={{'--ns-letter': String(i)} as CSSProperties}
+                x={letterX[i]}
+                y={WORDMARK.y}
+                fontSize={WORDMARK.size}
+                fontWeight={800}>
+                {letter}
+              </text>
+            ))}
+          </>
+        )}
         <text
           ref={textRef}
-          className="ns-wordmark"
+          className={`ns-wordmark${splitWord ? ' ns-word-measure' : ''}`}
           x={WORDMARK.x}
           y={WORDMARK.y}
           fontSize={WORDMARK.size}

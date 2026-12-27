@@ -60,11 +60,11 @@
   grid-area: work;
   display: flex;
   justify-content: flex-end;
-  align-items: flex-end;
+  align-items: center;
 }
 
 .mark {
-  width: clamp(140px, 18vw, 260px);
+  width: clamp(200px, 26vw, 360px);
   height: auto;
 }
 

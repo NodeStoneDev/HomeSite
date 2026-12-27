@@ -52,7 +52,7 @@
   margin-bottom: 1.75rem;
 }
 
-/* 鼠标靠近时在徽标后面亮起一层很淡的光，配合 NodestoneLogo 的 idle 动画。 */
+/* 鼠标靠近时在徽标后面亮起一层很淡的光，配合 NodestoneLogo 的 showcase 动画。 */
 .logoWrap::before {
   content: '';
   position: absolute;

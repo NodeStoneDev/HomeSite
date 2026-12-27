@@ -269,6 +269,127 @@
   }
 }
 
+/* ---------- 展示态（mode="showcase"，关于页大徽标） ---------- */
+
+/* 弦线与交点按 --ns-idx 错开一拍：一边有连线伸出，另一边在回缩，循环不断 */
+.ns-root.ns-mode-showcase .ns-chord-2,
+.ns-root.ns-mode-showcase .ns-chord-3 {
+  stroke-dashoffset: var(--ns-len, 500);
+  animation: ns-chord-connect 8s ease-in-out infinite;
+  animation-delay: calc(var(--ns-idx, 0) * -0.8s);
+}
+
+.ns-root.ns-mode-showcase .ns-int-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: ns-intersect 8s ease-in-out infinite;
+  animation-delay: calc(var(--ns-idx, 0) * -0.8s);
+}
+
+/* 整块透明命中区让鼠标经过词间空隙也不掉线 */
+.ns-root.ns-mode-showcase .ns-word-hit {
+  fill: none;
+  pointer-events: all;
+}
+
+.ns-root.ns-mode-showcase .ns-word-letter {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ns-root.ns-mode-showcase .ns-wordmark-group:hover .ns-word-letter {
+  animation: ns-letter-jitter 0.62s ease-in-out infinite;
+  animation-delay: calc(var(--ns-letter, 0) * -0.08s);
+}
+
+.ns-root .ns-word-measure {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@keyframes ns-chord-connect {
+  0% {
+    stroke-dashoffset: var(--ns-len, 500);
+  }
+
+  10% {
+    stroke-dashoffset: 0;
+  }
+
+  60% {
+    stroke-dashoffset: 0;
+  }
+
+  70% {
+    stroke-dashoffset: var(--ns-len, 500);
+  }
+
+  100% {
+    stroke-dashoffset: var(--ns-len, 500);
+  }
+}
+
+@keyframes ns-intersect {
+  0%,
+  8% {
+    opacity: 0;
+    transform: scale(0.25);
+  }
+
+  14% {
+    opacity: 1;
+    transform: scale(1.22);
+  }
+
+  20%,
+  60% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  68%,
+  100% {
+    opacity: 0;
+    transform: scale(0.25);
+  }
+}
+
+@keyframes ns-letter-jitter {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+
+  10% {
+    transform: translate(-2.5px, -9px) rotate(-3deg);
+  }
+
+  22% {
+    transform: translate(4px, 7px) rotate(2.5deg);
+  }
+
+  36% {
+    transform: translate(-4.5px, -5px) rotate(-2deg);
+  }
+
+  50% {
+    transform: translate(4px, 9px) rotate(3deg);
+  }
+
+  64% {
+    transform: translate(-2px, -10px) rotate(-2.6deg);
+  }
+
+  78% {
+    transform: translate(3.5px, 4px) rotate(1.6deg);
+  }
+
+  90% {
+    transform: translate(-1.5px, -3px) rotate(-0.8deg);
+  }
+}
+
 /* ---------- 方形构图（layout="mark"，首页大图标） ---------- */
 
 .ns-root .ns-mark-word {
