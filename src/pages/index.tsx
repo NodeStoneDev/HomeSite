@@ -131,7 +131,7 @@ export default function Home(): ReactNode {
       title="NodeStone | Minecraft 文件的多源下载 SDK"
       description="NodeStone 让 Minecraft 文件同时从玩家节点、镜像和官方源下载，逐个校验。玩家用支持的启动器即可；启动器作者接入 SDK。">
       <main>
-        <header className={styles.hero} data-ns-hero="">
+        <header id="start" className={styles.hero} data-ns-hero="">
           <div className={styles.heroGrid}>
             <div className={styles.heroName}>
               <h1 className={styles.title}>NodeStone</h1>
@@ -158,40 +158,6 @@ export default function Home(): ReactNode {
             </div>
           </div>
         </header>
-
-        <section id="start" className={clsx(styles.band, styles.start)}>
-          <div className={styles.bandInner}>
-            <Heading item="chest">你是哪一种</Heading>
-            <div className={styles.audience}>
-              <div className={styles.audienceItem}>
-                <h3>
-                  <ItemIcon item="pickaxe" className={styles.inlineIcon} />
-                  用启动器玩游戏
-                </h3>
-                <p className={styles.audienceText}>
-                  不用装别的软件。启动器支持 NodeStone 的话，选版本、点下载，和平时一样。启动器开着的时候，你下好的文件也会提供给其他玩家，上传可以在设置里关掉。
-                </p>
-                <Link className={clsx(styles.textLink, styles.linkWithIcon)} to="/docs/players">
-                  <ItemIcon item="pickaxe" className={styles.linkIcon} />
-                  玩家指南
-                </Link>
-              </div>
-              <div className={styles.audienceItem}>
-                <h3>
-                  <ItemIcon item="anvil" className={styles.inlineIcon} />
-                  给自己的启动器接入
-                </h3>
-                <p className={styles.audienceText}>
-                  一个动态库加一份配置。配置里写清单地址和公钥，然后按文件地址请求文件。验签、缓存、下载调度和做种由 SDK 处理，有 Java 和 .NET 绑定。
-                </p>
-                <Link className={clsx(styles.textLink, styles.linkWithIcon)} to="/docs/sdk/integration">
-                  <ItemIcon item="anvil" className={styles.linkIcon} />
-                  接入步骤
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
 
         <section className={clsx(styles.band, styles.bandAlt)}>
           <div className={styles.bandInner}>
