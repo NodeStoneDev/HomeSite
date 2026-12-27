@@ -63,23 +63,6 @@ const config: Config = {
           breadcrumbs: true,
           showLastUpdateTime: false,
         },
-        blog: {
-          routeBasePath: 'news',
-          blogTitle: 'NodeStone 新闻',
-          blogDescription: 'NodeStone 发布动态、协议版本与镜像接入公告。',
-          postsPerPage: 10,
-          blogSidebarTitle: '全部新闻',
-          blogSidebarCount: 'ALL',
-          showReadingTime: true,
-          feedOptions: {
-            type: ['rss', 'atom'],
-            xslt: true,
-            copyright: `Copyright © ${new Date().getFullYear()} NodeStone`,
-          },
-          onInlineTags: 'warn',
-          onInlineAuthors: 'warn',
-          onUntruncatedBlogPosts: 'warn',
-        },
         theme: {
           customCss: './src/css/custom.css',
         },
@@ -90,7 +73,7 @@ const config: Config = {
   themeConfig: {
     image: 'img/nodestone-social-card.png',
     metadata: [
-      {name: 'keywords', content: 'NodeStone, Minecraft, 启动器, BitTorrent v2, P2P, Compass, NCP'},
+      {name: 'keywords', content: 'NodeStone, Minecraft, 启动器, BitTorrent v2, P2P, 资源分发'},
       {name: 'description', content: "NodeStone 让 Minecraft 文件同时从玩家节点、镜像和官方源下载，每个文件按哈希核对。"},
     ],
     colorMode: {
@@ -98,33 +81,20 @@ const config: Config = {
       disableSwitch: false,
       respectPrefersColorScheme: true,
     },
-    announcementBar: {
-      id: 'ncp-v012',
-      content: 'NodeStone Compass Protocol <b>v0.12.0</b> 与 SDK <b>0.5.0</b> 已发布，<a href="/docs/compass/changelog">查看变更</a>',
-      backgroundColor: '#EEF0F6',
-      textColor: '#222A35',
-      isCloseable: true,
-    },
     navbar: {
       hideOnScroll: false,
       // logo 由 src/theme/Logo 用 NodestoneLogo 组件渲染（矢量），
       // 这里不再配置 logo.src/srcDark 位图。
       items: [
-        {to: '/docs/players', label: '玩家', position: 'left'},
-        {to: '/docs/sdk', label: '启动器开发', position: 'left'},
-        {
-          type: 'docSidebar',
-          sidebarId: 'guideSidebar',
-          position: 'left',
-          label: '文档',
-        },
-        {to: '/news', label: '新闻', position: 'left'},
+        {to: '/docs/players', label: '玩家指南', position: 'left'},
+        {to: '/docs/sdk', label: '开发者指南', position: 'left'},
+        {to: '/docs/providers', label: '自建源', position: 'left'},
         {to: '/about', label: '关于', position: 'left'},
         {
           type: 'html',
           position: 'right',
           value:
-            '<a class="nav-cta" href="/docs/intro">开始使用</a>',
+            '<a class="nav-cta" href="/docs/intro">全部文档</a>',
         },
       ],
     },
@@ -137,15 +107,15 @@ const config: Config = {
       },
       links: [
         {
-          title: '玩家',
+          title: '玩家指南',
           items: [
-            {label: '玩家指南', to: '/docs/players'},
+            {label: 'NodeStone 是什么', to: '/docs/intro'},
+            {label: '下载与做种', to: '/docs/players'},
             {label: '常见问题', to: '/docs/faq'},
-            {label: '关于 NodeStone', to: '/about'},
           ],
         },
         {
-          title: '启动器开发',
+          title: '开发者指南',
           items: [
             {label: 'SDK 总览', to: '/docs/sdk'},
             {label: '启动器接入指南', to: '/docs/sdk/integration'},
@@ -153,20 +123,10 @@ const config: Config = {
           ],
         },
         {
-          title: 'Compass 协议',
-          items: [
-            {label: 'Compass 总览', to: '/docs/compass'},
-            {label: '协议规范', to: '/docs/compass/protocol'},
-            {label: '客户端推荐实现', to: '/docs/compass/client'},
-            {label: '服务端推荐实现', to: '/docs/compass/server'},
-            {label: '变更日志', to: '/docs/compass/changelog'},
-          ],
-        },
-        {
           title: '更多',
           items: [
-            {label: '自建 Compass 源', to: '/docs/providers'},
-            {label: '新闻', to: '/news'},
+            {label: '关于 NodeStone', to: '/about'},
+            {label: '自建源', to: '/docs/providers'},
             {label: 'GitHub', to: 'https://github.com/NodeStoneDev'},
           ],
         },
