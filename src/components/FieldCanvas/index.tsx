@@ -26,7 +26,7 @@ const ARM_W = 1.5;
 /** 磁吸影响半径（高斯 σ） */
 const MAGNET_SIGMA = 92;
 /** 磁吸强度：隆起叠加到高度场上的量，压低一点，只做「微」隆起 */
-const MAGNET_STRENGTH = 0.62;
+const MAGNET_STRENGTH = 0.18;
 
 const DPR_CAP = 1.5;
 const TAU = Math.PI * 2;
@@ -127,8 +127,8 @@ export default function FieldCanvas(): React.ReactNode {
       // 整体淡入，别让波场在第一帧硬切进来
       const fade = smoothstep(0, 0.65, t);
 
-      followX += (pointerX - followX) * 0.26;
-      followY += (pointerY - followY) * 0.26;
+      followX += (pointerX - followX) * 0.16;
+      followY += (pointerY - followY) * 0.16;
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
@@ -237,6 +237,10 @@ export default function FieldCanvas(): React.ReactNode {
     };
 
     const onPointerMove = (event: PointerEvent) => {
+      // 触屏不参与磁吸，免得手指划过时整片波场都跟着动。
+      if (event.pointerType === 'touch') {
+        return;
+      }
       pointerX = event.clientX;
       pointerY = event.clientY;
       if (magnetOn < 1) {

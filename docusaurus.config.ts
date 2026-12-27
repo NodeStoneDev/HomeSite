@@ -4,6 +4,90 @@ import type * as Preset from '@docusaurus/preset-classic';
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
+/**
+ * 开场动画的启动闸门。必须在首帧前于 <head> 内同步执行：
+ * - 先按访问频次和性能粗判决定要不要显示，不显示就不让遮罩出现；
+ * - 显示时立刻遮住正文，避免首屏闪一下；
+ * - 9 秒绝对兜底，保证任何异常下页面都能恢复。
+ * 具体的帧率探测与播放由 IntroSplash 接管。
+ */
+const introBootScript = `(function () {
+  try {
+    if (window.__nsIntroBoot) return;
+    var state = (window.__nsIntroBoot = {show: false});
+    var path = location.pathname || '/';
+    while (path.length > 1 && path.endsWith('/')) path = path.slice(0, -1);
+    var home = path === '/' || path === '/index.html';
+
+    var ever = false;
+    var session = false;
+    try { ever = localStorage.getItem('ns-intro-seen-ever') === '1'; } catch (e) {}
+    try { session = sessionStorage.getItem('ns-intro-seen-session') === '1'; } catch (e) {}
+
+    var cores = Number(navigator.hardwareConcurrency) || 0;
+    var memory = Number(navigator.deviceMemory) || 0;
+    var lowEnd =
+      cores <= 1 ||
+      (memory > 0 && memory <= 1) ||
+      (cores > 0 && cores <= 2 && memory > 0 && memory <= 2);
+
+    // 首页：每个浏览器 session 一次；非首页：每个浏览器只播一次。
+    // 同一 session 内任何页面播过之后，后面的页面都不再播。
+    var allowed = !session && (home || !ever) && !document.hidden;
+    var skipForPerf = allowed && lowEnd;
+    if (skipForPerf) allowed = false;
+
+    state.home = home;
+    state.allowed = allowed;
+
+    if (!allowed) {
+      if (skipForPerf) {
+        try {
+          localStorage.setItem('ns-intro-seen-ever', '1');
+          sessionStorage.setItem('ns-intro-seen-session', '1');
+        } catch (e) {}
+      }
+      return;
+    }
+
+    // 决定播放时立刻记账：即使随后因卡顿中止或刷新，也不会反复尝试。
+    try {
+      localStorage.setItem('ns-intro-seen-ever', '1');
+      sessionStorage.setItem('ns-intro-seen-session', '1');
+    } catch (e) {}
+
+    state.show = true;
+    state.startedAt = Date.now();
+
+    var boot = document.createElement('style');
+    boot.id = 'ns-intro-boot';
+    boot.textContent =
+      '[data-ns-splash]{display:flex!important}html{overflow:hidden!important}';
+    document.head.appendChild(boot);
+
+    state.fallbackTimer = window.setTimeout(function () {
+      state.expired = true;
+      var style = document.getElementById('ns-intro-boot');
+      if (style) style.remove();
+      var app = document.querySelectorAll(
+        '.navbar, .main-wrapper, .footer, [class*="announcementBar"]'
+      );
+      for (var i = 0; i < app.length; i += 1) {
+        var el = app[i];
+        el.style.removeProperty('opacity');
+        el.style.removeProperty('transform');
+        el.style.removeProperty('transition');
+      }
+      var logos = document.querySelectorAll('.navbar__logo');
+      for (var j = 0; j < logos.length; j += 1) {
+        logos[j].style.removeProperty('opacity');
+        logos[j].style.removeProperty('transition');
+      }
+      if (document.body) document.body.style.removeProperty('overflow');
+    }, 9000);
+  } catch (e) {}
+})();`;
+
 const config: Config = {
   title: 'NodeStone',
   tagline: '把 Minecraft 资源交给节点分发',
@@ -35,21 +119,7 @@ const config: Config = {
     {
       tagName: 'script',
       attributes: {},
-      innerHTML: `(function(){try{
-  if(document.getElementById('ns-intro-boot')) return;
-  var s = document.createElement('style');
-  s.id = 'ns-intro-boot';
-  s.textContent = '[data-ns-splash]{display:flex!important}';
-  document.head.appendChild(s);
-  setTimeout(function(){
-    var b = document.getElementById('ns-intro-boot'); if(b && b.parentNode) b.parentNode.removeChild(b);
-    var el = document.querySelector('[data-ns-splash]'); if(el) el.style.display = 'none';
-    var mw = document.querySelector('.main-wrapper');
-    if(mw){ mw.style.removeProperty('opacity'); mw.style.removeProperty('transform'); }
-    var lg = document.querySelector('.navbar__logo'); if(lg) lg.style.removeProperty('opacity');
-    if(document.body) document.body.style.removeProperty('overflow');
-  }, 9000);
-}catch(e){}})();`,
+      innerHTML: introBootScript,
     },
   ],
 
@@ -110,7 +180,6 @@ const config: Config = {
       // logo 由 src/theme/Logo 用 NodestoneLogo 组件渲染（矢量），
       // 这里不再配置 logo.src/srcDark 位图。
       items: [
-        {to: '/docs/players', label: '玩家', position: 'left'},
         {to: '/docs/sdk', label: '启动器开发', position: 'left'},
         {
           type: 'docSidebar',
@@ -124,7 +193,7 @@ const config: Config = {
           type: 'html',
           position: 'right',
           value:
-            '<a class="nav-cta" href="/docs/intro">开始使用</a>',
+            '<a class="nav-cta" href="/#start">开始使用</a>',
         },
       ],
     },
