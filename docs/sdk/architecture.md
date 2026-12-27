@@ -1,12 +1,8 @@
 ---
 title: 架构
-sidebar_position: 0
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/architecture.md
-synced_commit: bb64a77
 synced_date: 2026-12-26
 ---
-
-> 这篇文章同步自 [NodeStoneDev/NodeStoneSDK](https://github.com/NodeStoneDev/NodeStoneSDK) 仓库的 [`docs/architecture.md`](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/architecture.md)（SDK 0.5.0，提交 `bb64a77`）。站内只调整了链接，内容以仓库文件为准。
 
 本文描述 NodeStone SDK 当前的分层结构、模块职责与主要数据流。
 
@@ -134,3 +130,6 @@ SDK 以 Rust 工作区为核心，向上暴露稳定的 C ABI 0 与两种语言�
 
 适用 SDK 0.5.0 · 最后核对 2026-12-22
 
+---
+
+原文：[docs/architecture.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/architecture.md)，同步于 2026-12-26。站内只调整了链接。

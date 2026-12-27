@@ -1,12 +1,8 @@
 ---
-title: Nodestone Client SDK — .NET 绑定
-sidebar_position: 0
+title: .NET 绑定
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/bindings/dotnet/README.md
-synced_commit: bb64a77
 synced_date: 2026-12-26
 ---
-
-> 这篇文章同步自 [NodeStoneDev/NodeStoneSDK](https://github.com/NodeStoneDev/NodeStoneSDK) 仓库的 [`bindings/dotnet/README.md`](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/bindings/dotnet/README.md)（SDK 0.5.0，提交 `bb64a77`）。站内只调整了链接，内容以仓库文件为准。
 
 `Nodestone.Sdk` 是 Nodestone Client SDK **C ABI（`nodestone`）** 的托管 C# 封装，目标框架为 `netstandard2.0`；同一个程序集可被 .NET Framework 4.7.2+ 以及 .NET 6/7/8 的启动器加载。
 
@@ -79,3 +75,6 @@ C ABI 是基于 JSON 信封的不透明句柄接口：`nodestone_client_open(con
 ```bashexport NODESTONE_NATIVE_DIR="$PWD/target/debug"export PATH="$PWD/target/debug:$PATH"dotnet build bindings/dotnet/Nodestone.Sdk.Smoke/Nodestone.Sdk.Smoke.csproj -p:NodestoneSdkVersion=0.5.0dotnet run --project bindings/dotnet/Nodestone.Sdk.Smoke/Nodestone.Sdk.Smoke.csproj --no-builddotnet build bindings/dotnet/Nodestone.Sdk.SeedingSmoke/Nodestone.Sdk.SeedingSmoke.csproj -p:NodestoneSdkVersion=0.5.0dotnet run --project bindings/dotnet/Nodestone.Sdk.SeedingSmoke/Nodestone.Sdk.SeedingSmoke.csproj --no-build -- bindings/test-fixtures/seeding```
 适用 SDK 0.5.0 · 最后核对 2026-12-22
 
+---
+
+原文：[bindings/dotnet/README.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/bindings/dotnet/README.md)，同步于 2026-12-26。站内只调整了链接。

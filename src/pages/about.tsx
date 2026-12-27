@@ -92,15 +92,15 @@ export default function About(): ReactNode {
           <h2 className={styles.h2}>从哪里开始</h2>
           <ul className={styles.links}>
             <li>
-              <Link to="/docs/compass/protocol">读协议规范</Link>
-              <span>清单格式、签名、种子和镜像的对应规则。</span>
+              <Link to="/docs/intro">了解 NodeStone</Link>
+              <span>它是什么，下载时发生了什么。</span>
             </li>
             <li>
               <Link to="/docs/sdk/integration">接入 SDK</Link>
               <span>从一份配置到第一次下载成功。</span>
             </li>
             <li>
-              <Link to="/docs/providers">自建 Compass 源</Link>
+              <Link to="/docs/providers">自建源</Link>
               <span>用 MagneticFlux 生成并发布自己的清单。</span>
             </li>
             <li>

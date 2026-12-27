@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把同级目录下 Compass、NodeStoneSDK、MagneticFlux 等仓库的权威文档同步到 docs/。
+"""把同级目录下 NodeStoneSDK、MagneticFlux 等仓库的权威文档同步到 docs/。
 用法：在 HomeSite 目录运行 `python3 scripts/sync-docs.py`。只加 frontmatter、改链接、加来源说明。"""
 import os
 import re
@@ -12,57 +12,56 @@ SITE = ROOT / 'HomeSite' / 'docs'
 
 # (source repo dir, org/repo, source path, site path, 版本说明)
 MIRROR = [
-    ('Compass', 'NodeStoneDev/Compass', 'docs/OVERVIEW.md', 'compass/overview.md', 'v0.12.0'),
-    ('Compass', 'NodeStoneDev/Compass', 'docs/PROTOCOL_SPECIFICATION.md', 'compass/protocol.md', 'v0.12.0'),
-    ('Compass', 'NodeStoneDev/Compass', 'docs/minecraft/CLIENT_RECOMMENDED_IMPLEMENTATION.md', 'compass/client.md', 'v0.12.0'),
-    ('Compass', 'NodeStoneDev/Compass', 'docs/minecraft/SERVER_RECOMMENDED_IMPLEMENTATION.md', 'compass/server.md', 'v0.12.0'),
-    ('Compass', 'NodeStoneDev/Compass', 'docs/NAMESPACES.md', 'compass/namespaces.md', 'v0.12.0'),
-    ('Compass', 'NodeStoneDev/Compass', 'docs/mirrors/RECOMMENDED_MIRRORS.md', 'compass/mirrors.md', 'v0.12.0'),
-    ('Compass', 'NodeStoneDev/Compass', 'docs/DETERMINISTIC_PACKAGING.md', 'compass/deterministic-packaging.md', 'v0.12.0'),
-    ('Compass', 'NodeStoneDev/Compass', 'docs/PENDING.md', 'compass/pending.md', 'v0.12.0'),
-    ('Compass', 'NodeStoneDev/Compass', 'CHANGELOG.md', 'compass/changelog.md', 'v0.12.0'),
-    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/launcher-integration.md', 'sdk/integration.md', 'SDK 0.5.0'),
-    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/client-guide.md', 'sdk/client-guide.md', 'SDK 0.5.0'),
-    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/c-api-v0.md', 'sdk/c-api.md', 'SDK 0.5.0'),
-    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/async-api.md', 'sdk/async-api.md', 'SDK 0.5.0'),
-    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/seeding.md', 'sdk/seeding.md', 'SDK 0.5.0'),
-    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/architecture.md', 'sdk/architecture.md', 'SDK 0.5.0'),
-    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'bindings/java/README.md', 'sdk/java.md', 'SDK 0.5.0'),
-    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'bindings/dotnet/README.md', 'sdk/dotnet.md', 'SDK 0.5.0'),
-    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/building.md', 'sdk/internals/building.md', 'SDK 0.5.0'),
-    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/testing.md', 'sdk/internals/testing.md', 'SDK 0.5.0'),
-    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/release-playbook.md', 'sdk/internals/release-playbook.md', 'SDK 0.5.0'),
-    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/reproducible-build.md', 'sdk/internals/reproducible-build.md', 'SDK 0.5.0'),
-    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/roadmap.md', 'sdk/internals/roadmap.md', 'SDK 0.5.0'),
-    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/libtorrent-patch.md', 'sdk/internals/libtorrent-patch.md', 'SDK 0.5.0'),
-    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/openssl-minimal.md', 'sdk/internals/openssl-minimal.md', 'SDK 0.5.0'),
-    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/real-network-acceptance.md', 'sdk/internals/real-network-acceptance.md', 'SDK 0.5.0'),
-    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/design/download-scheduler.md', 'sdk/design/download-scheduler.md', 'SDK 0.5.0'),
-    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/design/http-stack.md', 'sdk/design/http-stack.md', 'SDK 0.5.0'),
-    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/design/manifest.md', 'sdk/design/manifest.md', 'SDK 0.5.0'),
-    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/design/multi-provider.md', 'sdk/design/multi-provider.md', 'SDK 0.5.0'),
-    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/design/protocol-mapping.md', 'sdk/design/protocol-mapping.md', 'SDK 0.5.0'),
-    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/design/resolution.md', 'sdk/design/resolution.md', 'SDK 0.5.0'),
-    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/design/webseed.md', 'sdk/design/webseed.md', 'SDK 0.5.0'),
-    ('MagneticFlux', 'NodeStoneDev/MagneticFlux', 'README.md', 'providers/magneticflux.md', ''),
-    ('MagneticFluxWorker', 'NodeStoneDev/MagneticFluxWorker', 'README.md', 'providers/magneticflux-worker.md', '0.1.0'),
-    ('Tongstone', 'NodeStoneDev/Tongstone', 'README.md', 'providers/tongstone.md', '0.3.0，已归档'),
+    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/launcher-integration.md', 'sdk/integration.md'),
+    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/client-guide.md', 'sdk/client-guide.md'),
+    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/c-api-v0.md', 'sdk/c-api.md'),
+    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/async-api.md', 'sdk/async-api.md'),
+    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/seeding.md', 'sdk/seeding.md'),
+    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/architecture.md', 'sdk/architecture.md'),
+    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'bindings/java/README.md', 'sdk/java.md'),
+    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'bindings/dotnet/README.md', 'sdk/dotnet.md'),
+    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/building.md', 'sdk/internals/building.md'),
+    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/testing.md', 'sdk/internals/testing.md'),
+    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/release-playbook.md', 'sdk/internals/release-playbook.md'),
+    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/reproducible-build.md', 'sdk/internals/reproducible-build.md'),
+    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/roadmap.md', 'sdk/internals/roadmap.md'),
+    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/libtorrent-patch.md', 'sdk/internals/libtorrent-patch.md'),
+    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/openssl-minimal.md', 'sdk/internals/openssl-minimal.md'),
+    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/real-network-acceptance.md', 'sdk/internals/real-network-acceptance.md'),
+    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/design/download-scheduler.md', 'sdk/design/download-scheduler.md'),
+    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/design/http-stack.md', 'sdk/design/http-stack.md'),
+    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/design/manifest.md', 'sdk/design/manifest.md'),
+    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/design/multi-provider.md', 'sdk/design/multi-provider.md'),
+    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/design/protocol-mapping.md', 'sdk/design/protocol-mapping.md'),
+    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/design/resolution.md', 'sdk/design/resolution.md'),
+    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/design/webseed.md', 'sdk/design/webseed.md'),
+    ('MagneticFlux', 'NodeStoneDev/MagneticFlux', 'README.md', 'providers/magneticflux.md'),
 ]
 
 # 上游仓库内相对路径 -> (repo, site path)
 LOOKUP = {}
-for repo_dir, repo, src, site, _ in MIRROR:
+for repo_dir, repo, src, site in MIRROR:
     LOOKUP[(repo, src)] = f'/docs/{site[:-3]}'
 # SDK README 本身也经常被引用
 LOOKUP[('NodeStoneDev/NodeStoneSDK', 'README.md')] = '/docs/sdk'
-LOOKUP[('NodeStoneDev/Compass', 'README.md')] = '/docs/compass'
-LOOKUP[('NodeStoneDev/Compass', 'CHANGELOG.md')] = '/docs/compass/changelog'
+
+# 标题统一：去掉产品名前缀和英文，保持「主题 + 文体」的写法
+TITLE_MAP = {
+    'docs/async-api.md': '异步任务（C ABI）',
+    'bindings/java/README.md': 'Java 绑定',
+    'bindings/dotnet/README.md': '.NET 绑定',
+    'docs/testing.md': '测试',
+    'docs/building.md': '构建指南',
+    'docs/release-playbook.md': '发布手册',
+    'docs/architecture.md': '架构',
+    'docs/roadmap.md': '路线图',
+    'docs/real-network-acceptance.md': '真实网络与安装验收',
+    'docs/libtorrent-patch.md': 'libtorrent 固定提交与补丁',
+    'docs/openssl-minimal.md': 'Windows x64 的最小静态 OpenSSL',
+    'README.md': 'MagneticFlux 使用说明',
+}
 
 LINK = re.compile(r'(\]\(<?)([^)\s>]+)(>?\))')
-
-
-def git_head(repo_dir: Path) -> str:
-    return subprocess.check_output(['git', '-C', str(repo_dir), 'rev-parse', '--short', 'HEAD'], text=True).strip()
 
 
 def rewrite_links(text: str, repo_dir: Path, repo: str, src_rel: str, report: list) -> str:
@@ -112,7 +111,7 @@ def escape_placeholders(text: str) -> str:
 
 def main() -> int:
     report = []
-    for repo_dir, repo, src, site, version in MIRROR:
+    for repo_dir, repo, src, site in MIRROR:
         src_path = ROOT / repo_dir / src
         text = src_path.read_text(encoding='utf-8')
         lines = text.split('\n')
@@ -125,28 +124,29 @@ def main() -> int:
         if title is None:
             report.append(f'  NO TITLE: {repo}/{src}')
             title = Path(src).stem
+        title = TITLE_MAP.get(src, title)
         body = '\n'.join(lines).lstrip('\n')
+        # 标题层级统一：正文里最高的一级变成 ##，往下顺延
+        levels = [len(m.group(1)) for m in re.finditer(r'^(#{1,6}) ', body, re.M)]
+        if levels:
+            shift = min(levels) - 2
+            if shift != 0:
+                body = re.sub(r'^(#{1,6}) ', lambda m: '#' * max(2, len(m.group(1)) - shift) + ' ', body, flags=re.M)
         body = rewrite_links(body, ROOT / repo_dir, repo, src, report)
         body = escape_placeholders(body)
-        head = git_head(ROOT / repo_dir)
-        note = (f'> 这篇文章同步自 [{repo}](https://github.com/{repo}) 仓库的 [`{src}`]'
-                f'(https://github.com/{repo}/blob/main/{src})'
-                + (f'（{version}，' if version else '（')
-                + f'提交 `{head}`）。站内只调整了链接，内容以仓库文件为准。')
-        # 同步时间用上游提交日期，避免写“今天”
         date = subprocess.check_output(['git', '-C', str(ROOT / repo_dir), 'log', '-1', '--format=%cs', 'HEAD'], text=True).strip()
+        tail = (f'---\n\n原文：[{src}](https://github.com/{repo}/blob/main/{src})，同步于 {date}。'
+                '站内只调整了链接。')
         out = SITE / site
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(
             '---\n'
             f'title: {title}\n'
-            f'sidebar_position: 0\n'
             f'synced_from: https://github.com/{repo}/blob/main/{src}\n'
-            f'synced_commit: {head}\n'
             f'synced_date: {date}\n'
             '---\n\n'
-            f'{note}\n\n'
-            f'{body}',
+            f'{body.rstrip()}\n\n'
+            f'{tail}',
             encoding='utf-8',
         )
     print('\n'.join(report) if report else 'no link problems')

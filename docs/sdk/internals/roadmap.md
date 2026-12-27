@@ -1,12 +1,8 @@
 ---
-title: 维护路线与待办
-sidebar_position: 0
+title: 路线图
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/roadmap.md
-synced_commit: bb64a77
 synced_date: 2026-12-26
 ---
-
-> 这篇文章同步自 [NodeStoneDev/NodeStoneSDK](https://github.com/NodeStoneDev/NodeStoneSDK) 仓库的 [`docs/roadmap.md`](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/roadmap.md)（SDK 0.5.0，提交 `bb64a77`）。站内只调整了链接，内容以仓库文件为准。
 
 本文从维护者视角列出当前已完成能力、平台与持续集成现状以及后续待办。验证命令、测试分层与本地环境要求见 [testing.md](/docs/sdk/internals/testing)，模块职责与边界见 [architecture.md](/docs/sdk/architecture)。
 
@@ -50,3 +46,6 @@ synced_date: 2026-12-26
 
 适用 SDK 0.5.0 · 最后核对 2026-12-22
 
+---
+
+原文：[docs/roadmap.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/roadmap.md)，同步于 2026-12-26。站内只调整了链接。

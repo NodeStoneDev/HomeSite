@@ -2,13 +2,12 @@
 
 NodeStone 官方网站的源码，基于 [Docusaurus 3](https://docusaurus.io/) 构建。
 
-线上站点包含四块主要内容：
+线上站点包含三块内容：
 
 | 板块 | 路由 | 源码位置 |
 | --- | --- | --- |
-| 介绍 | `/` | `src/pages/index.tsx` |
+| 首页 | `/` | `src/pages/index.tsx` |
 | 文档 | `/docs` | `docs/` |
-| 新闻 | `/news` | `blog/` |
 | 关于 | `/about` | `src/pages/about.tsx` |
 
 ## 本地开发
@@ -25,12 +24,11 @@ npm run typecheck  # TypeScript 检查
 
 ```
 docs/
-  intro.md                 介绍：NodeStone 是什么、一次下载发生了什么
-  architecture.md          架构：发布层 / 内容层 / 传输层 / 客户端层
-  faq.md                   常见问题
-  guides/                  自建镜像源指南
-  compass/                 Compass Protocol（NCP）规范与变更日志
-blog/                      新闻（文件名为 YYYY-MM-DD-slug.md，路由为 /news/<slug>）
+  intro.md                 NodeStone 是什么
+  players.md, faq.md       玩家指南、常见问题
+  sdk/                     开发者指南：接入指南、C ABI 参考、设计文档、内部文档
+  providers/               自建源（MagneticFlux）
+scripts/sync-docs.py       把 SDK、MagneticFlux 仓库的权威文档同步到 docs/
 src/pages/                 首页
 src/components/            首页之外的站点级组件（含开场动画）
 src/theme/Root.tsx         全局挂载点
@@ -90,9 +88,10 @@ wrangler pages deploy build --project-name=nodestone --branch=main --commit-dirt
 
 ## 内容来源
 
-`docs/compass/` 下的四篇协议文档来自协议仓库 [Compass](../Compass)（`docs/` 目录），
-正文保持一致，仅补充 front matter，以便在站点上单独成页。修改协议内容时请回到
-Compass 仓库改动并同步到这里，避免两边漂移。
+`docs/sdk/` 和 `docs/providers/magneticflux.md` 由 `scripts/sync-docs.py` 从同级的
+[NodeStoneSDK](https://github.com/NodeStoneDev/NodeStoneSDK) 和 [MagneticFlux](https://github.com/NodeStoneDev/MagneticFlux)
+仓库复制过来，正文保持一致，只统一标题层级、改写站内链接，并在文末注明原文和同步日期。
+修改这些内容请回到上游仓库，再重新运行同步脚本。
 
 ## 品牌
 
@@ -101,4 +100,4 @@ Compass 仓库改动并同步到这里，避免两边漂移。
 
 ## 许可
 
-站点源码与文档以 [Apache-2.0](../Compass/LICENSE) 许可发布。
+站点源码与文档以 Apache-2.0 许可发布。
