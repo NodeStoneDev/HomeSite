@@ -1,7 +1,7 @@
 ---
 title: C ABI 0 参考
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/c-api-v0.md
-synced_date: 2026-12-26
+synced_date: 2026-12-27
 ---
 
 本文档描述公开 C ABI 0 的库名、头文件、导出函数、JSON 模式与调用约定。头文件是接口的最终来源，文件位于 `include/nodestone/nodestone.h`。
@@ -253,4 +253,4 @@ SDK 当前稳定版本为 0.5.0，ABI 版本为 0：宏 `NODESTONE_ABI_VERSION` 
 
 ---
 
-原文：[docs/c-api-v0.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/c-api-v0.md)，同步于 2026-12-26。站内只调整了链接。
+原文：[docs/c-api-v0.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/c-api-v0.md)，同步于 2026-12-27。站内只调整了链接。

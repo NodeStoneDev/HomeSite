@@ -1,7 +1,7 @@
 ---
 title: HTTP Web Seed 下载调度器（试验）
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/download-scheduler.md
-synced_date: 2026-12-26
+synced_date: 2026-12-27
 ---
 
 本文记录 Nodestone 为 HTTP web seed 增加的第一版速率感知调度器。它只在 libtorrent fork 中生效，不改变普通 BitTorrent peer、tracker、DHT 或非 Nodestone web seed 的行为。当前仍是试验实现，尚未暴露新的 SDK 选项。
@@ -98,4 +98,4 @@ fork 已有的 `check_web_seed_stalls()` 在调度器接入后对 `ns_lane_group
 
 ---
 
-原文：[docs/design/download-scheduler.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/download-scheduler.md)，同步于 2026-12-26。站内只调整了链接。
+原文：[docs/design/download-scheduler.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/download-scheduler.md)，同步于 2026-12-27。站内只调整了链接。

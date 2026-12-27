@@ -1,7 +1,7 @@
 ---
 title: 架构
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/architecture.md
-synced_date: 2026-12-26
+synced_date: 2026-12-27
 ---
 
 本文描述 NodeStone SDK 当前的分层结构、模块职责与主要数据流。
@@ -132,4 +132,4 @@ SDK 以 Rust 工作区为核心，向上暴露稳定的 C ABI 0 与两种语言�
 
 ---
 
-原文：[docs/architecture.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/architecture.md)，同步于 2026-12-26。站内只调整了链接。
+原文：[docs/architecture.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/architecture.md)，同步于 2026-12-27。站内只调整了链接。

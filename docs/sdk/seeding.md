@@ -1,7 +1,7 @@
 ---
 title: 做种与上传控制指南
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/seeding.md
-synced_date: 2026-12-26
+synced_date: 2026-12-27
 ---
 
 本文说明如何用 Nodestone 为已有内容做种、检查本地文件、驱动引擎并控制上传速率与每日额度。做种能力围绕引擎会话按需创建：只有添加了种子后才会启动引擎，`service_seed` 在限定时间内驱动会话并回报状态，工作完成后会话不常驻。操作与字段的完整定义见 [c-api-v0.md](/docs/sdk/c-api)，启动器整体流程见 [launcher-integration.md](/docs/sdk/integration)，底层结构见 [architecture.md](/docs/sdk/architecture)。
@@ -75,4 +75,4 @@ Java 绑定通过 `seedTorrent(path, savePath, contentPath)` 添加种子，`pla
 
 ---
 
-原文：[docs/seeding.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/seeding.md)，同步于 2026-12-26。站内只调整了链接。
+原文：[docs/seeding.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/seeding.md)，同步于 2026-12-27。站内只调整了链接。

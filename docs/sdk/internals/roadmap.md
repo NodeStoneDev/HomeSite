@@ -1,7 +1,7 @@
 ---
 title: 路线图
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/roadmap.md
-synced_date: 2026-12-26
+synced_date: 2026-12-27
 ---
 
 本文从维护者视角列出当前已完成能力、平台与持续集成现状以及后续待办。验证命令、测试分层与本地环境要求见 [testing.md](/docs/sdk/internals/testing)，模块职责与边界见 [architecture.md](/docs/sdk/architecture)。
@@ -48,4 +48,4 @@ synced_date: 2026-12-26
 
 ---
 
-原文：[docs/roadmap.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/roadmap.md)，同步于 2026-12-26。站内只调整了链接。
+原文：[docs/roadmap.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/roadmap.md)，同步于 2026-12-27。站内只调整了链接。

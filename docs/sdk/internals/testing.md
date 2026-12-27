@@ -1,7 +1,7 @@
 ---
 title: 测试
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/testing.md
-synced_date: 2026-12-26
+synced_date: 2026-12-27
 ---
 
 本文说明各层测试的组织方式、依赖工具链与本地验证方法。所有自动化测试都在离线夹具或本机回环网络上运行，不访问公网。
@@ -91,4 +91,4 @@ Java 测试通过 CMake 构建后由 ctest 运行：
 
 ---
 
-原文：[docs/testing.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/testing.md)，同步于 2026-12-26。站内只调整了链接。
+原文：[docs/testing.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/testing.md)，同步于 2026-12-27。站内只调整了链接。

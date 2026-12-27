@@ -1,7 +1,7 @@
 ---
 title: Java 绑定
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/bindings/java/README.md
-synced_date: 2026-12-26
+synced_date: 2026-12-27
 ---
 
 ## 1. 产物与安装
@@ -157,4 +157,4 @@ native 库加载顺序：`-Dnodestone.jni.path=/绝对路径/nodestone_jni.dll`�
 
 ---
 
-原文：[bindings/java/README.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/bindings/java/README.md)，同步于 2026-12-26。站内只调整了链接。
+原文：[bindings/java/README.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/bindings/java/README.md)，同步于 2026-12-27。站内只调整了链接。

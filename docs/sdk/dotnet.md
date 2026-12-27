@@ -1,7 +1,7 @@
 ---
 title: .NET 绑定
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/bindings/dotnet/README.md
-synced_date: 2026-12-26
+synced_date: 2026-12-27
 ---
 
 `Nodestone.Sdk` 是 Nodestone Client SDK **C ABI（`nodestone`）** 的托管 C# 封装，目标框架为 `netstandard2.0`；同一个程序集可被 .NET Framework 4.7.2+ 以及 .NET 6/7/8 的启动器加载。
@@ -77,4 +77,4 @@ C ABI 是基于 JSON 信封的不透明句柄接口：`nodestone_client_open(con
 
 ---
 
-原文：[bindings/dotnet/README.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/bindings/dotnet/README.md)，同步于 2026-12-26。站内只调整了链接。
+原文：[bindings/dotnet/README.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/bindings/dotnet/README.md)，同步于 2026-12-27。站内只调整了链接。

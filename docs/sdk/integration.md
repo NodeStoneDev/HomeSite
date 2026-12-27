@@ -1,7 +1,7 @@
 ---
 title: 启动器接入指南
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/launcher-integration.md
-synced_date: 2026-12-26
+synced_date: 2026-12-27
 ---
 
 本文面向启动器与桌面客户端维护者，按一次完整会话的顺序说明如何准备目录、配置提供方、刷新清单、解析 URL 与 NSFID、选择下载接口、处理进度与取消、清理缓存、准备做种并关闭客户端。字段级定义以 [c-api-v0.md](/docs/sdk/c-api) 为准，C 侧接入约定见 [client-guide.md](/docs/sdk/client-guide)，做种细节见 [seeding.md](/docs/sdk/seeding)，内部结构见 [architecture.md](/docs/sdk/architecture)。
@@ -81,4 +81,4 @@ synced_date: 2026-12-26
 
 ---
 
-原文：[docs/launcher-integration.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/launcher-integration.md)，同步于 2026-12-26。站内只调整了链接。
+原文：[docs/launcher-integration.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/launcher-integration.md)，同步于 2026-12-27。站内只调整了链接。

@@ -1,7 +1,7 @@
 ---
 title: 发布手册
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/release-playbook.md
-synced_date: 2026-12-26
+synced_date: 2026-12-27
 ---
 
 本文面向拥有仓库写权限的维护者，说明如何通过 [native-release.yml](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/.github/workflows/native-release.yml) 构建、打包并发布 NodeStone SDK 的原生库、Java 绑定与 .NET 绑定。发布工作流当前覆盖 Linux x64、Linux arm64、Windows x64、Windows arm64（MSYS2 CLANGARM64、gnullvm 工具链）与 macOS arm64/x64 六个目标；MSVC 等其他平台或架构不在发布范围内。发布内容由工作流生成，只描述本次标签对应的产物；每个归档还会生成并携带 SBOM、第三方声明、`native.json` 与 `sha256sums.txt`。
@@ -85,4 +85,4 @@ Linux 共享库的 SONAME 为 `libnodestone.so.0`，打包时用 `patchelf` 清�
 
 ---
 
-原文：[docs/release-playbook.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/release-playbook.md)，同步于 2026-12-26。站内只调整了链接。
+原文：[docs/release-playbook.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/release-playbook.md)，同步于 2026-12-27。站内只调整了链接。

@@ -1,7 +1,7 @@
 ---
 title: 解析与本地路径
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/resolution.md
-synced_date: 2026-12-26
+synced_date: 2026-12-27
 ---
 
 本文说明 SDK 0.5 如何把 URL、NSFID 标识与版本元数据解析为交付对象和本地路径，以及路径安全、缓存布局、超时与并发约束。实现位于 `crates/nodestone-core/src/client.rs`、`protocol/url.rs`、`metadata.rs` 与 `store.rs`。
@@ -59,4 +59,4 @@ synced_date: 2026-12-26
 
 ---
 
-原文：[docs/design/resolution.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/resolution.md)，同步于 2026-12-26。站内只调整了链接。
+原文：[docs/design/resolution.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/resolution.md)，同步于 2026-12-27。站内只调整了链接。
