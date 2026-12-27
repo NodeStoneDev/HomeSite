@@ -2,6 +2,7 @@
 title: 测试
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/testing.md
 synced_date: 2026-12-27
+synced_version: 0.5.2
 ---
 
 本文说明各层测试的组织方式、依赖工具链与本地验证方法。所有自动化测试都在离线夹具或本机回环网络上运行，不访问公网。
@@ -50,7 +51,7 @@ Java 测试通过 CMake 构建后由 ctest 运行：
 
 ### .NET 绑定测试
 
-```bashdotnet build bindings/dotnet/Nodestone.Sdk/Nodestone.Sdk.csproj -c Release -p:NodestoneSdkVersion=0.5.0dotnet build bindings/dotnet/Nodestone.Sdk.Smoke/Nodestone.Sdk.Smoke.csproj -c Release -p:NodestoneSdkVersion=0.5.0dotnet build bindings/dotnet/Nodestone.Sdk.SeedingSmoke/Nodestone.Sdk.SeedingSmoke.csproj -c Release -p:NodestoneSdkVersion=0.5.0dotnet build bindings/dotnet/Nodestone.Sdk.OfflineTests/Nodestone.Sdk.OfflineTests.csproj -c Release -p:NodestoneSdkVersion=0.5.0dotnet run --project bindings/dotnet/Nodestone.Sdk.Smoke --no-builddotnet run --project bindings/dotnet/Nodestone.Sdk.SeedingSmoke --no-build -- bindings/test-fixtures/seedingdotnet run --project bindings/dotnet/Nodestone.Sdk.OfflineTests --no-build```
+```bashdotnet build bindings/dotnet/Nodestone.Sdk/Nodestone.Sdk.csproj -c Release -p:NodestoneSdkVersion=0.5.2dotnet build bindings/dotnet/Nodestone.Sdk.Smoke/Nodestone.Sdk.Smoke.csproj -c Release -p:NodestoneSdkVersion=0.5.2dotnet build bindings/dotnet/Nodestone.Sdk.SeedingSmoke/Nodestone.Sdk.SeedingSmoke.csproj -c Release -p:NodestoneSdkVersion=0.5.2dotnet build bindings/dotnet/Nodestone.Sdk.OfflineTests/Nodestone.Sdk.OfflineTests.csproj -c Release -p:NodestoneSdkVersion=0.5.2dotnet run --project bindings/dotnet/Nodestone.Sdk.Smoke --no-builddotnet run --project bindings/dotnet/Nodestone.Sdk.SeedingSmoke --no-build -- bindings/test-fixtures/seedingdotnet run --project bindings/dotnet/Nodestone.Sdk.OfflineTests --no-build```
 `Nodestone.Sdk.Smoke` 验证 ABI 版本为 0、基本调用与错误映射；`Nodestone.Sdk.SeedingSmoke` 使用做种夹具验证做种控制面；`Nodestone.Sdk.OfflineTests` 是不依赖测试框架的离线一致性与压力测试程序，退出码为 0 表示全部用例通过，覆盖 ABI/静态信息、离线错误矩阵、设置项、Unicode 大批量、回调隔离、持久日志回调与关闭重入、并发、取消与关闭竞态，以及 `SeedVersion` 重载。运行前需让 `nodestone` 动态库位于加载器搜索路径；Windows 上可设置 `NODESTONE_NATIVE_DIR=target/debug`，构建时会把 `nodestone.dll` 复制到输出目录。
 
 ### 性能基线
@@ -87,8 +88,6 @@ Java 测试通过 CMake 构建后由 ctest 运行：
 ```bashpython3 scripts/docs-lint.pypython3 scripts/docs-lint.py --strictpython3 scripts/docs-lint.py --only link-checkpython3 scripts/docs-lint.py --list```
 脚本检查行数预算、代码围栏语言、中文占比、纯英文段落、本地链接与锚点、禁止出现的术语、版本字面量以及文档末尾的版本/日期页脚。
 
-适用 SDK 0.5.0 · 最后核对 2026-12-22
-
 ---
 
-原文：[docs/testing.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/testing.md)，同步于 2026-12-27。站内只调整了链接。
+原文：[docs/testing.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/testing.md)，适用 SDK 0.5.2，同步于 2026-12-27。站内只调整了链接。

@@ -1,14 +1,25 @@
 #!/usr/bin/env python3
-"""把同级目录下 NodeStoneSDK、MagneticFlux 等仓库的权威文档同步到 docs/。
-用法：在 HomeSite 目录运行 `python3 scripts/sync-docs.py`。只加 frontmatter、改链接、加来源说明。"""
+"""把 NodeStoneSDK、MagneticFlux 的权威文档同步到 docs/。
+在网站仓库根目录运行；源仓库默认取同级目录，也可用 NODESTONE_SDK_DIR、
+MAGNETICFLUX_DIR 指向其他检出。只加 frontmatter、改链接、加来源说明。
+"""
+import datetime
 import os
+import posixpath
 import re
-import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]  # HomeSite 的上一级目录，各仓库并列
-SITE = ROOT / 'HomeSite' / 'docs'
+ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / 'docs'
+
+# 发布/CI 可用固定日期复现同步结果；日常同步使用当天日期
+SYNC_DATE = os.environ.get('NODESTONE_SYNC_DATE') or datetime.date.today().isoformat()
+
+SOURCE_DIRS = {
+    'NodeStoneSDK': os.environ.get('NODESTONE_SDK_DIR'),
+    'MagneticFlux': os.environ.get('MAGNETICFLUX_DIR'),
+}
 
 # (source repo dir, org/repo, source path, site path, 版本说明)
 MIRROR = [
@@ -64,8 +75,21 @@ TITLE_MAP = {
 LINK = re.compile(r'(\]\(<?)([^)\s>]+)(>?\))')
 
 
+def source_root(repo_dir: str) -> Path:
+    override = SOURCE_DIRS.get(repo_dir)
+    return Path(override).resolve() if override else ROOT.parent / repo_dir
+
+
+def sdk_version(root: Path) -> str:
+    cargo = (root / 'Cargo.toml').read_text(encoding='utf-8')
+    match = re.search(r'(?m)^version\s*=\s*"([^"]+)"', cargo)
+    if not match:
+        raise RuntimeError(f'无法从 {root / "Cargo.toml"} 读取 SDK 版本')
+    return match.group(1)
+
+
 def rewrite_links(text: str, repo_dir: Path, repo: str, src_rel: str, report: list) -> str:
-    src_dir = os.path.dirname(src_rel)
+    src_dir = posixpath.dirname(src_rel)
 
     def repl(m):
         target = m.group(2)
@@ -74,7 +98,7 @@ def rewrite_links(text: str, repo_dir: Path, repo: str, src_rel: str, report: li
         path, _, anchor = target.partition('#')
         if path == '':
             return m.group(0)
-        resolved = os.path.normpath(os.path.join(src_dir, path)) if src_dir else os.path.normpath(path)
+        resolved = posixpath.normpath(posixpath.join(src_dir, path)) if src_dir else posixpath.normpath(path)
         if resolved.startswith('..'):
             report.append(f'  escapes repo: {target}')
             return m.group(0)
@@ -111,8 +135,10 @@ def escape_placeholders(text: str) -> str:
 
 def main() -> int:
     report = []
+    versions = {'NodeStoneSDK': sdk_version(source_root('NodeStoneSDK'))}
     for repo_dir, repo, src, site in MIRROR:
-        src_path = ROOT / repo_dir / src
+        repo_path = source_root(repo_dir)
+        src_path = repo_path / src
         text = src_path.read_text(encoding='utf-8')
         lines = text.split('\n')
         title = None
@@ -132,10 +158,12 @@ def main() -> int:
             shift = min(levels) - 2
             if shift != 0:
                 body = re.sub(r'^(#{1,6}) ', lambda m: '#' * max(2, len(m.group(1)) - shift) + ' ', body, flags=re.M)
-        body = rewrite_links(body, ROOT / repo_dir, repo, src, report)
+        body = rewrite_links(body, repo_path, repo, src, report)
         body = escape_placeholders(body)
-        date = subprocess.check_output(['git', '-C', str(ROOT / repo_dir), 'log', '-1', '--format=%cs', 'HEAD'], text=True).strip()
-        tail = (f'---\n\n原文：[{src}](https://github.com/{repo}/blob/main/{src})，同步于 {date}。'
+        version = versions.get(repo_dir)
+        version_text = f'适用 SDK {version}，' if version else ''
+        version_meta = f'synced_version: {version}\n' if version else ''
+        tail = (f'---\n\n原文：[{src}](https://github.com/{repo}/blob/main/{src})，{version_text}同步于 {SYNC_DATE}。'
                 '站内只调整了链接。')
         out = SITE / site
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -143,11 +171,13 @@ def main() -> int:
             '---\n'
             f'title: {title}\n'
             f'synced_from: https://github.com/{repo}/blob/main/{src}\n'
-            f'synced_date: {date}\n'
+            f'synced_date: {SYNC_DATE}\n'
+            f'{version_meta}'
             '---\n\n'
             f'{body.rstrip()}\n\n'
             f'{tail}',
             encoding='utf-8',
+            newline='\n',
         )
     print('\n'.join(report) if report else 'no link problems')
     return 0

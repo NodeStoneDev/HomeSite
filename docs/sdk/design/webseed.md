@@ -2,6 +2,7 @@
 title: Web Seed 来源与选项
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/webseed.md
 synced_date: 2026-12-27
+synced_version: 0.5.2
 ---
 
 本文说明当前 Rust 核心与 libtorrent 引擎垫片之间与 web seed 相关的约定、来源过滤模式、参数边界及默认值。核心侧实现见 `crates/nodestone-core/src/protocol/torrent.rs`、`config.rs` 与 `client.rs`；引擎侧实现见 `crates/nodestone-engine/src/lib.rs` 与 `native/engine` 目录。种子内的 web seed 传输由 libtorrent 会话执行，核心 HTTP 客户端不直接承担 web seed 下载。
@@ -66,8 +67,6 @@ NCP v0.12 起，核心在清单模型中解析顶层 `web_seed_mirrors`（`Manif
 
 固定 fork 在 `ns_web_seed_stall_*` 之外还提供试验性的 NS web seed 调度器：按连接速率限制在途队列、为同一来源动态增加 HTTP lane，并按来源组聚合停滞检测。它只对 Nodestone 元数据种子启用，普通 peer 与普通 web seed 不受影响。算法、fork 集成点、模拟器结果和已知限制见 [download-scheduler.md](/docs/sdk/design/download-scheduler)。
 
-适用 SDK 0.5.0 · 最后核对 2026-12-24
-
 ---
 
-原文：[docs/design/webseed.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/webseed.md)，同步于 2026-12-27。站内只调整了链接。
+原文：[docs/design/webseed.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/webseed.md)，适用 SDK 0.5.2，同步于 2026-12-27。站内只调整了链接。

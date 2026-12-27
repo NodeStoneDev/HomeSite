@@ -2,6 +2,7 @@
 title: 解析与本地路径
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/resolution.md
 synced_date: 2026-12-27
+synced_version: 0.5.2
 ---
 
 本文说明 SDK 0.5 如何把 URL、NSFID 标识与版本元数据解析为交付对象和本地路径，以及路径安全、缓存布局、超时与并发约束。实现位于 `crates/nodestone-core/src/client.rs`、`protocol/url.rs`、`metadata.rs` 与 `store.rs`。
@@ -55,8 +56,6 @@ synced_date: 2026-12-27
 
 `max_parallel_torrents` 默认 8，控制单次批量下载中同时推进的种子数量；取值不大于 0 表示不限制。直链文件在批量中按解析结果串行交付，版本元数据校验与种子分组会改变实际完成顺序，但结果仍按请求顺序返回。
 
-适用 SDK 0.5.0 · 最后核对 2026-12-22
-
 ---
 
-原文：[docs/design/resolution.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/resolution.md)，同步于 2026-12-27。站内只调整了链接。
+原文：[docs/design/resolution.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/resolution.md)，适用 SDK 0.5.2，同步于 2026-12-27。站内只调整了链接。

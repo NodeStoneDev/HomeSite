@@ -1,7 +1,7 @@
 ---
 title: MagneticFlux 使用说明
 synced_from: https://github.com/NodeStoneDev/MagneticFlux/blob/main/README.md
-synced_date: 2026-12-25
+synced_date: 2026-12-27
 ---
 
 A Compass Provider —— 基于 [NodeStone Compass Protocol (NCP)](https://github.com/NodeStoneDev/Compass) 规范开发的 Go 语言 Provider 服务端实现。
@@ -293,4 +293,4 @@ CI（`.github/workflows/ci.yml`）在每次 push 与 PR 上跑四组任务：`te
 
 ---
 
-原文：[README.md](https://github.com/NodeStoneDev/MagneticFlux/blob/main/README.md)，同步于 2026-12-25。站内只调整了链接。
+原文：[README.md](https://github.com/NodeStoneDev/MagneticFlux/blob/main/README.md)，同步于 2026-12-27。站内只调整了链接。

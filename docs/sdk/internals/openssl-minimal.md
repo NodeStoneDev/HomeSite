@@ -2,6 +2,7 @@
 title: Windows x64 的最小静态 OpenSSL
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/openssl-minimal.md
 synced_date: 2026-12-27
+synced_version: 0.5.2
 ---
 
 Windows x64 的 CI 与发布构建不使用系统 OpenSSL DLL，而是从锁定源码编译一个最小静态 OpenSSL 并链接进 libtorrent；其余平台继续使用系统 OpenSSL。[fetch-openssl.sh](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/scripts/fetch-openssl.sh) 固定 OpenSSL 3.6.2 的源码包 URL 与 SHA-256，[build-openssl-minimal.sh](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/scripts/build-openssl-minimal.sh) 以 `mingw64` 目标构建，关闭 QUIC/DTLS、TLS 1.0/1.1 与 SSL 3、engine/module、动态 provider、弱算法以及不需要的 PKI 工具，只安装头文件与 `libssl.a`/`libcrypto.a`。启用列表与裁剪理由见脚本注释。
@@ -13,8 +14,6 @@ Windows x64 的 CI 与发布构建不使用系统 OpenSSL DLL，而是从锁定�
 
 打包时可选变量 `NODESTONE_OPENSSL_VERSION` 用于静态 OpenSSL 写入 SBOM 的版本；`fetch-openssl.sh` 在 CI 中写入该变量，未设置时为 `3.6.2`。source 与版本也记录在 `native.json` 所引用的 SBOM 组件中；只安装头文件与两个静态库的前缀不提供 OpenSSL 许可证文件，因此许可证随包显式来自仓库内的 `third_party/licenses/openssl-LICENSE.txt`。
 
-适用 SDK 0.5.0 · 最后核对 2026-12-23
-
 ---
 
-原文：[docs/openssl-minimal.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/openssl-minimal.md)，同步于 2026-12-27。站内只调整了链接。
+原文：[docs/openssl-minimal.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/openssl-minimal.md)，适用 SDK 0.5.2，同步于 2026-12-27。站内只调整了链接。

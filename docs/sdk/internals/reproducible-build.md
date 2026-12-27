@@ -2,6 +2,7 @@
 title: 可复现构建
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/reproducible-build.md
 synced_date: 2026-12-27
+synced_version: 0.5.2
 ---
 
 本文面向需要审计或比较发布产物的维护者，说明 NodeStone SDK 当前受控的构建输入、仍受环境影响的环节、发布包携带的元数据，以及验证两次构建一致性的方法。这里的“可复现”指在相同输入、相同工具链与相同系统依赖下，并固定 `SOURCE_DATE_EPOCH` 后，同一暂存目录经 [pack.py](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/scripts/pack.py) 生成的归档字节一致；项目不承诺跨机器、跨时间或跨平台得到完全相同的字节。每个发布包都会生成并携带 `sbom.cdx.json`、`THIRD-PARTY-NOTICES.txt`、`licenses/`、`native.json` 与 `sha256sums.txt`。
@@ -9,7 +10,7 @@ synced_date: 2026-12-27
 ### 已受控的构建输入
 
 - **Rust 依赖锁定。** 根目录 [Cargo.lock](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/Cargo.lock) 提交在仓库中，记录工作区各 crate 解析到的精确版本与校验和；[Cargo.toml](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/Cargo.toml) 的 `[workspace.dependencies]` 给出依赖范围。CI 中的 `cargo build`、`cargo test` 与 `cargo clippy` 没有传 `--locked`，Cargo 在清单变化时可以更新锁文件；验证构建时建议显式使用 `--locked`，并确认源清单修改已同步提交锁文件差异。
-- **libtorrent 固定提交与补丁摘要。** [cmake/libtorrent-ns.lock](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/cmake/libtorrent-ns.lock) 固定 libtorrent 仓库、分支、提交与 `try_signal` 子模块提交；[fetch-libtorrent.sh](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/scripts/fetch-libtorrent.sh) 按锁文件拉取并二次核对提交，然后按文件名顺序应用 `cmake/fork-pending/*.patch`。脚本把 `libtorrent_commit`、`libtorrent_version`、`try_signal_commit`，以及本轮实际应用的补丁摘要列表 `fork_pending_patches`（每项含 `name`、`sha256`、`bytes`）写入目标目录的 `.pin.json`；当前补丁目录为空时该数组为 `[]`。`.pin.json` 另外记录抓取时观察到的 `libtorrent_branch_tip` 与 `libtorrent_branch_ahead_by`，它们只是分支状态的观测值，不是固定输入。
+- **libtorrent 固定提交与补丁摘要。** [cmake/libtorrent-ns.lock](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/cmake/libtorrent-ns.lock) 固定 libtorrent 仓库、分支、提交与 `try_signal` 子模块提交；[fetch-libtorrent.sh](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/scripts/fetch-libtorrent.sh) 按锁文件拉取并二次核对提交，然后按文件名顺序应用 `cmake/fork-pending/*.patch`。脚本把 `libtorrent_commit`、`libtorrent_version`、`try_signal_commit`，以及本轮实际应用的补丁摘要列表 `fork_pending_patches`（每项含 `name`、`sha256`、`bytes`）写入目标目录的 `.pin.json`；没有 `*.patch` 时该数组为 `[]`。`.pin.json` 另外记录抓取时观察到的 `libtorrent_branch_tip` 与 `libtorrent_branch_ahead_by`，它们只是分支状态的观测值，不是固定输入。
 - **Rust Release 配置。** 根 `Cargo.toml` 的 `[profile.release]` 固定了 `opt-level = "s"`、`lto = "fat"`、`codegen-units = 1`、`debug = false`、`strip = "debuginfo"`、`incremental = false` 与 `panic = "unwind"`。其中 `panic = "unwind"` 与 C ABI 边界处捕获展开的约定配套，不应为追求产物差异而随意改动。
 - **libtorrent 构建选项。** 当前 CI 与发布工作流不启用裁剪宏（`TORRENT_DISABLE_*`、`TORRENT_USE_I2P=0`、`TORRENT_HAVE_MMAP=0` 等）；`crates/nodestone-engine/build.rs` 也按未裁剪的公共头布局编译引擎垫片。自行构建 libtorrent fork 时必须保持与 CI 相同的选项，不得单独开启会改变公共类型布局的裁剪宏，否则垫片与 libtorrent 的动态库 ABI 不一致。
 - **打包规范化与元数据。** [package-050.sh](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/scripts/package-050.sh) 负责移除或替换打包阶段的路径与调试信息：Linux 使用 `patchelf` 清除构建期 RPATH，把 SONAME 设为 `libnodestone.so.0` 并加入 `$ORIGIN`；macOS 用 `install_name_tool` 改写依赖路径并做 ad-hoc 签名；Windows 收集导入库与运行库。共享库会执行 `strip`，剥离符号与调试信息；Rust Release 构建本身已带 `strip = "debuginfo"`。元数据生成顺序为载荷文件、`sbom.cdx.json`、`THIRD-PARTY-NOTICES.txt` 与 `licenses/`、`native.json`、`sha256sums.txt`。SBOM 是 CycloneDX 1.5 JSON，列出 SDK 自身、`Cargo.lock` 中的 Rust 依赖、锁定的 libtorrent 提交与随包共享库的 SHA-256；NOTICES 引用 `licenses/` 中实际存在的许可证文本；`native.json` 记录 SDK/ABI/NCP 版本、提交、工具链、libtorrent 固定信息、随包文件哈希以及 SBOM 与 NOTICES 摘要。所有生成脚本只使用 Python 标准库。
@@ -36,7 +37,7 @@ macOS 若没有 `sha256sum`，把两处 `sha256sum *` 换成 `shasum -a 256 *`�
 核对 libtorrent 输入时，可重新运行拉取脚本并用 JSON 工具查看生成的 `.pin.json`（脚本会清空并重建目标目录，目标应由调用方自行指定）：
 
 ```bashbash scripts/fetch-libtorrent.sh /tmp/nodestone-lt-pin-checkpython3 -m json.tool /tmp/nodestone-lt-pin-check/.pin.json```
-确认 `libtorrent_commit` 与 `try_signal_commit` 等于锁文件中的值，`fork_pending_patches` 中每个补丁的 `name`、`sha256`、`bytes` 与 `cmake/fork-pending/` 当前文件一致；目录为空时应为 `[]`。`libtorrent_branch_tip` 与 `libtorrent_branch_ahead_by` 只说明抓取时分支远端的状态，不应作为固定输入写回锁文件。归档旁的 `.sha256` 只能证明下载后的压缩包完整，不能证明其字节可复现；包内 `sha256sums.txt` 只能证明包内文件未被替换，同样不能代替双构建比较。
+确认 `libtorrent_commit` 与 `try_signal_commit` 等于锁文件中的值，`fork_pending_patches` 中每个补丁的 `name`、`sha256`、`bytes` 与 `cmake/fork-pending/` 当前文件一致；没有 `*.patch` 时应为 `[]`。`libtorrent_branch_tip` 与 `libtorrent_branch_ahead_by` 只说明抓取时分支远端的状态，不应作为固定输入写回锁文件。归档旁的 `.sha256` 只能证明下载后的压缩包完整，不能证明其字节可复现；包内 `sha256sums.txt` 只能证明包内文件未被替换，同样不能代替双构建比较。
 
 ### 维护者变更流程
 
@@ -46,8 +47,6 @@ macOS 若没有 `sha256sum`，把两处 `sha256sum *` 换成 `shasum -a 256 *`�
 4. **修改构建、打包、元数据或工作流。** 如果改动会影响编译器参数、依赖收集、剥离、SBOM/NOTICES 生成或归档方式，至少在对应平台执行一次双构建比较，并在变更说明中记录工具链版本、系统依赖版本、比较命令与结果。运行 `python3 scripts/test_packaging.py` 与 `bash scripts/verify-package.sh <dist>`；涉及发布工作流时，按 [release-playbook.md](/docs/sdk/internals/release-playbook) 先做手动试运行。
 5. **保持产物可追溯。** 不在打包后手工替换归档；需要修正时修改源码、脚本或工作流并重新运行。若新增构建元数据或固定工具链机制，应同步更新本页与本页所述的生成脚本，而不是依赖未写入仓库的约定。
 
-适用 SDK 0.5.0 · 最后核对 2026-12-22
-
 ---
 
-原文：[docs/reproducible-build.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/reproducible-build.md)，同步于 2026-12-27。站内只调整了链接。
+原文：[docs/reproducible-build.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/reproducible-build.md)，适用 SDK 0.5.2，同步于 2026-12-27。站内只调整了链接。

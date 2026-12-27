@@ -2,6 +2,7 @@
 title: 客户端接入指南
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/client-guide.md
 synced_date: 2026-12-27
+synced_version: 0.5.2
 ---
 
 本文面向直接接入 Nodestone C ABI 0 的开发者，说明如何引入动态库 `nodestone`、打开与关闭客户端、处理操作信封、错误、回调与取消，并给出可运行的 C 示例及 Java、.NET 绑定的最短示例。操作名、字段、错误码、限制与取消语义的完整定义见 [c-api-v0.md](/docs/sdk/c-api)，内部结构见 [architecture.md](/docs/sdk/architecture)，构建与测试见 [testing.md](/docs/sdk/internals/testing) 与 [README](/docs/sdk)。本文是入门与约定，字段有疑问时以参考文档和 [nodestone.h](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/include/nodestone/nodestone.h) 为准。
@@ -78,8 +79,6 @@ Java 的 `Provider.minecraft()` 与 .NET 的 `Provider.Minecraft()` 使用内置
 
 典型顺序是：取得动态库与头文件并核对 ABI；准备可写目录与 Provider 后打开客户端；先读本地修订号，再在后台线程刷新清单；用 `get_file` 只解析路径、用 `download_files` 或 `fetch_files` 下载字节并检查批量结果；退出前等待工作线程结束再关闭客户端。字段与错误码以 [c-api-v0.md](/docs/sdk/c-api) 为唯一参考，本文只覆盖接入约定与最短路径；启动器的完整流程见 [launcher-integration.md](/docs/sdk/integration)，做种与上传控制见 [seeding.md](/docs/sdk/seeding)，构建与验证命令见 [testing.md](/docs/sdk/internals/testing)。
 
-适用 SDK 0.5.0 · 最后核对 2026-12-22
-
 ---
 
-原文：[docs/client-guide.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/client-guide.md)，同步于 2026-12-27。站内只调整了链接。
+原文：[docs/client-guide.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/client-guide.md)，适用 SDK 0.5.2，同步于 2026-12-27。站内只调整了链接。
