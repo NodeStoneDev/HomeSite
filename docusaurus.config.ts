@@ -188,6 +188,7 @@ const config: Config = {
           label: '文档',
         },
         {to: '/news', label: '新闻', position: 'left'},
+        {to: '/status', label: '状态', position: 'left'},
         {to: '/about', label: '关于', position: 'left'},
         {
           type: 'html',
@@ -226,6 +227,7 @@ const config: Config = {
           items: [
             {label: '自建源', to: '/docs/providers'},
             {label: '新闻', to: '/news'},
+            {label: '状态', to: '/status'},
             {label: 'GitHub', to: 'https://github.com/NodeStoneDev'},
           ],
         },
