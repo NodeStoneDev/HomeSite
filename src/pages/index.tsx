@@ -137,7 +137,7 @@ export default function Home(): ReactNode {
               <h1 className={styles.title}>NodeStone</h1>
             </div>
             <p className={styles.context}>
-              一套给 Minecraft 启动器用的分发方案。启动器读一份签名清单，再从其他玩家、镜像站或官方源取文件，逐项核对 SHA-256。
+              高速、自由、去中心化的公益Minecraft资源分发引擎。
             </p>
             <div className={styles.actions}>
               <Link className="ts-button" to="/docs/players">
