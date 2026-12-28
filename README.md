@@ -2,12 +2,13 @@
 
 NodeStone 官方网站的源码，基于 [Docusaurus 3](https://docusaurus.io/) 构建。
 
-线上站点包含三块内容：
+线上站点包含以下主要板块：
 
 | 板块 | 路由 | 源码位置 |
 | --- | --- | --- |
 | 首页 | `/` | `src/pages/index.tsx` |
 | 文档 | `/docs` | `docs/` |
+| 状态 | `/status` | `src/pages/status.tsx`、`functions/api/status.ts` |
 | 关于 | `/about` | `src/pages/about.tsx` |
 
 ## 本地开发
@@ -29,7 +30,8 @@ docs/
   sdk/                     开发者指南：接入指南、C ABI 参考、设计文档、内部文档
   providers/               自建源（MagneticFlux）
 scripts/sync-docs.py       把 SDK、MagneticFlux 仓库的权威文档同步到 docs/
-src/pages/                 首页
+functions/api/status.ts    状态页的 Pages Function：聚合 Compass 清单状态
+src/pages/                 站点页面（首页、关于、状态）
 src/components/            首页之外的站点级组件（含开场动画）
 src/theme/Root.tsx         全局挂载点
 static/brand/              品牌资产（字标、方块、favicon 等）
