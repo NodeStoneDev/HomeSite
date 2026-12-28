@@ -434,19 +434,19 @@ export default function StatusPage(): ReactNode {
 
           <section
             className={styles.section}
-            aria-labelledby="signature-transparent-title"
+            aria-labelledby="signature-transparency-title"
             aria-busy={signatures.state.status === 'loading'}>
             <div className={styles.sectionHead}>
               <div className={styles.sectionTitleGroup}>
-                <h2 id="signature-transparent-title" className={styles.h2}>
-                  Signature Transparent
+                <h2 id="signature-transparency-title" className={styles.h2}>
+                  Signature Transparency
                 </h2>
                 <p className={styles.sectionLead}>最近 30 次签名</p>
               </div>
               <RefreshButton
                 state={signatures.state}
                 onClick={signatures.reload}
-                label="Signature Transparent"
+                label="Signature Transparency"
               />
             </div>
             <SignatureContent state={signatures.state} />
