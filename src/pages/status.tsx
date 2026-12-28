@@ -2,7 +2,7 @@ import {useEffect, useState, type ReactNode} from 'react';
 import Layout from '@theme/Layout';
 import styles from './status.module.css';
 
-const SIGNATURES_URL = 'https://flux.nodest.one/public/signatures?limit=30';
+const SIGNATURES_URL = 'https://flux.nodest.one/public/v1/signatures?limit=30';
 const MAX_NAMESPACES = 32;
 const MAX_SIGNATURES = 30;
 // 与 Worker 写入命名空间的规则一致；不含路径分隔符和百分号，可安全用于 URL 路径。
@@ -197,7 +197,7 @@ function formatUtcTimestamp(value: string, includeMilliseconds = false): string 
 }
 
 async function loadCompass(signal: AbortSignal): Promise<CompassData> {
-  const response = await fetch('/api/status', {signal, cache: 'no-store'});
+  const response = await fetch('/api/v1/compass', {signal, cache: 'no-store'});
   if (!response.ok) throw new Error('Compass status request failed');
   const data = parseCompassPayload(await response.json());
   if (!data) throw new Error('Invalid Compass status response');
@@ -407,52 +407,51 @@ export default function StatusPage(): ReactNode {
     <Layout
       title="状态"
       description="查看各命名空间 Compass 清单的最新生成时间，以及最近 30 次签名记录。">
-      <header className={styles.hero}>
-        <div className={styles.grid} aria-hidden="true" />
-        <div className={styles.heroInner}>
+      <main className={styles.main}>
+        <header className={styles.pageHeader}>
           <h1 className={styles.title}>状态</h1>
           <p className={styles.lead}>
             这里展示 Compass 清单的最近生成时间，以及最近 30 次签名记录。
           </p>
+        </header>
+
+        <div className={styles.panels}>
+          <section
+            className={styles.section}
+            aria-labelledby="compass-status-title"
+            aria-busy={compass.state.status === 'loading'}>
+            <div className={styles.sectionHead}>
+              <div className={styles.sectionTitleGroup}>
+                <h2 id="compass-status-title" className={styles.h2}>
+                  Compass 清单
+                </h2>
+                <p className={styles.sectionLead}>各命名空间最新清单的生成时间，均为 UTC。</p>
+              </div>
+              <RefreshButton state={compass.state} onClick={compass.reload} label="Compass 清单" />
+            </div>
+            <CompassContent state={compass.state} />
+          </section>
+
+          <section
+            className={styles.section}
+            aria-labelledby="signature-transparent-title"
+            aria-busy={signatures.state.status === 'loading'}>
+            <div className={styles.sectionHead}>
+              <div className={styles.sectionTitleGroup}>
+                <h2 id="signature-transparent-title" className={styles.h2}>
+                  Signature Transparent
+                </h2>
+                <p className={styles.sectionLead}>最近 30 次签名</p>
+              </div>
+              <RefreshButton
+                state={signatures.state}
+                onClick={signatures.reload}
+                label="Signature Transparent"
+              />
+            </div>
+            <SignatureContent state={signatures.state} />
+          </section>
         </div>
-      </header>
-
-      <main className={styles.main}>
-        <section
-          className={styles.section}
-          aria-labelledby="compass-status-title"
-          aria-busy={compass.state.status === 'loading'}>
-          <div className={styles.sectionHead}>
-            <div className={styles.sectionTitleGroup}>
-              <h2 id="compass-status-title" className={styles.h2}>
-                Compass 清单
-              </h2>
-              <p className={styles.sectionLead}>各命名空间最新清单的生成时间，均为 UTC。</p>
-            </div>
-            <RefreshButton state={compass.state} onClick={compass.reload} label="Compass 清单" />
-          </div>
-          <CompassContent state={compass.state} />
-        </section>
-
-        <section
-          className={styles.section}
-          aria-labelledby="signature-transparent-title"
-          aria-busy={signatures.state.status === 'loading'}>
-          <div className={styles.sectionHead}>
-            <div className={styles.sectionTitleGroup}>
-              <h2 id="signature-transparent-title" className={styles.h2}>
-                Signature Transparent
-              </h2>
-              <p className={styles.sectionLead}>最近 30 次签名</p>
-            </div>
-            <RefreshButton
-              state={signatures.state}
-              onClick={signatures.reload}
-              label="Signature Transparent"
-            />
-          </div>
-          <SignatureContent state={signatures.state} />
-        </section>
       </main>
     </Layout>
   );

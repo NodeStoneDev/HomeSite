@@ -1,4 +1,5 @@
-const NAMESPACES_URL = 'https://flux.nodest.one/public/namespaces';
+// 状态页的 Pages Function：GET /api/v1/compass，聚合 Compass 清单状态。
+const NAMESPACES_URL = 'https://flux.nodest.one/public/v1/namespaces';
 const COMPASS_BASE_URL = 'https://compass.nodest.one/v012/';
 const REQUEST_TIMEOUT_MS = 5000;
 const NAMESPACES_MAX_BYTES = 32 * 1024;
