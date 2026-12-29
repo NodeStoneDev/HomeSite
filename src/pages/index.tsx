@@ -238,7 +238,15 @@ export default function Home(): ReactNode {
                 alt="终端里运行 nodestone matrix，表格对比 plain 和 ns 两种方式在不同并发下的速率"
                 loading="lazy"
               />
-              <figcaption>测速命令的输出，同样重排成图片。原始报告在仓库的 benchmarks/2026-12-29/。</figcaption>
+              <figcaption>
+                测速命令的输出，同样重排成图片。原始报告在
+                <Link
+                  className={styles.textLink}
+                  href="https://github.com/NodeStoneDev/HomeSite/tree/main/benchmarks/2026-12-29">
+                  benchmarks/2026-12-29
+                </Link>
+                。
+              </figcaption>
             </figure>
           </div>
         </section>
