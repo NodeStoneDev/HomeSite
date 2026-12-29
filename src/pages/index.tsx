@@ -18,16 +18,17 @@ type Feature = {
 const features: Feature[] = [
   {
     item: 'redstone',
-    title: '高速下载',
+    title: '多源下载',
     body: (
       <>
         <p>
           同一个文件会同时从 BT 节点、HTTP 镜像（主要是 BMCLAPI）和 Mojang
-          官方源获取。SDK 内置自研的高线程调度引擎，使用 EWMA 速率估计、在途预算和动态 lane
+          官方源获取。SDK 内置的调度器用 EWMA 速率估计、在途预算和动态 lane
           等成熟算法，把请求分给更快的来源。
         </p>
         <p>
-          即使 BT 网络还没形成，速度通常也快于大多数下载器与启动器；节点多起来后，可以跑满带宽。
+          BT 节点还没形成时，镜像和官方源照样能把文件取回来；节点多起来后，能用的来源也更多。
+          具体能跑多快取决于网络、文件大小和当时的来源，我们没有统一的对比测试数据。
         </p>
       </>
     ),
@@ -58,7 +59,7 @@ const features: Feature[] = [
     body: (
       <>
         <p>
-          节点、镜像与官方源共同供源，去中心化结构与多个镜像联合分发，极难出现单点故障。
+          节点、镜像与官方源共同供源，其中一个暂时不可用，其他来源还能接着下。
         </p>
         <p>
           节点、服务端等相关代码全部开源，任何人都能自行部署。即使没有 NodeStone
@@ -218,6 +219,7 @@ export default function Home(): ReactNode {
               把 Mojang 的文件再分发给其他玩家，和 Mojang EULA 的条款有冲突。社区里的第三方镜像长期存在，但条款没有因此改变。是否开启上传、是否默认做种，由启动器作者和玩家自己决定。
             </p>
             <div className={styles.lastActions}>
+              <Link className={styles.textLink} to="/partner">合作伙伴计划</Link>
               <Link className={styles.textLink} to="/docs/compass/changelog">协议变更日志</Link>
               <Link className={styles.textLink} to="/about">关于 NodeStone</Link>
             </div>
