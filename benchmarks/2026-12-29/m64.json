@@ -1,0 +1,170 @@
+{
+  "torrent": "minecraft-1.20-release",
+  "corpus_bytes": 67108797,
+  "corpus_files": 81,
+  "rounds": 2,
+  "rows": [
+    {
+      "cell": "plain-32-both",
+      "mib_per_second": 7.790606090046341,
+      "seconds": 8.215013744,
+      "files_ok": 81,
+      "files_total": 81,
+      "skipped": 0,
+      "complete": true,
+      "error": null
+    },
+    {
+      "cell": "plain-64-both",
+      "mib_per_second": 14.427746471997342,
+      "seconds": 4.435892759,
+      "files_ok": 81,
+      "files_total": 81,
+      "skipped": 0,
+      "complete": true,
+      "error": null
+    },
+    {
+      "cell": "ns-32-both",
+      "mib_per_second": 22.969172668553057,
+      "seconds": 2.786340502,
+      "files_ok": 81,
+      "files_total": 81,
+      "skipped": 0,
+      "complete": true,
+      "error": null
+    },
+    {
+      "cell": "ns-64-both",
+      "mib_per_second": 24.2497784018257,
+      "seconds": 2.63919674,
+      "files_ok": 81,
+      "files_total": 81,
+      "skipped": 0,
+      "complete": true,
+      "error": null
+    }
+  ],
+  "rounds_detail": [
+    {
+      "engine": "plain",
+      "threads": 32,
+      "filter": "both",
+      "bytes": 67108797,
+      "files_ok": 81,
+      "files_failed": 0,
+      "files_total": 81,
+      "skipped_uncovered": 0,
+      "elapsed": {
+        "secs": 8,
+        "nanos": 215013744
+      },
+      "error": null
+    },
+    {
+      "engine": "plain",
+      "threads": 64,
+      "filter": "both",
+      "bytes": 67108797,
+      "files_ok": 81,
+      "files_failed": 0,
+      "files_total": 81,
+      "skipped_uncovered": 0,
+      "elapsed": {
+        "secs": 6,
+        "nanos": 419787993
+      },
+      "error": null
+    },
+    {
+      "engine": "nodestone",
+      "threads": 32,
+      "filter": "both",
+      "bytes": 67108797,
+      "files_ok": 81,
+      "files_failed": 0,
+      "files_total": 81,
+      "skipped_uncovered": 0,
+      "elapsed": {
+        "secs": 2,
+        "nanos": 786340502
+      },
+      "error": null
+    },
+    {
+      "engine": "nodestone",
+      "threads": 64,
+      "filter": "both",
+      "bytes": 67108797,
+      "files_ok": 81,
+      "files_failed": 0,
+      "files_total": 81,
+      "skipped_uncovered": 0,
+      "elapsed": {
+        "secs": 2,
+        "nanos": 721886455
+      },
+      "error": null
+    },
+    {
+      "engine": "plain",
+      "threads": 32,
+      "filter": "both",
+      "bytes": 67108797,
+      "files_ok": 81,
+      "files_failed": 0,
+      "files_total": 81,
+      "skipped_uncovered": 0,
+      "elapsed": {
+        "secs": 27,
+        "nanos": 632590413
+      },
+      "error": null
+    },
+    {
+      "engine": "plain",
+      "threads": 64,
+      "filter": "both",
+      "bytes": 67108797,
+      "files_ok": 81,
+      "files_failed": 0,
+      "files_total": 81,
+      "skipped_uncovered": 0,
+      "elapsed": {
+        "secs": 4,
+        "nanos": 435892759
+      },
+      "error": null
+    },
+    {
+      "engine": "nodestone",
+      "threads": 32,
+      "filter": "both",
+      "bytes": 67108797,
+      "files_ok": 81,
+      "files_failed": 0,
+      "files_total": 81,
+      "skipped_uncovered": 0,
+      "elapsed": {
+        "secs": 3,
+        "nanos": 295925209
+      },
+      "error": null
+    },
+    {
+      "engine": "nodestone",
+      "threads": 64,
+      "filter": "both",
+      "bytes": 67108797,
+      "files_ok": 81,
+      "files_failed": 0,
+      "files_total": 81,
+      "skipped_uncovered": 0,
+      "elapsed": {
+        "secs": 2,
+        "nanos": 639196740
+      },
+      "error": null
+    }
+  ]
+}
