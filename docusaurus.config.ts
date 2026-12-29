@@ -187,6 +187,7 @@ const config: Config = {
           position: 'left',
           label: '文档',
         },
+        {to: '/partner', label: '合作伙伴', position: 'left'},
         {to: '/news', label: '新闻', position: 'left'},
         {to: '/status', label: '状态', position: 'left'},
         {to: '/about', label: '关于', position: 'left'},
@@ -220,6 +221,7 @@ const config: Config = {
             {label: 'SDK 总览', to: '/docs/sdk'},
             {label: '启动器接入指南', to: '/docs/sdk/integration'},
             {label: 'C ABI 参考', to: '/docs/sdk/c-api'},
+            {label: '合作伙伴计划', to: '/partner'},
           ],
         },
         {
