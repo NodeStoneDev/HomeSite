@@ -1,7 +1,7 @@
 ---
 title: 客户端接入指南
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/client-guide.md
-synced_date: 2026-12-27
+synced_date: 2026-12-29
 synced_version: 0.5.2
 ---
 
@@ -196,4 +196,4 @@ Java 的 `Provider.minecraft()` 与 .NET 的 `Provider.Minecraft()` 使用内置
 
 ---
 
-原文：[docs/client-guide.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/client-guide.md)，适用 SDK 0.5.2，同步于 2026-12-27。站内只调整了链接。
+原文：[docs/client-guide.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/client-guide.md)，适用 SDK 0.5.2，同步于 2026-12-29。站内只调整了链接。
