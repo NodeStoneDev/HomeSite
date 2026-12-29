@@ -216,43 +216,47 @@ export default function Home(): ReactNode {
                 </figcaption>
               </figure>
               <div className={styles.measureData}>
-                <p className={styles.measureLead}>
-                  2026-12-29 在一台家用电脑上跑的。中国电信宽带，没开代理，客户端
-                  0.5.3，官方源，只跑了一次。
-                </p>
-                <table className={styles.measureTable}>
-                  <thead>
-                    <tr>
-                      <th scope="col">下载方式</th>
-                      <th scope="col">并行 32</th>
-                      <th scope="col">并行 64</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {measureRows.map((row) => (
-                      <tr key={row.engine}>
-                        <th scope="row">{row.engine}</th>
-                        <td>{row.t32}</td>
-                        <td>{row.t64}</td>
+                <div>
+                  <p className={styles.measureLead}>
+                    2026-12-29 在一台家用电脑上跑的。中国电信宽带，没开代理，客户端
+                    0.5.3，官方源，只跑了一次。
+                  </p>
+                  <table className={styles.measureTable}>
+                    <thead>
+                      <tr>
+                        <th scope="col">下载方式</th>
+                        <th scope="col">并行 32</th>
+                        <th scope="col">并行 64</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-                <p className={styles.measureNote}>
-                  minecraft-1.20-release 的 64 MiB 样本（81 个文件），每种配置跑两轮取最好的一轮。
-                  同一配置两轮之间能差三倍，只能在同一批里横向比。
-                </p>
-                <p className={styles.measureNote}>
-                  整个 minecraft-1.20-release（948.9 MiB，4143 个文件）用官方源单独下载：25.1
-                  秒，0 个失败。
-                </p>
-                <p className={styles.measureNote}>
-                  换网络或换时间，数字会变。原始数据和命令在
-                  <Link className={styles.textLink} to={MEASURE_SOURCE}>
-                    GitHub
-                  </Link>
-                  。
-                </p>
+                    </thead>
+                    <tbody>
+                      {measureRows.map((row) => (
+                        <tr key={row.engine}>
+                          <th scope="row">{row.engine}</th>
+                          <td>{row.t32}</td>
+                          <td>{row.t64}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <div className={styles.measureNotes}>
+                  <p className={styles.measureNote}>
+                    minecraft-1.20-release 的 64 MiB 样本（81 个文件），每种配置跑两轮取最好的一轮。
+                    同一配置两轮之间能差三倍，只能在同一批里横向比。
+                  </p>
+                  <p className={styles.measureNote}>
+                    整个 minecraft-1.20-release（948.9 MiB，4143 个文件）用官方源单独下载：25.1
+                    秒，0 个失败。
+                  </p>
+                  <p className={styles.measureNote}>
+                    换网络或换时间，数字会变。原始数据和命令在
+                    <Link className={styles.textLink} to={MEASURE_SOURCE}>
+                      GitHub
+                    </Link>
+                    。
+                  </p>
+                </div>
               </div>
             </div>
           </div>
