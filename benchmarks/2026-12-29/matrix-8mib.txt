@@ -1,0 +1,72 @@
+minecraft-1.20-release — 18 files, 8.0 MiB
+24 cells x 1 round(s), work dir /tmp/ns-matrix
+  plain-1-origin       3.33 MiB/s     2.4s  18/18 files
+  plain-1-mirror       1.27 MiB/s     5.8s  9/9 files
+  plain-1-both         4.99 MiB/s     1.6s  18/18 files
+  plain-32-origin     19.53 MiB/s     0.4s  18/18 files
+  plain-32-mirror      4.09 MiB/s     1.8s  9/9 files
+  plain-32-both        7.96 MiB/s     1.0s  18/18 files
+  plain-64-origin     18.24 MiB/s     0.4s  18/18 files
+  plain-64-mirror      4.55 MiB/s     1.6s  9/9 files
+  plain-64-both       17.66 MiB/s     0.5s  18/18 files
+  plain-128-origin    18.08 MiB/s     0.4s  18/18 files
+  plain-128-mirror     3.03 MiB/s     2.4s  9/9 files
+  plain-128-both      12.50 MiB/s     0.6s  18/18 files
+  ns-3-origin          5.83 MiB/s     1.4s  18/18 files
+  ns-3-mirror          0.95 MiB/s     7.8s  9/9 files
+  ns-3-both            1.37 MiB/s     5.8s  18/18 files
+  ns-32-origin         4.02 MiB/s     2.0s  18/18 files
+  ns-32-mirror         7.11 MiB/s     1.0s  9/9 files
+  ns-32-both           6.64 MiB/s     1.2s  18/18 files
+  ns-64-origin         4.57 MiB/s     1.8s  18/18 files
+  ns-64-mirror         0.58 MiB/s    12.9s  9/9 files
+  ns-64-both           7.74 MiB/s     1.0s  18/18 files
+  ns-128-origin        6.18 MiB/s     1.3s  18/18 files
+  ns-128-mirror        6.32 MiB/s     1.2s  9/9 files
+  ns-128-both          5.50 MiB/s     1.5s  18/18 files
+
+wrote /tmp/ns-matrix/report.json
+
+minecraft-1.20-release: 18 files, 8.0 MiB
+cell                       rate   seconds       files skipped
+----------------------------------------------------------
+plain-1-origin       3.33 MiB/s       2.4       18/18       0
+plain-1-mirror       1.27 MiB/s       5.8         9/9       9
+plain-1-both         4.99 MiB/s       1.6       18/18       0
+plain-32-origin     19.53 MiB/s       0.4       18/18       0
+plain-32-mirror      4.09 MiB/s       1.8         9/9       9
+plain-32-both        7.96 MiB/s       1.0       18/18       0
+plain-64-origin     18.24 MiB/s       0.4       18/18       0
+plain-64-mirror      4.55 MiB/s       1.6         9/9       9
+plain-64-both       17.66 MiB/s       0.5       18/18       0
+plain-128-origin    18.08 MiB/s       0.4       18/18       0
+plain-128-mirror     3.03 MiB/s       2.4         9/9       9
+plain-128-both      12.50 MiB/s       0.6       18/18       0
+ns-3-origin          5.83 MiB/s       1.4       18/18       0
+ns-3-mirror          0.95 MiB/s       7.8         9/9       9
+ns-3-both            1.37 MiB/s       5.8       18/18       0
+ns-32-origin         4.02 MiB/s       2.0       18/18       0
+ns-32-mirror         7.11 MiB/s       1.0         9/9       9
+ns-32-both           6.64 MiB/s       1.2       18/18       0
+ns-64-origin         4.57 MiB/s       1.8       18/18       0
+ns-64-mirror         0.58 MiB/s      12.9         9/9       9
+ns-64-both           7.74 MiB/s       1.0       18/18       0
+ns-128-origin        6.18 MiB/s       1.3       18/18       0
+ns-128-mirror        6.32 MiB/s       1.2         9/9       9
+ns-128-both          5.50 MiB/s       1.5       18/18       0
+
+engine      level     origin       best     gain
+------------------------------------------------
+plain-1                 3.33       4.99    1.50x
+plain-32               19.53      19.53    1.00x
+plain-64               18.24      18.24    1.00x
+plain-128              18.08      18.08    1.00x
+ns-3                    5.83       5.83    1.00x
+ns-32                   4.02       7.11    1.77x
+ns-64                   4.57       7.74    1.69x
+ns-128                  6.18       6.32    1.02x
+
+
+real	1m26.036s
+user	0m6.612s
+sys	0m2.679s

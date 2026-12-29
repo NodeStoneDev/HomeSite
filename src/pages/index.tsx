@@ -28,7 +28,7 @@ const features: Feature[] = [
         </p>
         <p>
           BT 节点还没形成时，镜像和官方源照样能把文件取回来；节点多起来后，能用的来源也更多。
-          具体能跑多快取决于网络、文件大小和当时的来源，我们没有统一的对比测试数据。
+          具体能跑多快取决于网络、文件大小和当时的来源，我们自己测过的数据放在下面。
         </p>
       </>
     ),
@@ -188,6 +188,58 @@ export default function Home(): ReactNode {
                 </li>
               ))}
             </ol>
+          </div>
+        </section>
+
+        <section className={styles.band}>
+          <div className={styles.bandInner}>
+            <Heading item="redstone">实测数据</Heading>
+            <p className={styles.measureNote}>
+              2026-12-29，NodeStoneClient 0.5.3（SDK 0.5.2），CachyOS，内核 7.4，4 核 Intel Xeon
+              E5-2682 v4，15 GiB 内存。机器经本地代理出网，测试时没有连上 BT 节点。每个格子跑两轮取最好，
+              来源同时开官方源和 BMCLAPI 镜像。下载目录是空的，没有旧文件可复用。
+            </p>
+            <table className={styles.table}>
+              <caption>minecraft-1.20-release，64 MiB（81 个文件），各来源混合</caption>
+              <thead>
+                <tr>
+                  <th>方式</th>
+                  <th>并发</th>
+                  <th>最好一次</th>
+                  <th>耗时</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>SDK</td><td>32</td><td>33.37 MiB/s</td><td>1.9 s</td></tr>
+                <tr><td>SDK</td><td>64</td><td>36.74 MiB/s</td><td>1.7 s</td></tr>
+                <tr><td>普通 HTTP</td><td>32</td><td>62.63 MiB/s</td><td>1.0 s</td></tr>
+                <tr><td>普通 HTTP</td><td>64</td><td>51.41 MiB/s</td><td>1.2 s</td></tr>
+              </tbody>
+            </table>
+            <p className={styles.measureNote}>
+              同一台机器、同一次测试里，只走 HTTP 比 SDK 快。把节点开关分别打开和关闭再各测两轮：
+              打开 34.01 MiB/s，关闭 33.42 MiB/s，差别在噪声范围内。所以这一组里 P2P 没帮上忙。
+              换一个能连上节点的网络会怎样，这台机器测不出来。同一版本用 SDK 完整下载（4143 个文件，
+              948.9 MiB）用了 15.8 秒，约 60 MiB/s，0 失败。
+            </p>
+            <figure className={styles.shot}>
+              <img
+                src="/img/client/client-download.png"
+                alt="终端里运行 nodestone download，进度走到 100%，显示 4143 files, 948.9 MiB, 0 failed"
+                loading="lazy"
+              />
+              <figcaption>
+                完整下载的输出。文字是终端里的真实输出，为了放上网页重排成了图片。
+              </figcaption>
+            </figure>
+            <figure className={styles.shot}>
+              <img
+                src="/img/client/client-matrix.png"
+                alt="终端里运行 nodestone matrix，表格对比 plain 和 ns 两种方式在不同并发下的速率"
+                loading="lazy"
+              />
+              <figcaption>测速命令的输出，同样重排成图片。原始报告在仓库的 benchmarks/2026-12-29/。</figcaption>
+            </figure>
           </div>
         </section>
 

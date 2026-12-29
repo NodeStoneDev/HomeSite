@@ -1,0 +1,32 @@
+minecraft-1.20-release — 81 files, 64.0 MiB
+4 cells x 2 round(s), work dir /tmp/ns-matrix64
+  plain-32-both       52.99 MiB/s     1.2s  81/81 files
+  plain-64-both       50.10 MiB/s     1.3s  81/81 files
+  ns-32-both          25.22 MiB/s     2.5s  81/81 files
+  ns-64-both          34.52 MiB/s     1.9s  81/81 files
+  plain-32-both       62.63 MiB/s     1.0s  81/81 files
+  plain-64-both       51.41 MiB/s     1.2s  81/81 files
+  ns-32-both          33.37 MiB/s     1.9s  81/81 files
+  ns-64-both          36.74 MiB/s     1.7s  81/81 files
+
+wrote /tmp/ns-matrix64/report.json
+
+minecraft-1.20-release: 81 files, 64.0 MiB
+cell                       rate   seconds       files skipped
+----------------------------------------------------------
+plain-32-both       62.63 MiB/s       1.0       81/81       0
+plain-64-both       51.41 MiB/s       1.2       81/81       0
+ns-32-both          33.37 MiB/s       1.9       81/81       0
+ns-64-both          36.74 MiB/s       1.7       81/81       0
+
+engine      level     origin       best     gain
+------------------------------------------------
+plain-32                   -      62.63        -
+plain-64                   -      51.41        -
+ns-32                      -      33.37        -
+ns-64                      -      36.74        -
+
+
+real	0m20.455s
+user	0m4.203s
+sys	0m2.994s
