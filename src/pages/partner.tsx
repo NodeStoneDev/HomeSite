@@ -17,11 +17,11 @@ type Ability = {
 const abilities: Ability[] = [
   {
     title: '多源协同下载',
-    body: '同一个文件同时从 BitTorrent v2 节点、HTTP 镜像和官方源取。SDK 在几个来源之间调度，某个源变慢或断开时，剩下的源接着把文件补完。',
+    body: '同一个文件同时从 BitTorrent v2 节点、HTTP 镜像和官方源取。某个源变慢或断开，剩下的源接着把文件补完。',
   },
   {
     title: '不依赖 BT 网络规模',
-    body: '没有可用的 P2P 节点时，HTTP 镜像和官方源仍能把文件下完。节点多起来，下载才会变快。',
+    body: '没有可用的 P2P 节点时，HTTP 镜像和官方源照样能把文件下完。节点多起来，能用的来源也多。',
   },
   {
     title: '完整性验证',
@@ -29,7 +29,7 @@ const abilities: Ability[] = [
   },
   {
     title: '跨语言 SDK',
-    body: 'Rust 核心、C ABI，以及 Java 和 .NET 绑定。启动器用哪种语言写，接的都是同一套下载逻辑。',
+    body: 'Rust 核心、C ABI，以及 Java 和 .NET 绑定。启动器用哪种语言写，调的都是同一套下载逻辑。',
   },
 ];
 
@@ -42,7 +42,7 @@ type Audience = {
 const audiences: Audience[] = [
   {
     name: 'Minecraft 启动器开发者',
-    lead: 'NodeStone 可以作为一个可选的下载后端。原有下载系统不用拆，现有的 HTTP 源也能留着，界面和下载策略都归启动器自己。',
+    lead: 'NodeStone 是可选的后端。原有下载系统不用拆，现有 HTTP 源可以保留，界面和下载策略由启动器决定。',
     points: [
       '只让部分文件走 NodeStone，其余照旧',
       '保留现有的 HTTP 下载源',
@@ -56,7 +56,7 @@ const audiences: Audience[] = [
   },
   {
     name: '节点与基础设施提供者',
-    lead: '有服务器、带宽或镜像资源的组织和个人，可以运行做种节点或镜像。这类合作目前需要单独沟通，还没有自助接入的平台。',
+    lead: '有服务器、带宽或镜像资源的组织和个人，可以运行做种节点或镜像。这类合作目前需要单独沟通，还没有自助接入的流程。',
   },
 ];
 
@@ -75,7 +75,7 @@ const bindings: Binding[] = [
 ];
 
 const steps: string[] = [
-  '读开发者指南和启动器接入指南，弄清 SDK 的组成部分和调用顺序。',
+  '先看开发者指南和启动器接入指南，了解 SDK 的组成和调用顺序。',
   '选一种接入方式：Java、.NET、C ABI，或者直接用 Rust 核心。',
   '接上基础下载：填好缓存目录、下载目录和清单源，请求一个文件。',
   '测完下载、取消、进度和异常处理，再决定要不要对外发布。',
@@ -180,7 +180,7 @@ export default function Partner(): ReactNode {
         <div className={styles.heroInner}>
           <h1 className={styles.title}>让更多启动器拥有去中心化的文件分发能力。</h1>
           <p className={styles.lead}>
-            NodeStone 为 Minecraft 生态提供开放的多源文件分发能力。启动器开发者、独立项目和开源社区都可以加入。
+            NodeStone 是启动器可以选用的下载后端。启动器开发者、开源项目，以及愿意提供节点或带宽的人，都可以参与。
           </p>
           <div className={styles.actions}>
             <Link className="ts-button" to="/docs/sdk/quickstart">
@@ -294,14 +294,14 @@ export default function Partner(): ReactNode {
             <span className={styles.h2Sub}>NodeStone Compatible Launchers</span>
           </h2>
           <p className={styles.body}>
-            这里只列出已经接入 NodeStone、并且得到项目方确认的启动器。没确认之前不会出现在列表里。
+            这里只列出已经接入 NodeStone、并经项目方确认的启动器。
           </p>
 
           {launchers.length === 0 ? (
             <div className={styles.emptyState}>
               <p className={styles.emptyTitle}>期待第一个合作伙伴</p>
               <p className={styles.emptyBody}>
-                目前还没有启动器完成接入并确认公开。你的启动器如果已经用上 NodeStone，或者正在做这件事，可以
+                目前还没有启动器完成接入并确认公开。如果你的启动器已经用上 NodeStone，或者正在接入，可以
                 <a href={CONTACT_ISSUE} target="_blank" rel="noreferrer noopener">
                   提交接入信息
                 </a>

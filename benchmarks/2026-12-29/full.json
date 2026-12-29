@@ -1,0 +1,12 @@
+{
+  "failed": 0,
+  "failures": [],
+  "ok": 4143,
+  "torrent": {
+    "hash": "b22e1c861d4e45baee032a74c500b4915710032113d8ea5d469ce8b238b6493d",
+    "name": "minecraft-1.20-release",
+    "real_file_count": 4143,
+    "torrent_total_size": 1174011904,
+    "total_size": 994956061
+  }
+}
