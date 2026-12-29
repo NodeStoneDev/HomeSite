@@ -5,7 +5,7 @@ description: 给启动器作者：NodeStone SDK 的组成部分、支持的平�
 
 [NodeStone SDK](https://github.com/NodeStoneDev/NodeStoneSDK) 是一个 Rust 核心加 C ABI 的下载库。它取清单、验签、解析文件地址，再用一个魔改过的 libtorrent 2.1.3 从 BT 节点、HTTP 镜像和官方源同时拉文件。启动器作者只需要处理界面和调用，下载细节不用自己写。
 
-当前版本 0.5.2，ABI 版本 0。
+当前版本 0.5.3，ABI 版本 0。
 
 ## 组成部分
 
@@ -24,7 +24,7 @@ description: 给启动器作者：NodeStone SDK 的组成部分、支持的平�
 1. 读[启动器接入指南](/docs/sdk/integration)，里面有一份能直接跑的 `config.json` 和调用顺序。
 2. 按你用的语言看 [Java 绑定](/docs/sdk/java) 或 [.NET 绑定](/docs/sdk/dotnet) 说明；直接用 C 接口的话看 [C ABI 0 参考](/docs/sdk/c-api)。
 3. 需要“给一个文件地址，拿回这个文件”的用法，看[客户端接入指南](/docs/sdk/client-guide)。它会讲 `get_file`、`get_torrent_for_url` 和下载目录的对应关系。
-4. 想让启动器在做种这件事上有更多控制（限速、每日配额、计费网络策略），看[做种与上传控制指南](/docs/sdk/seeding)。
+4. 想让启动器控制下载期间上传、做种、限速与每日配额，看[做种与上传控制指南](/docs/sdk/seeding)。
 
 ## 接口约定
 

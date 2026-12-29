@@ -2,7 +2,7 @@
 title: 测试
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/testing.md
 synced_date: 2026-12-29
-synced_version: 0.5.2
+synced_version: 0.5.3
 ---
 
 本文说明各层测试的组织方式、依赖工具链与本地验证方法。所有自动化测试都在离线夹具或本机回环网络上运行，不访问公网。
@@ -64,10 +64,10 @@ ctest --test-dir build/java --output-on-failure
 ### .NET 绑定测试
 
 ```bash
-dotnet build bindings/dotnet/Nodestone.Sdk/Nodestone.Sdk.csproj -c Release -p:NodestoneSdkVersion=0.5.2
-dotnet build bindings/dotnet/Nodestone.Sdk.Smoke/Nodestone.Sdk.Smoke.csproj -c Release -p:NodestoneSdkVersion=0.5.2
-dotnet build bindings/dotnet/Nodestone.Sdk.SeedingSmoke/Nodestone.Sdk.SeedingSmoke.csproj -c Release -p:NodestoneSdkVersion=0.5.2
-dotnet build bindings/dotnet/Nodestone.Sdk.OfflineTests/Nodestone.Sdk.OfflineTests.csproj -c Release -p:NodestoneSdkVersion=0.5.2
+dotnet build bindings/dotnet/Nodestone.Sdk/Nodestone.Sdk.csproj -c Release -p:NodestoneSdkVersion=0.5.3
+dotnet build bindings/dotnet/Nodestone.Sdk.Smoke/Nodestone.Sdk.Smoke.csproj -c Release -p:NodestoneSdkVersion=0.5.3
+dotnet build bindings/dotnet/Nodestone.Sdk.SeedingSmoke/Nodestone.Sdk.SeedingSmoke.csproj -c Release -p:NodestoneSdkVersion=0.5.3
+dotnet build bindings/dotnet/Nodestone.Sdk.OfflineTests/Nodestone.Sdk.OfflineTests.csproj -c Release -p:NodestoneSdkVersion=0.5.3
 dotnet run --project bindings/dotnet/Nodestone.Sdk.Smoke --no-build
 dotnet run --project bindings/dotnet/Nodestone.Sdk.SeedingSmoke --no-build -- bindings/test-fixtures/seeding
 dotnet run --project bindings/dotnet/Nodestone.Sdk.OfflineTests --no-build
@@ -120,4 +120,4 @@ python3 scripts/docs-lint.py --list
 
 ---
 
-原文：[docs/testing.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/testing.md)，适用 SDK 0.5.2，同步于 2026-12-29。站内只调整了链接。
+原文：[docs/testing.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/testing.md)，适用 SDK 0.5.3，同步于 2026-12-29。站内只调整了链接。

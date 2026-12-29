@@ -2,7 +2,7 @@
 title: 构建指南
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/building.md
 synced_date: 2026-12-29
-synced_version: 0.5.2
+synced_version: 0.5.3
 ---
 
 本文面向从源码构建 NodeStone SDK 的开发者与维护者。项目由 Rust 工作区、C ABI 0 共享库以及 Java、.NET 绑定组成：Rust 部分由 Cargo 构建，CMake 只用于构建固定提交的 libtorrent 和 Java JNI 绑定。模块划分见 [architecture.md](/docs/sdk/architecture)，测试分层见 [testing.md](/docs/sdk/internals/testing)。
@@ -133,4 +133,4 @@ bash scripts/verify-package.sh dist
 
 ---
 
-原文：[docs/building.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/building.md)，适用 SDK 0.5.2，同步于 2026-12-29。站内只调整了链接。
+原文：[docs/building.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/building.md)，适用 SDK 0.5.3，同步于 2026-12-29。站内只调整了链接。

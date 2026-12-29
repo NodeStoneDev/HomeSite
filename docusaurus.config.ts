@@ -170,7 +170,7 @@ const config: Config = {
     },
     announcementBar: {
       id: 'ncp-v012',
-      content: 'NodeStone Compass Protocol <b>v0.12.0</b> 与 SDK <b>0.5.2</b> 已发布，<a href="/docs/compass/changelog">查看变更</a>',
+      content: 'NodeStone Compass Protocol <b>v0.12.0</b> 与 SDK <b>0.5.3</b> 已发布，<a href="/docs/compass/changelog">查看变更</a>',
       backgroundColor: '#EEF0F6',
       textColor: '#222A35',
       isCloseable: true,
