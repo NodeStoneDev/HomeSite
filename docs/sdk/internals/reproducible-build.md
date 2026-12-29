@@ -1,7 +1,7 @@
 ---
 title: 可复现构建
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/reproducible-build.md
-synced_date: 2026-12-27
+synced_date: 2026-12-29
 synced_version: 0.5.2
 ---
 
@@ -78,4 +78,4 @@ python3 -m json.tool /tmp/nodestone-lt-pin-check/.pin.json
 
 ---
 
-原文：[docs/reproducible-build.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/reproducible-build.md)，适用 SDK 0.5.2，同步于 2026-12-27。站内只调整了链接。
+原文：[docs/reproducible-build.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/reproducible-build.md)，适用 SDK 0.5.2，同步于 2026-12-29。站内只调整了链接。

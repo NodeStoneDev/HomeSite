@@ -1,7 +1,7 @@
 ---
 title: MagneticFlux 使用说明
 synced_from: https://github.com/NodeStoneDev/MagneticFlux/blob/main/README.md
-synced_date: 2026-12-27
+synced_date: 2026-12-29
 ---
 
 A Compass Provider —— 基于 [NodeStone Compass Protocol (NCP)](https://github.com/NodeStoneDev/Compass) 规范开发的 Go 语言 Provider 服务端实现。
@@ -9,16 +9,19 @@ A Compass Provider —— 基于 [NodeStone Compass Protocol (NCP)](https://gith
 ### 核心特性
 
 1. **Mojang 官方源定时轮询与多维版本白名单**：
-   * 轮询 `version_manifest_v2.json`，支持按版本类型（`allow_types`）、大版本前缀（`major_versions`，自动归并为 `minecraft-<major>-full`）、精确小版本（`exact_versions`）以及每个大版本最多打包数量（`max_versions_per_major`）控制打包规模。
-   * 仅当白名单内有尚未合包的新版本时才触发下载与重新合包。
-2. **本地文件池永久留存与跨版本复用**：
-   * 所有从 Mojang 下载的 `<version>.json`、`<asset_index>.json`、`client.jar`、`libraries` 与 `assets/objects` 均按 RFC 3986 Section 6.2.2 规范化后的 `<cache_dir>/files/<host>/<unescaped_path>` 目录层级保存在本地磁盘。
-   * 同一大版本下不同小版本共享的 95% 以上库和资源文件无需重复下载，且在 `state.json` 中缓存每个本地文件的 BEP-52 Merkle 哈希结果，增量重打大版本种子仅需数秒。
+   * 轮询 `version_manifest_v2.json`，支持按版本类型（`allow_types`）、大版本前缀（`major_versions`）、精确小版本（`exact_versions`）以及每个大版本最多打包数量（`max_versions_per_major`）控制打包规模。
+   * NCP v1 的确定性分组把正式版按大版本合为 `minecraft-<major>-release`，把显式允许的快照按 UTC 自然季度合为 `minecraft-snapshots-<YYYY>Qn`，把显式允许的旧版（`old_beta`、`old_alpha`）按 UTC 自然季度合为 `minecraft-legacy-<YYYY>Qn`。快照和旧版分组不受 `major_versions` 与大版本数量上限截断，缺失 `releaseTime` 会报错。`allow_types` 为空时只选正式版，旧版不会被隐式打包。仅启用旧协议（v0.10/v0.11）时沿用 `minecraft-<major>-full` 分组；同时启用 v1 时，各协议共享同一批确定性种子。
+   * 仅当种子集合或配置变化、或上一轮发布未完成时才触发重新合包与发布；移除整个分组时，即使其余种子都能原样复用，也会重新发布清单以撤销旧种子。
+2. **无原文件的哈希缓存与跨版本复用**：
+   * Provider 不再把上游文件保存到本地磁盘。下载响应在内存中流式计算 SHA-1 与 BEP-52 Merkle 树，原始字节随即丢弃；`<cache_dir>/files/` 不再创建，只保留 `<cache_dir>/torrents/` 中的已构建种子。
+   * 升级启动时会删除旧版本遗留的 `<cache_dir>/files/` 原始文件池；旧数据不再被任何代码路径读取。已发布清单与构建种子不在清理范围内。
+   * `state.json` 的 `hash_cache` 以「规范化 URL + 已知正字节数」为键，保存实际 SHA-1、分块长度、打包策略、Pieces Root 与 Piece Layers。命中同一 URL 与字节数时不再请求上游，也不因后续元数据里的预期 SHA-1 改变而失效；首次下载仍会校验元数据给出的 SHA-1（若有），之后按 TOFU 使用已记录的哈希。
+   * 每次仍需获取并解析版本 JSON 与资源索引；未知大小的文件不进入缓存。缓存条目按分块长度与打包策略区分，形状不匹配时重新下载计算。
 3. **BitTorrent v2 (BEP-52) 标准种子打包 (`internal/packer`)**：
    * 支持通过配置项 `packer.piece_length` 自定义分块大小（2 的幂次且 `>= 16384`，如 `16384`、`65536`、`262144`）。
    * 严格按字节序生成 Bencode，自动在 `info` 字典内注入 `ns-schemes` 与 `ns-mirrors`（如 BMCLAPI 镜像源 WebSeed 映射），顶层生成 `piece layers`。
 4. **多 NCP 协议版本模块化架构 (`internal/protocol`)**：
-   * 通过 `VersionBuilder` 接口抽象不同协议版本，内置 `/v011`（`nscl/v0.11`，默认启用）与 `/v010`（`nscl/v0.10`，兼容保留），可在配置 `protocols.enabled` 中启用。
+   * 通过 `VersionBuilder` 接口抽象不同协议版本，当前协议为 `/v1`（`nscl/v1`），兼容保留 `/v011`、`/v010` 与 `/v012`，可在配置 `protocols.enabled` 中启用。
    * **v0.11 的核心变化**：`nsci` 从内联对象变为 `"sha256:<64hex>"` 指针，入口索引文档（`{"raw_kv":{...}}`）作为独立对象外置，**以自身内容的 SHA-256 作为文件名**写入 `assets/nsci/<sha256>.json`，并在 `assets.direct_file` 中以同一 SHA-256 为 Key 登记其 `delivery.url`。清单体积因此稳定在几 KB 级别，不再随版本数量线性膨胀。
    * 独立单文件同样外置：`version_manifest_v2.json` 不再 base64 内嵌进 `latest.json`，而是以整文件 SHA-256 命名写入 `assets/files/<sha256>`，`assets.direct_file` 条目通过 `delivery.url` 指向它。（规范允许 `integrated` 与 `url` 两种投递方式；这里选 `url`，因为内嵌会让每次 revision 都重传同一份正文，而对象名即内容哈希，天然可缓存。）
    * 上述两类外置对象都是**内容寻址**的：内容不变则文件名不变，发布时若桶内已存在就直接跳过上传。
@@ -29,19 +32,19 @@ A Compass Provider —— 基于 [NodeStone Compass Protocol (NCP)](https://gith
    * **每个桶拥有独立的 `public_base_url`**：服务端为每个桶分别渲染包含该桶专属 `delivery.url` 的 `latest.json`，并分别执行 Ed25519 Minisign 签名生成对应的 `latest.json.minisig`。
    * 严格遵循「先输出/上传 `.torrent` 与内容寻址 side object（`assets/nsci/<sha256>.json`），后写入 `latest.json`，最后写入 `latest.json.minisig`」的发布顺序（签名上传失败会重试三次并回读确认可读）。`.torrent` 是桶级共享的，无论启用几个协议版本都只上传一次；side object 因文件名即内容哈希，桶内已存在则跳过上传，因此两个协议版本算出同一份索引时写的是同一个对象。
    * **已知且被接受的取舍**：`latest.json` 与 `latest.json.minisig` 是两次独立的写入，不是原子操作，因此在写入这对文件之间存在毫秒级窗口，客户端可能读到「新清单 + 旧签名」而被验签拒绝。这个窗口无法用对象存储的两次 PUT 消除；客户端有冷却重试，重试即可恢复，故本项目明确接受该现状，不做内容寻址或多版本指针。若要彻底消除，需要在 CDN 层做原子切换（例如 `latest-<revision>.json` + 单对象指针），属于部署侧决定。
-  * 发布成功后会清理桶内 `assets/torrents/` 下**清单已不再引用**的旧 `.torrent`（NCP 要求服务端退役旧种子）；清理是尽力而为，失败只记 WARNING，不会把已成功的发布判为失败。**内容寻址的外置对象（`assets/nsci/`、`assets/files/`）不参与清理**：它们的名字就是内容哈希，旧对象不可能是「错的对象」，而删掉一个仍被某份旧 `latest.json` 引用的哈希，会让缓存了那个 revision 的客户端取不到索引——代价是几百 KB 存储，换来每一版都可回溯。清理的存活集合是桶内所有 `latest.json` 引用种子的并集：多个命名空间/协议共享同一存储桶时，各命名空间刚发布的种子不会被其它命名空间的清理误删；清单列举、读取或解析失败时按 fail-closed 跳过该桶清理。同一桶存在多份清单时，最近 1 小时内新上传的 `.torrent` 保留宽限期，避免并发发布时清掉尚未把指针写入的另一方种子。存活集合只包含仍在线上的清单所引用的种子，因此退役某个命名空间或协议版本（删除其清单）后，它独占的种子会在下一次发布被回收，共享的种子会被保留。
+  * 发布成功后**不会清理** `assets/torrents/` 下的旧 `.torrent`，`assets/nsci/` 与 `assets/files/` 同样永久保留。客户端可能继续使用本地缓存的旧签名清单，甚至在界面里显示已从新清单退役的种子；只有保留旧对象才能让这些客户端正常下载，也能让任何历史 revision 保持可回溯。桶存储随历史上传的种子数量增长，不随新版本覆盖旧对象，也不会因多命名空间/多协议重复存储同一 InfoHash。
   * 发布是「未完成即重试」语义：每轮开始前先把 `publish_pending` 落盘，只有全部桶都上传成功才清除；因此某个桶失败后，后续轮次会持续重试，而不是永远停在旧清单上。
   * 启动时会回读各桶已经在线上的 `latest.json`：若其 `revision` 大于本地 `state.json` 记录（例如状态文件丢失或从旧备份恢复），会自动采用线上更大的 revision 并安排下一次发布，避免发布比客户端已缓存版本更小的 revision 而被整份拒收；若线上清单属于其它 `namespace`，则直接报错退出。
 6. **Worker 控制平面模式 (`control_plane`)**：
    * 可选模式。Provider 不再持有签名私钥，也不直接写 `latest.json` / `.minisig`；它只上传内容寻址的不可变对象（`.torrent`、`assets/nsci/*`、`assets/files/*`），清单渲染后交给 Cloudflare Worker 批量签名，最终指针由 Worker 原子写入 R2。
    * Worker 分配 revision、维护构建锁与心跳（默认 900s 租约），并记录已签名/已发布 revision 与 trigger digest；同一 Mojang 状态已发布时其它节点得到 `already_published`，构建失败或心跳丢失时租约到期后可被接手。
    * Provider 启动时用 Worker `/v1/status` 对账 revision（只能向上），本地验签 Worker 返回的 Minisign 后调用 `complete`；Worker 确认发布前，provider 的 `publish_pending` 保持为真，`/healthz` 返回 503。
-   * v0.10 / v0.11 仍使用 `latest.json.minisig`；NCP v0.12 草案将签名文件名改为 `latest.json.<revision>.minisig`，由 Worker 按协议版本选择写法。
+   * v0.10 / v0.11 仍使用 `latest.json.minisig`；NCP v1 将签名文件名改为 `latest.json.<revision>.minisig`，由 Worker 按协议版本选择写法。
    * **两种凭证来源**：本地配置模式继续从 `config.json` + 环境变量读取 S3 凭据（兼容保留）；**token-only 托管模式**只需 `MAGNETICFLUX_TOKEN`，Provider 通过 Worker `/v1/provider/bootstrap` 获取完整配置和 S3 凭据，凭据只保存在内存，每天刷新；token 被撤销或刷新失败时清除内存配置/凭据并停止，不会用旧凭据继续打包。
 7. **Mod-loader 命名空间（Fabric / Forge / NeoForge）**：
    * 通过 `server.namespace` 选择 `modloader_fabric`、`modloader_forge` 或 `modloader_neoforge`，按热门版本集合为每个 `(Minecraft 版本, loader 版本)` 打一颗独立种子，命名分别为 `fabric-<mc>-<loader>`、`forge-<mc>-<version>`、`neoforge-<mc>-<version>`。
-   * 仅支持 NCP v0.12（`protocols.enabled` 必须为 `["v012"]`）与固定 `packer.piece_length: 65536`；不需要 Mojang `whitelist`，也不会请求 Mojang 版本清单。
-   * 热门集合随上游元数据更新：只重打发生变化或失效的种子，保留未变化的种子状态与缓存；发布沿用 `v012/<namespace>/latest.json`、`nsci` 与内容寻址 torrent 对象。镜像挂载表使用 `packer.web_seed_mirrors`，写入各命名空间的 NSCL 而不写入种子。
+   * 仅支持 NCP v1（`protocols.enabled` 必须为 `["v1"]`）与固定 `packer.piece_length: 65536`；不需要 Mojang `whitelist`，也不会请求 Mojang 版本清单。
+   * 热门集合随上游元数据更新：只重打发生变化或失效的种子，保留未变化的种子状态与缓存；发布沿用 `v1/<namespace>/latest.json`、`nsci` 与内容寻址 torrent 对象。镜像挂载表使用 `packer.web_seed_mirrors`，写入各命名空间的 NSCL 而不写入种子。
 
 ---
 
@@ -59,7 +62,7 @@ A Compass Provider —— 基于 [NodeStone Compass Protocol (NCP)](https://gith
 │   ├── config/                     # 配置结构体加载与校验
 │   ├── controlplane/               # Worker HTTP 客户端（bootstrap/锁/心跳/签名/完成/状态）
 │   ├── modloader/                  # Fabric/Forge/NeoForge 种子解析、热门版本选择与确定性描述
-│   ├── mojang/                     # Mojang 轮询、白名单过滤、依赖解析与并发缓存下载引擎
+│   ├── mojang/                     # Mojang 轮询、白名单与分组、依赖解析与流式哈希下载引擎
 │   ├── norm/                       # RFC 3986 URL 规范化与 NSFID (url:<Base64> / sha256:<Hex>) 编码
 │   ├── packer/                     # BitTorrent v2 (BEP-52) Merkle 树、Bencode 与种子构建器
 │   ├── protocol/                   # 多协议版本模块化接口 (/v011, /v010 ...)
@@ -67,11 +70,12 @@ A Compass Provider —— 基于 [NodeStone Compass Protocol (NCP)](https://gith
 │   │   ├── objects.go              # v010/v011 共享的对象路径、URL 与磁力链接构造
 │   │   ├── v011/                   # NCP v0.11.0 实现（nsci 外置 + assets.direct_file）
 │   │   ├── v010/                   # NCP v0.10.0 实现（内联 raw_kv，兼容保留）
-│   │   ├── v012/                   # NCP v0.12.0 实现（web_seed_mirrors + 确定性打包）
+│   │   ├── v1/                     # NCP v1 实现（web_seed_mirrors + 确定性打包）
+│   │   ├── v012/                   # 早期草案实现（兼容保留）
 │   ├── publisher/                  # 多存储桶差异化发布驱动 (Local Directory + S3 V4)
 │   ├── service/                    # 轮询-下载-打包-签名-多桶分发全链路编排服务
 │   ├── signer/                     # 纯 Go Minisign 密钥生成、签名与验签实现
-│   └── state/                      # 本地持久化状态与文件 Merkle 缓存管理
+│   └── state/                      # 本地持久化状态与内容哈希缓存管理
 ├── Dockerfile                      # 多阶段构建 Docker 镜像
 ├── docker-compose.yml              # 本地签名模式部署编排
 ├── docker-compose.controlplane.yml # 本地配置的 Worker 控制平面模式编排（仅 /healthz）
@@ -93,7 +97,7 @@ MagneticFlux 可以为 Fabric、Forge 与 NeoForge 各运行一个独立 Provide
 
 要点：
 
-* 只支持 `protocols.enabled: ["v012"]`，`packer.piece_length` 固定为 `65536`；配置校验会拒绝其它组合。
+* 只支持 `protocols.enabled: ["v1"]`，`packer.piece_length` 固定为 `65536`；配置校验会拒绝其它组合。
 * 不需要也不会使用 `mojang.whitelist`；mod-loader Provider 从不读取 `version_manifest_v2.json`，
   种子完全由上游 loader 元数据与 installer/profile 决定。
 * `modloader.*` 的六个上游地址均可覆写（默认官方源）；示例配置已包含默认值。
@@ -107,7 +111,7 @@ MagneticFlux 可以为 Fabric、Forge 与 NeoForge 各运行一个独立 Provide
   jar 在 profile 中没有哈希，旧版 Forge/NeoForge 的部分 library 也缺少 SHA-256 或长度
   （或只给出 Maven 坐标）。Provider 会在打包前按 URL 去重下载这些文件，计算
   SHA-1/SHA-256/长度后再纳入种子描述；任一文件解析失败都会中止发布，不生成半成品。
-* v012 种子的 `created_by`、tracker 与创建时间由确定性打包规范固定，`packer.created_by`、
+* v1 种子的 `created_by`、tracker 与创建时间由确定性打包规范固定，`packer.created_by`、
   `packer.trackers` 不会影响生成的 InfoHash；全局默认 tracker 与示例配置均为规范值
   `https://tracker.nodest.one/announce`。
 * 热门版本变化时旧种子被撤销（对应 torrent 对象由发布器按 NSCL 引用清理），旧版本转入长尾。
@@ -147,8 +151,8 @@ cp .env.example .env          # 填 R2_/S3_ 凭据与 MF_UID/MF_GID；.env 已�
 
 配置校验是**严格**的：拼错的键名、写错的时长、错的类型都会让进程带着明确错误退出，而不是被静默忽略后按默认值继续跑。几条容易踩的：
 
-* `whitelist` 的 `allow_types`、`major_versions`、`exact_versions` 不能全空——全空等于「所有类型」，也就是当前 926 个版本、约 126 GiB 下载量（`modloader_*` 命名空间除外，它们不需要白名单）。
-* `max_versions_per_major` 默认 `0`（该大版本下所有小版本）。协议要求一个大版本种子覆盖其全部小版本；设成 `2` 只会让客户端请求 `1.21.1` 时查不到而回退直连。
+* `whitelist` 的 `allow_types`、`major_versions`、`exact_versions` 不能全空（`modloader_*` 命名空间除外，它们不需要白名单）。启用 v1 时 `allow_types` 接受 `release`、`snapshot`、`old_beta` 与 `old_alpha`；留空表示只选正式版，要打包快照或旧版必须显式写入对应类型。
+* `max_versions_per_major` 默认 `0`（该大版本下所有小版本）。该上限只约束正式版大版本分组；季度快照分组不会被 `max_major_groups` 或 `max_versions_per_major` 截断，以免归档不完整。
 * `major_versions` 的条目数不能超过 `max_major_groups`（`0` = 不限），超出会报错而不是静默丢弃。
 * 每个桶的 `name` 必须唯一；`local` 桶的 `local_dir` 必须唯一；`http_listen` 非空时 `http_serve_dir` 必须是某个本地桶的 `local_dir`，否则内置 HTTP 服务会对所有已发布文件回 404。`control_plane.enabled=true` 时允许 `http_serve_dir` 为空，此时内置 HTTP 服务只提供 `/healthz`。
 * `namespace` 只允许 `[a-z0-9._-]`，且不能含 `..`（它会成为每个桶下的目录名）。
@@ -193,8 +197,9 @@ cp .env.example .env          # 填 R2_/S3_ 凭据与 MF_UID/MF_GID；.env 已�
   短期降级（默认 `5m`），期间同一 host 的后续请求优先走镜像；冷却结束后重新尝试官方源。
   镜像全部失败时仍会做一次最后一次官方尝试，避免慢但可用的官方源被永久绕过。
 * **下载仍逐候选校验**。`EnsureDownloaded` / `DownloadBatch` 对每个候选返回的正文都按
-  `ExpectedSize` / `ExpectedSHA1` 校验并在失败时清理临时文件；缓存路径、种子文件中的 URL、
-  发布内容与 InfoHash 都由官方 URL 决定，从官方或镜像取回同一份字节得到的结果完全一致。
+  `ExpectedSize` / `ExpectedSHA1` 校验；不在磁盘写入正文或临时文件。缓存命中时不访问任何
+  候选，种子文件中的 URL、发布内容与 InfoHash 都由官方 URL 决定，从官方或镜像取回同一份
+  字节得到的结果完全一致。
 * **调用范围**。回退接入 `modloader.Client` 的文档/installer/缺失 facts 取数与 installer 探测，
   以及 Download Engine 的文档、manifest、批量下载与 mod-loader 种子文件下载；错误信息会列出
   尝试过的候选，便于排查。引擎与 mod-loader 客户端共享同一份 host 降级状态。
@@ -455,4 +460,4 @@ TMP=./.gotmp TEMP=./.gotmp GOFUZZCACHE=./.gotmp/fuzzcache \
 
 ---
 
-原文：[README.md](https://github.com/NodeStoneDev/MagneticFlux/blob/main/README.md)，同步于 2026-12-27。站内只调整了链接。
+原文：[README.md](https://github.com/NodeStoneDev/MagneticFlux/blob/main/README.md)，同步于 2026-12-29。站内只调整了链接。

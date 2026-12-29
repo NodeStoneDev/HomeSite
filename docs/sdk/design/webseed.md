@@ -1,7 +1,7 @@
 ---
 title: Web Seed 来源与选项
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/webseed.md
-synced_date: 2026-12-27
+synced_date: 2026-12-29
 synced_version: 0.5.2
 ---
 
@@ -69,4 +69,4 @@ NCP v0.12 起，核心在清单模型中解析顶层 `web_seed_mirrors`（`Manif
 
 ---
 
-原文：[docs/design/webseed.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/webseed.md)，适用 SDK 0.5.2，同步于 2026-12-27。站内只调整了链接。
+原文：[docs/design/webseed.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/webseed.md)，适用 SDK 0.5.2，同步于 2026-12-29。站内只调整了链接。

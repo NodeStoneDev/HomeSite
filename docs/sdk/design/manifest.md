@@ -1,7 +1,7 @@
 ---
 title: 清单格式、签名与刷新
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/manifest.md
-synced_date: 2026-12-27
+synced_date: 2026-12-29
 synced_version: 0.5.2
 ---
 
@@ -60,4 +60,4 @@ synced_version: 0.5.2
 
 ---
 
-原文：[docs/design/manifest.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/manifest.md)，适用 SDK 0.5.2，同步于 2026-12-27。站内只调整了链接。
+原文：[docs/design/manifest.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/manifest.md)，适用 SDK 0.5.2，同步于 2026-12-29。站内只调整了链接。

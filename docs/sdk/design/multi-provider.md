@@ -1,7 +1,7 @@
 ---
 title: 多提供方聚合、修订号与缓存
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/multi-provider.md
-synced_date: 2026-12-27
+synced_date: 2026-12-29
 synced_version: 0.5.2
 ---
 
@@ -63,4 +63,4 @@ Compass 客户端可以同时服务多个提供方。每个提供方由命名空
 
 ---
 
-原文：[docs/design/multi-provider.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/multi-provider.md)，适用 SDK 0.5.2，同步于 2026-12-27。站内只调整了链接。
+原文：[docs/design/multi-provider.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/multi-provider.md)，适用 SDK 0.5.2，同步于 2026-12-29。站内只调整了链接。

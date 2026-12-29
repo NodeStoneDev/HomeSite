@@ -1,7 +1,7 @@
 ---
 title: 测试
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/testing.md
-synced_date: 2026-12-27
+synced_date: 2026-12-29
 synced_version: 0.5.2
 ---
 
@@ -116,8 +116,8 @@ python3 scripts/docs-lint.py --only link-check
 python3 scripts/docs-lint.py --list
 ```
 
-脚本检查行数预算、代码围栏语言、中文占比、纯英文段落、本地链接与锚点、禁止出现的术语、版本字面量以及文档末尾的版本/日期页脚。
+脚本检查行数预算、代码围栏语言、中文占比、纯英文段落、本地链接与锚点、禁止出现的术语与版本字面量。
 
 ---
 
-原文：[docs/testing.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/testing.md)，适用 SDK 0.5.2，同步于 2026-12-27。站内只调整了链接。
+原文：[docs/testing.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/testing.md)，适用 SDK 0.5.2，同步于 2026-12-29。站内只调整了链接。

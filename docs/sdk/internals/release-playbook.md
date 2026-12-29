@@ -1,7 +1,7 @@
 ---
 title: 发布手册
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/release-playbook.md
-synced_date: 2026-12-27
+synced_date: 2026-12-29
 synced_version: 0.5.2
 ---
 
@@ -128,4 +128,4 @@ git tag -d <标签>
 
 ---
 
-原文：[docs/release-playbook.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/release-playbook.md)，适用 SDK 0.5.2，同步于 2026-12-27。站内只调整了链接。
+原文：[docs/release-playbook.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/release-playbook.md)，适用 SDK 0.5.2，同步于 2026-12-29。站内只调整了链接。
