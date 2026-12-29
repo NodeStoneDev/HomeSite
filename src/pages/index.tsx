@@ -103,13 +103,29 @@ const steps = [
   },
 ];
 
-/** 2026-12-29 实测，原始数据和命令在仓库 benchmarks/2026-12-29。 */
+/** 2026-12-29 实测，原始数据和命令在仓库 benchmarks/2026-12-29。单位 MiB/s，每种配置两轮。 */
 const MEASURE_SOURCE =
   'https://github.com/NodeStoneDev/HomeSite/tree/main/benchmarks/2026-12-29';
 
-const measureRows = [
-  {engine: '普通 HTTP', t32: '7.79 MiB/s', t64: '14.43 MiB/s'},
-  {engine: 'NodeStone SDK', t32: '22.97 MiB/s', t64: '24.25 MiB/s'},
+const MEASURE_MAX = 25;
+
+const measureGroups = [
+  {
+    engine: '普通 HTTP',
+    kind: 'plain',
+    bars: [
+      {threads: 32, best: 7.79, slow: 2.32},
+      {threads: 64, best: 14.43, slow: 9.97},
+    ],
+  },
+  {
+    engine: 'NodeStone SDK',
+    kind: 'sdk',
+    bars: [
+      {threads: 32, best: 22.97, slow: 19.42},
+      {threads: 64, best: 24.25, slow: 23.51},
+    ],
+  },
 ];
 
 const technicalLinks = [
@@ -215,49 +231,59 @@ export default function Home(): ReactNode {
                   minecraft-1.20-release 的文件列表。
                 </figcaption>
               </figure>
-              <div className={styles.measureData}>
-                <div>
-                  <p className={styles.measureLead}>
-                    2026-12-29 在一台家用电脑上跑的。中国电信宽带，没开代理，客户端
-                    0.5.3，官方源，只跑了一次。
-                  </p>
-                  <table className={styles.measureTable}>
-                    <thead>
-                      <tr>
-                        <th scope="col">下载方式</th>
-                        <th scope="col">并行 32</th>
-                        <th scope="col">并行 64</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {measureRows.map((row) => (
-                        <tr key={row.engine}>
-                          <th scope="row">{row.engine}</th>
-                          <td>{row.t32}</td>
-                          <td>{row.t64}</td>
-                        </tr>
+              <figure className={styles.chart}>
+                <div
+                  className={styles.chartRows}
+                  role="img"
+                  aria-label="64 MiB 样本的下载速率，单位 MiB/s：普通 HTTP 32 线程 7.79，64 线程 14.43；NodeStone SDK 32 线程 22.97，64 线程 24.25。">
+                  {measureGroups.map((group) => (
+                    <div key={group.engine} className={styles.chartGroup}>
+                      {group.bars.map((bar) => (
+                        <div key={bar.threads} className={styles.chartRow}>
+                          <span className={styles.chartLabel}>
+                            {group.engine}
+                            <span className={styles.chartThreads}>{bar.threads} 线程</span>
+                          </span>
+                          <span className={styles.chartTrack}>
+                            <span
+                              className={styles.chartBar}
+                              data-engine={group.kind}
+                              style={{width: `${(bar.best / MEASURE_MAX) * 100}%`}}
+                            />
+                            <span
+                              className={styles.chartRange}
+                              style={{
+                                left: `${(bar.slow / MEASURE_MAX) * 100}%`,
+                                width: `${((bar.best - bar.slow) / MEASURE_MAX) * 100}%`,
+                              }}
+                            />
+                          </span>
+                          <span className={styles.chartValue}>{bar.best.toFixed(2)}</span>
+                        </div>
                       ))}
-                    </tbody>
-                  </table>
+                    </div>
+                  ))}
+                  <div className={styles.chartAxis} aria-hidden="true">
+                    <span />
+                    <span className={styles.chartTicks}>
+                      {[0, 5, 10, 15, 20, 25].map((tick) => (
+                        <span key={tick}>{tick}</span>
+                      ))}
+                    </span>
+                    <span className={styles.chartUnit}>MiB/s</span>
+                  </div>
                 </div>
-                <div className={styles.measureNotes}>
-                  <p className={styles.measureNote}>
-                    minecraft-1.20-release 的 64 MiB 样本（81 个文件），每种配置跑两轮取最好的一轮。
-                    同一配置两轮之间能差三倍，只能在同一批里横向比。
-                  </p>
-                  <p className={styles.measureNote}>
-                    整个 minecraft-1.20-release（948.9 MiB，4143 个文件）用官方源单独下载：25.1
-                    秒，0 个失败。
-                  </p>
-                  <p className={styles.measureNote}>
-                    换网络或换时间，数字会变。原始数据和命令在
-                    <Link className={styles.textLink} to={MEASURE_SOURCE}>
-                      GitHub
-                    </Link>
-                    。
-                  </p>
-                </div>
-              </div>
+                <figcaption className={styles.chartCaption}>
+                  64 MiB 样本（minecraft-1.20-release，81 个文件），2026-12-29，中国电信宽带直连官方源，
+                  NodeStoneClient 0.5.3。柱长取两轮里较快的一轮，细线标出两轮的范围；同一配置两轮之间最多差到
+                  3.4 倍，只适合同批比较。另跑一次完整下载（948.9 MiB，4143 个文件）：25.1 秒，0
+                  失败。原始数据和命令在
+                  <Link className={styles.textLink} to={MEASURE_SOURCE}>
+                    GitHub
+                  </Link>
+                  。
+                </figcaption>
+              </figure>
             </div>
           </div>
         </section>

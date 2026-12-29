@@ -238,26 +238,19 @@ export default function Partner(): ReactNode {
           <h2 id="sdk" className={styles.h2}>
             SDK 接入
           </h2>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th scope="col">方式</th>
-                <th scope="col">说明</th>
-                <th scope="col">文档</th>
-              </tr>
-            </thead>
-            <tbody>
-              {bindings.map((binding) => (
-                <tr key={binding.name}>
-                  <th scope="row">{binding.name}</th>
-                  <td>{binding.detail}</td>
-                  <td>
-                    <Link to={binding.to}>{binding.linkText}</Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <ul className={styles.bindings}>
+            {bindings.map((binding) => (
+              <li key={binding.name} className={styles.binding}>
+                <span className={styles.bindingMain}>
+                  <span className={styles.bindingName}>{binding.name}</span>
+                  <span className={styles.bindingDetail}>{binding.detail}</span>
+                </span>
+                <Link className={styles.bindingLink} to={binding.to}>
+                  {binding.linkText}
+                </Link>
+              </li>
+            ))}
+          </ul>
 
           <h3 className={styles.h3}>接入流程</h3>
           <ol className={styles.steps}>
