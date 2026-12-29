@@ -148,7 +148,7 @@ export default function About(): ReactNode {
           <ul className={styles.links}>
             <li>
               <Link to="/docs/players">玩家指南</Link>
-              <span>下载为什么更快、文件是否可信，以及上传怎么控制。</span>
+              <span>下载从哪里取、文件是否可信，以及上传怎么控制。</span>
             </li>
             <li>
               <Link to="/docs/sdk/integration">接入 SDK</Link>

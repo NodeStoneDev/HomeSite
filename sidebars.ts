@@ -16,6 +16,8 @@ const sidebars: SidebarsConfig = {
       collapsible: false,
       items: [
         'sdk/index',
+        'sdk/quickstart',
+        'sdk/launcher-notes',
         'sdk/integration',
         'sdk/client-guide',
         'sdk/java',
