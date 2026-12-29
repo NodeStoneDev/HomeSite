@@ -1,0 +1,610 @@
+{
+  "torrent": "minecraft-1.20-release",
+  "corpus_bytes": 8388385,
+  "corpus_files": 18,
+  "rounds": 1,
+  "rows": [
+    {
+      "cell": "plain-1-origin",
+      "mib_per_second": 3.3303823643024164,
+      "seconds": 2.4020627230000002,
+      "files_ok": 18,
+      "files_total": 18,
+      "skipped": 0,
+      "complete": true,
+      "error": null
+    },
+    {
+      "cell": "plain-1-mirror",
+      "mib_per_second": 1.2741617497086828,
+      "seconds": 5.809229034,
+      "files_ok": 9,
+      "files_total": 9,
+      "skipped": 9,
+      "complete": true,
+      "error": null
+    },
+    {
+      "cell": "plain-1-both",
+      "mib_per_second": 4.987480371772856,
+      "seconds": 1.603973697,
+      "files_ok": 18,
+      "files_total": 18,
+      "skipped": 0,
+      "complete": true,
+      "error": null
+    },
+    {
+      "cell": "plain-32-origin",
+      "mib_per_second": 19.532546894881314,
+      "seconds": 0.409561916,
+      "files_ok": 18,
+      "files_total": 18,
+      "skipped": 0,
+      "complete": true,
+      "error": null
+    },
+    {
+      "cell": "plain-32-mirror",
+      "mib_per_second": 4.086668805323695,
+      "seconds": 1.811230071,
+      "files_ok": 9,
+      "files_total": 9,
+      "skipped": 9,
+      "complete": true,
+      "error": null
+    },
+    {
+      "cell": "plain-32-both",
+      "mib_per_second": 7.956081250675519,
+      "seconds": 1.005493418,
+      "files_ok": 18,
+      "files_total": 18,
+      "skipped": 0,
+      "complete": true,
+      "error": null
+    },
+    {
+      "cell": "plain-64-origin",
+      "mib_per_second": 18.239641712265346,
+      "seconds": 0.438593447,
+      "files_ok": 18,
+      "files_total": 18,
+      "skipped": 0,
+      "complete": true,
+      "error": null
+    },
+    {
+      "cell": "plain-64-mirror",
+      "mib_per_second": 4.546182269359901,
+      "seconds": 1.628156768,
+      "files_ok": 9,
+      "files_total": 9,
+      "skipped": 9,
+      "complete": true,
+      "error": null
+    },
+    {
+      "cell": "plain-64-both",
+      "mib_per_second": 17.661686169018314,
+      "seconds": 0.452945843,
+      "files_ok": 18,
+      "files_total": 18,
+      "skipped": 0,
+      "complete": true,
+      "error": null
+    },
+    {
+      "cell": "plain-128-origin",
+      "mib_per_second": 18.08413549109203,
+      "seconds": 0.44236493,
+      "files_ok": 18,
+      "files_total": 18,
+      "skipped": 0,
+      "complete": true,
+      "error": null
+    },
+    {
+      "cell": "plain-128-mirror",
+      "mib_per_second": 3.03460871086593,
+      "seconds": 2.439160411,
+      "files_ok": 9,
+      "files_total": 9,
+      "skipped": 9,
+      "complete": true,
+      "error": null
+    },
+    {
+      "cell": "plain-128-both",
+      "mib_per_second": 12.496217615573757,
+      "seconds": 0.640176698,
+      "files_ok": 18,
+      "files_total": 18,
+      "skipped": 0,
+      "complete": true,
+      "error": null
+    },
+    {
+      "cell": "ns-3-origin",
+      "mib_per_second": 5.8261882537171905,
+      "seconds": 1.373073952,
+      "files_ok": 18,
+      "files_total": 18,
+      "skipped": 0,
+      "complete": true,
+      "error": null
+    },
+    {
+      "cell": "ns-3-mirror",
+      "mib_per_second": 0.9546560424623048,
+      "seconds": 7.753470466,
+      "files_ok": 9,
+      "files_total": 9,
+      "skipped": 9,
+      "complete": true,
+      "error": null
+    },
+    {
+      "cell": "ns-3-both",
+      "mib_per_second": 1.371728654043368,
+      "seconds": 5.831902182,
+      "files_ok": 18,
+      "files_total": 18,
+      "skipped": 0,
+      "complete": true,
+      "error": null
+    },
+    {
+      "cell": "ns-32-origin",
+      "mib_per_second": 4.017567156164748,
+      "seconds": 1.991201894,
+      "files_ok": 18,
+      "files_total": 18,
+      "skipped": 0,
+      "complete": true,
+      "error": null
+    },
+    {
+      "cell": "ns-32-mirror",
+      "mib_per_second": 7.107069159294246,
+      "seconds": 1.041483805,
+      "files_ok": 9,
+      "files_total": 9,
+      "skipped": 9,
+      "complete": true,
+      "error": null
+    },
+    {
+      "cell": "ns-32-both",
+      "mib_per_second": 6.641420448768726,
+      "seconds": 1.204529572,
+      "files_ok": 18,
+      "files_total": 18,
+      "skipped": 0,
+      "complete": true,
+      "error": null
+    },
+    {
+      "cell": "ns-64-origin",
+      "mib_per_second": 4.5662449200009245,
+      "seconds": 1.751940045,
+      "files_ok": 18,
+      "files_total": 18,
+      "skipped": 0,
+      "complete": true,
+      "error": null
+    },
+    {
+      "cell": "ns-64-mirror",
+      "mib_per_second": 0.5755362752535735,
+      "seconds": 12.860870372,
+      "files_ok": 9,
+      "files_total": 9,
+      "skipped": 9,
+      "complete": true,
+      "error": null
+    },
+    {
+      "cell": "ns-64-both",
+      "mib_per_second": 7.737101418103455,
+      "seconds": 1.033951463,
+      "files_ok": 18,
+      "files_total": 18,
+      "skipped": 0,
+      "complete": true,
+      "error": null
+    },
+    {
+      "cell": "ns-128-origin",
+      "mib_per_second": 6.184135796449587,
+      "seconds": 1.2935982639999999,
+      "files_ok": 18,
+      "files_total": 18,
+      "skipped": 0,
+      "complete": true,
+      "error": null
+    },
+    {
+      "cell": "ns-128-mirror",
+      "mib_per_second": 6.317210795195963,
+      "seconds": 1.1717034100000001,
+      "files_ok": 9,
+      "files_total": 9,
+      "skipped": 9,
+      "complete": true,
+      "error": null
+    },
+    {
+      "cell": "ns-128-both",
+      "mib_per_second": 5.496216188855016,
+      "seconds": 1.4555081269999999,
+      "files_ok": 18,
+      "files_total": 18,
+      "skipped": 0,
+      "complete": true,
+      "error": null
+    }
+  ],
+  "rounds_detail": [
+    {
+      "engine": "plain",
+      "threads": 1,
+      "filter": "originonly",
+      "bytes": 8388385,
+      "files_ok": 18,
+      "files_failed": 0,
+      "files_total": 18,
+      "skipped_uncovered": 0,
+      "elapsed": {
+        "secs": 2,
+        "nanos": 402062723
+      },
+      "error": null
+    },
+    {
+      "engine": "plain",
+      "threads": 1,
+      "filter": "mirroronly",
+      "bytes": 7761452,
+      "files_ok": 9,
+      "files_failed": 0,
+      "files_total": 9,
+      "skipped_uncovered": 9,
+      "elapsed": {
+        "secs": 5,
+        "nanos": 809229034
+      },
+      "error": null
+    },
+    {
+      "engine": "plain",
+      "threads": 1,
+      "filter": "both",
+      "bytes": 8388385,
+      "files_ok": 18,
+      "files_failed": 0,
+      "files_total": 18,
+      "skipped_uncovered": 0,
+      "elapsed": {
+        "secs": 1,
+        "nanos": 603973697
+      },
+      "error": null
+    },
+    {
+      "engine": "plain",
+      "threads": 32,
+      "filter": "originonly",
+      "bytes": 8388385,
+      "files_ok": 18,
+      "files_failed": 0,
+      "files_total": 18,
+      "skipped_uncovered": 0,
+      "elapsed": {
+        "secs": 0,
+        "nanos": 409561916
+      },
+      "error": null
+    },
+    {
+      "engine": "plain",
+      "threads": 32,
+      "filter": "mirroronly",
+      "bytes": 7761452,
+      "files_ok": 9,
+      "files_failed": 0,
+      "files_total": 9,
+      "skipped_uncovered": 9,
+      "elapsed": {
+        "secs": 1,
+        "nanos": 811230071
+      },
+      "error": null
+    },
+    {
+      "engine": "plain",
+      "threads": 32,
+      "filter": "both",
+      "bytes": 8388385,
+      "files_ok": 18,
+      "files_failed": 0,
+      "files_total": 18,
+      "skipped_uncovered": 0,
+      "elapsed": {
+        "secs": 1,
+        "nanos": 5493418
+      },
+      "error": null
+    },
+    {
+      "engine": "plain",
+      "threads": 64,
+      "filter": "originonly",
+      "bytes": 8388385,
+      "files_ok": 18,
+      "files_failed": 0,
+      "files_total": 18,
+      "skipped_uncovered": 0,
+      "elapsed": {
+        "secs": 0,
+        "nanos": 438593447
+      },
+      "error": null
+    },
+    {
+      "engine": "plain",
+      "threads": 64,
+      "filter": "mirroronly",
+      "bytes": 7761452,
+      "files_ok": 9,
+      "files_failed": 0,
+      "files_total": 9,
+      "skipped_uncovered": 9,
+      "elapsed": {
+        "secs": 1,
+        "nanos": 628156768
+      },
+      "error": null
+    },
+    {
+      "engine": "plain",
+      "threads": 64,
+      "filter": "both",
+      "bytes": 8388385,
+      "files_ok": 18,
+      "files_failed": 0,
+      "files_total": 18,
+      "skipped_uncovered": 0,
+      "elapsed": {
+        "secs": 0,
+        "nanos": 452945843
+      },
+      "error": null
+    },
+    {
+      "engine": "plain",
+      "threads": 128,
+      "filter": "originonly",
+      "bytes": 8388385,
+      "files_ok": 18,
+      "files_failed": 0,
+      "files_total": 18,
+      "skipped_uncovered": 0,
+      "elapsed": {
+        "secs": 0,
+        "nanos": 442364930
+      },
+      "error": null
+    },
+    {
+      "engine": "plain",
+      "threads": 128,
+      "filter": "mirroronly",
+      "bytes": 7761452,
+      "files_ok": 9,
+      "files_failed": 0,
+      "files_total": 9,
+      "skipped_uncovered": 9,
+      "elapsed": {
+        "secs": 2,
+        "nanos": 439160411
+      },
+      "error": null
+    },
+    {
+      "engine": "plain",
+      "threads": 128,
+      "filter": "both",
+      "bytes": 8388385,
+      "files_ok": 18,
+      "files_failed": 0,
+      "files_total": 18,
+      "skipped_uncovered": 0,
+      "elapsed": {
+        "secs": 0,
+        "nanos": 640176698
+      },
+      "error": null
+    },
+    {
+      "engine": "nodestone",
+      "threads": 3,
+      "filter": "originonly",
+      "bytes": 8388385,
+      "files_ok": 18,
+      "files_failed": 0,
+      "files_total": 18,
+      "skipped_uncovered": 0,
+      "elapsed": {
+        "secs": 1,
+        "nanos": 373073952
+      },
+      "error": null
+    },
+    {
+      "engine": "nodestone",
+      "threads": 3,
+      "filter": "mirroronly",
+      "bytes": 7761452,
+      "files_ok": 9,
+      "files_failed": 0,
+      "files_total": 9,
+      "skipped_uncovered": 9,
+      "elapsed": {
+        "secs": 7,
+        "nanos": 753470466
+      },
+      "error": null
+    },
+    {
+      "engine": "nodestone",
+      "threads": 3,
+      "filter": "both",
+      "bytes": 8388385,
+      "files_ok": 18,
+      "files_failed": 0,
+      "files_total": 18,
+      "skipped_uncovered": 0,
+      "elapsed": {
+        "secs": 5,
+        "nanos": 831902182
+      },
+      "error": null
+    },
+    {
+      "engine": "nodestone",
+      "threads": 32,
+      "filter": "originonly",
+      "bytes": 8388385,
+      "files_ok": 18,
+      "files_failed": 0,
+      "files_total": 18,
+      "skipped_uncovered": 0,
+      "elapsed": {
+        "secs": 1,
+        "nanos": 991201894
+      },
+      "error": null
+    },
+    {
+      "engine": "nodestone",
+      "threads": 32,
+      "filter": "mirroronly",
+      "bytes": 7761452,
+      "files_ok": 9,
+      "files_failed": 0,
+      "files_total": 9,
+      "skipped_uncovered": 9,
+      "elapsed": {
+        "secs": 1,
+        "nanos": 41483805
+      },
+      "error": null
+    },
+    {
+      "engine": "nodestone",
+      "threads": 32,
+      "filter": "both",
+      "bytes": 8388385,
+      "files_ok": 18,
+      "files_failed": 0,
+      "files_total": 18,
+      "skipped_uncovered": 0,
+      "elapsed": {
+        "secs": 1,
+        "nanos": 204529572
+      },
+      "error": null
+    },
+    {
+      "engine": "nodestone",
+      "threads": 64,
+      "filter": "originonly",
+      "bytes": 8388385,
+      "files_ok": 18,
+      "files_failed": 0,
+      "files_total": 18,
+      "skipped_uncovered": 0,
+      "elapsed": {
+        "secs": 1,
+        "nanos": 751940045
+      },
+      "error": null
+    },
+    {
+      "engine": "nodestone",
+      "threads": 64,
+      "filter": "mirroronly",
+      "bytes": 7761452,
+      "files_ok": 9,
+      "files_failed": 0,
+      "files_total": 9,
+      "skipped_uncovered": 9,
+      "elapsed": {
+        "secs": 12,
+        "nanos": 860870372
+      },
+      "error": null
+    },
+    {
+      "engine": "nodestone",
+      "threads": 64,
+      "filter": "both",
+      "bytes": 8388385,
+      "files_ok": 18,
+      "files_failed": 0,
+      "files_total": 18,
+      "skipped_uncovered": 0,
+      "elapsed": {
+        "secs": 1,
+        "nanos": 33951463
+      },
+      "error": null
+    },
+    {
+      "engine": "nodestone",
+      "threads": 128,
+      "filter": "originonly",
+      "bytes": 8388385,
+      "files_ok": 18,
+      "files_failed": 0,
+      "files_total": 18,
+      "skipped_uncovered": 0,
+      "elapsed": {
+        "secs": 1,
+        "nanos": 293598264
+      },
+      "error": null
+    },
+    {
+      "engine": "nodestone",
+      "threads": 128,
+      "filter": "mirroronly",
+      "bytes": 7761452,
+      "files_ok": 9,
+      "files_failed": 0,
+      "files_total": 9,
+      "skipped_uncovered": 9,
+      "elapsed": {
+        "secs": 1,
+        "nanos": 171703410
+      },
+      "error": null
+    },
+    {
+      "engine": "nodestone",
+      "threads": 128,
+      "filter": "both",
+      "bytes": 8388385,
+      "files_ok": 18,
+      "files_failed": 0,
+      "files_total": 18,
+      "skipped_uncovered": 0,
+      "elapsed": {
+        "secs": 1,
+        "nanos": 455508127
+      },
+      "error": null
+    }
+  ]
+}
