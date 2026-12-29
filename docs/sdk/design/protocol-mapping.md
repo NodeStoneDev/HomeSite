@@ -2,7 +2,7 @@
 title: 协议映射：Compass、NCP 与 C ABI 0
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/protocol-mapping.md
 synced_date: 2026-12-29
-synced_version: 0.5.2
+synced_version: 0.5.3
 ---
 
 本文把 Compass 分发协议中的概念、清单字段与交付方式映射到当前 Rust 核心模块和公开的 C ABI 0 操作。公开入口、返回码与信封格式以 [C ABI 0 参考](/docs/sdk/c-api) 和 [架构说明](/docs/sdk/architecture) 为准；头文件位于 `include/nodestone/nodestone.h`。
@@ -75,4 +75,4 @@ synced_version: 0.5.2
 
 ---
 
-原文：[docs/design/protocol-mapping.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/protocol-mapping.md)，适用 SDK 0.5.2，同步于 2026-12-29。站内只调整了链接。
+原文：[docs/design/protocol-mapping.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/protocol-mapping.md)，适用 SDK 0.5.3，同步于 2026-12-29。站内只调整了链接。

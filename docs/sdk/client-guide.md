@@ -2,7 +2,7 @@
 title: 客户端接入指南
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/client-guide.md
 synced_date: 2026-12-29
-synced_version: 0.5.2
+synced_version: 0.5.3
 ---
 
 本文面向直接接入 Nodestone C ABI 0 的开发者，说明如何引入动态库 `nodestone`、打开与关闭客户端、处理操作信封、错误、回调与取消，并给出可运行的 C 示例及 Java、.NET 绑定的最短示例。操作名、字段、错误码、限制与取消语义的完整定义见 [c-api-v0.md](/docs/sdk/c-api)，内部结构见 [architecture.md](/docs/sdk/architecture)，构建与测试见 [testing.md](/docs/sdk/internals/testing) 与 [README](/docs/sdk)。本文是入门与约定，字段有疑问时以参考文档和 [nodestone.h](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/include/nodestone/nodestone.h) 为准。
@@ -196,4 +196,4 @@ Java 的 `Provider.minecraft()` 与 .NET 的 `Provider.Minecraft()` 使用内置
 
 ---
 
-原文：[docs/client-guide.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/client-guide.md)，适用 SDK 0.5.2，同步于 2026-12-29。站内只调整了链接。
+原文：[docs/client-guide.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/client-guide.md)，适用 SDK 0.5.3，同步于 2026-12-29。站内只调整了链接。
