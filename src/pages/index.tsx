@@ -22,13 +22,12 @@ const features: Feature[] = [
     body: (
       <>
         <p>
-          同一个文件会同时从 BT 节点、HTTP 镜像（主要是 BMCLAPI）和 Mojang
-          官方源获取。SDK 内置的调度器用 EWMA 速率估计、在途预算和动态 lane
-          等成熟算法，把请求分给更快的来源。
+          同一个文件同时从 BT 节点、HTTP 镜像（主要是 BMCLAPI）和 Mojang
+          官方源取。SDK 自己决定每个请求走哪个来源，某个来源变慢就少分给它。
         </p>
         <p>
-          BT 节点还没形成时，镜像和官方源照样能把文件取回来；节点多起来后，能用的来源也更多。
-          具体能跑多快取决于网络、文件大小和当时的来源，我们没有统一的对比测试数据。
+          没有 BT 节点时，镜像和官方源照样能把文件取完；节点多起来，能用的来源也就多。
+          速度取决于网络、文件大小和当时的来源，下面的实测数据只代表一台机器上的一次运行。
         </p>
       </>
     ),
@@ -39,12 +38,12 @@ const features: Feature[] = [
     body: (
       <>
         <p>
-          从元数据生成服务 MagneticFlux 到客户端 SDK
-          全链路开源，欢迎所有人贡献代码、建议与镜像。NodeStone 团队的元数据分发是一项纯公益免费服务。
+          从元数据服务 MagneticFlux 到客户端 SDK 都在 GitHub 上开源，代码、建议和镜像都欢迎。
+          元数据分发由团队免费提供。
         </p>
         <p>
-          网络基于成熟、经过大规模验证的 BitTorrent
-          协议，不要求公网 IP 或稳定服务器，下载时开着客户端就能参与上传。愿意提供专门的加速节点？
+          网络跑在 BitTorrent 协议上，不需要公网 IP 或固定服务器。上传由启动器决定是否开启。
+          想专门提供节点？
           <Link className={styles.textLink} to={ACCELERATE_LINK}>
             到 GitHub 找我们
           </Link>
@@ -59,11 +58,10 @@ const features: Feature[] = [
     body: (
       <>
         <p>
-          节点、镜像与官方源共同供源，其中一个暂时不可用，其他来源还能接着下。
+          节点、镜像和官方源各自都能提供文件。其中一个暂时不可用，其他来源接着下。
         </p>
         <p>
-          节点、服务端等相关代码全部开源，任何人都能自行部署。即使没有 NodeStone
-          团队，网络也完全可以继续运行。
+          服务端和客户端代码都在 GitHub 上，可以自行部署。没有 NodeStone 团队，网络也能继续运转。
         </p>
       </>
     ),
@@ -74,12 +72,12 @@ const features: Feature[] = [
     body: (
       <>
         <p>
-          元数据用 Ed25519（EdDSA）签名，文件按哈希核对，种子由 BitTorrent
-          协议逐块校验。节点不可信，内容被动手脚或损坏也会被拦下。
+          元数据用 Ed25519 签名，文件按哈希核对，种子按 BitTorrent 协议逐块校验。
+          节点不可信，内容被改动或损坏会在校验时被拦下。
         </p>
         <p>
-          如果连 NodeStone 团队也不完全信任，可以开启额外元数据校验开关，让 SDK 用 Mojang /
-          BMCLAPI 的版本元数据再做一次核对。
+          不信任团队的话，可以打开额外元数据校验，让 SDK 再用 Mojang 或 BMCLAPI
+          的版本元数据核对一遍。
         </p>
       </>
     ),
@@ -93,16 +91,25 @@ const steps = [
   },
   {
     title: '找文件',
-    body: '按文件地址在清单里查到目标哈希和所在的种子。',
+    body: '按文件地址在清单里查到哈希和所在的种子。',
   },
   {
     title: '下载',
-    body: '同一个文件从其他玩家的节点、镜像站和官方源一起取，哪边快用哪边。',
+    body: '同一个文件从其他玩家的节点、镜像站和官方源一起取。',
   },
   {
     title: '核对',
     body: '每个文件按哈希核对，不对的不采用。没有节点时官方源照常可用。',
   },
+];
+
+/** 2026-12-29 实测，原始数据和命令在仓库 benchmarks/2026-12-29。 */
+const MEASURE_SOURCE =
+  'https://github.com/NodeStoneDev/HomeSite/tree/main/benchmarks/2026-12-29';
+
+const measureRows = [
+  {engine: '普通 HTTP', t32: '7.79 MiB/s', t64: '14.43 MiB/s'},
+  {engine: 'NodeStone SDK', t32: '22.97 MiB/s', t64: '24.25 MiB/s'},
 ];
 
 const technicalLinks = [
@@ -193,9 +200,69 @@ export default function Home(): ReactNode {
 
         <section className={clsx(styles.band, styles.bandAlt)}>
           <div className={styles.bandInner}>
+            <Heading item="beacon">实测数据</Heading>
+            <div className={styles.measure}>
+              <figure className={styles.shot}>
+                <img
+                  src="/img/client/nodestone-tui.png"
+                  alt="NodeStoneClient 0.5.3 的终端界面：左边是种子列表，右边是 minecraft-1.20-release 的文件列表，下面是消息区"
+                  width={1000}
+                  height={614}
+                  loading="lazy"
+                />
+                <figcaption>
+                  NodeStoneClient 0.5.3 的 <code>nodestone tui</code>，按回车加载
+                  minecraft-1.20-release 的文件列表。
+                </figcaption>
+              </figure>
+              <div className={styles.measureData}>
+                <p className={styles.measureLead}>
+                  2026-12-29 在一台家用电脑上跑的。中国电信宽带，没开代理，客户端
+                  0.5.3，官方源，只跑了一次。
+                </p>
+                <table className={styles.measureTable}>
+                  <thead>
+                    <tr>
+                      <th scope="col">下载方式</th>
+                      <th scope="col">并行 32</th>
+                      <th scope="col">并行 64</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {measureRows.map((row) => (
+                      <tr key={row.engine}>
+                        <th scope="row">{row.engine}</th>
+                        <td>{row.t32}</td>
+                        <td>{row.t64}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className={styles.measureNote}>
+                  minecraft-1.20-release 的 64 MiB 样本（81 个文件），每种配置跑两轮取最好的一轮。
+                  同一配置两轮之间能差三倍，只能在同一批里横向比。
+                </p>
+                <p className={styles.measureNote}>
+                  整个 minecraft-1.20-release（948.9 MiB，4143 个文件）用官方源单独下载：25.1
+                  秒，0 个失败。
+                </p>
+                <p className={styles.measureNote}>
+                  换网络或换时间，数字会变。原始数据和命令在
+                  <Link className={styles.textLink} to={MEASURE_SOURCE}>
+                    GitHub
+                  </Link>
+                  。
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.band}>
+          <div className={styles.bandInner}>
             <Heading item="bookshelf">技术细节</Heading>
             <p className={styles.lead}>
-              协议字段、接口定义和自建源的步骤都放在文档里，这里不展开。
+              协议字段、接口定义和自建源的步骤都在文档里。
             </p>
             <ul className={styles.docLinks}>
               {technicalLinks.map((l) => (
@@ -212,7 +279,7 @@ export default function Home(): ReactNode {
           </div>
         </section>
 
-        <section className={styles.band}>
+        <section className={clsx(styles.band, styles.bandAlt)}>
           <div className={styles.bandInner}>
             <Heading item="chest">关于上传与合规</Heading>
             <p className={styles.note}>

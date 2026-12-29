@@ -188,6 +188,85 @@
   color: var(--ns-ink);
 }
 
+.measure {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 3vw, 3rem);
+  align-items: start;
+}
+
+.shot {
+  margin: 0;
+}
+
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--ns-paper-deep);
+  border-radius: 6px;
+}
+
+.shot figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--ns-ink-soft);
+}
+
+.shot code {
+  font-size: 0.92em;
+}
+
+.measureData {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.measureLead {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--ns-ink);
+}
+
+.measureTable {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.98rem;
+  color: var(--ns-ink);
+}
+
+.measureTable th,
+.measureTable td {
+  padding: 0.55rem 0.5rem 0.55rem 0;
+  text-align: left;
+  border-bottom: 1px solid var(--ns-paper-deep);
+}
+
+.measureTable thead th {
+  font-weight: 600;
+  color: var(--ns-ink-soft);
+}
+
+.measureTable tbody th {
+  font-weight: 600;
+}
+
+.measureTable td {
+  white-space: nowrap;
+}
+
+.measureNote {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: var(--ns-ink-soft);
+}
+
 .lead {
   margin: 0 0 2rem;
   max-width: 62ch;
@@ -320,8 +399,25 @@
 [data-theme='dark'] .flow li,
 [data-theme='dark'] .lead,
 [data-theme='dark'] .docNote,
-[data-theme='dark'] .note {
+[data-theme='dark'] .note,
+[data-theme='dark'] .shot figcaption,
+[data-theme='dark'] .measureNote {
   color: #c2cbd9;
+}
+
+[data-theme='dark'] .measureLead,
+[data-theme='dark'] .measureTable {
+  color: #f2f5f9;
+}
+
+[data-theme='dark'] .measureTable thead th {
+  color: #c2cbd9;
+}
+
+[data-theme='dark'] .shot img,
+[data-theme='dark'] .measureTable th,
+[data-theme='dark'] .measureTable td {
+  border-color: var(--ns-line);
 }
 
 [data-theme='dark'] :global(.ts-button) {
@@ -358,6 +454,10 @@
   .features {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.75rem;
+  }
+
+  .measure {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
