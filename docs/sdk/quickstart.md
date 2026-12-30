@@ -158,7 +158,7 @@ foreach (KeyValuePair<string, ErrorCode> failure in batch.Failures)
 }
 ```
 
-运行前让加载器找得到原生库：把 `nodestone.dll`（Linux 是 `libnodestone.so.0`，macOS 是 `libnodestone.0.dylib`）和它依赖的 libtorrent 运行时放到输出目录，或者设置 `NODESTONE_NATIVE_DIR` 指向那个目录。
+运行前让加载器找得到原生库：把包里的 `bin/`（Windows 是 `nodestone.dll` 等，Linux 是 `libnodestone.so`、`libnodestone.so.0` 及 libtorrent 等依赖，macOS 是 `libnodestone.dylib`）复制到应用输出目录，或者设置 `NATIVE_DLL_SEARCH_DIRECTORIES` 指向它。Linux 也可用 `LD_LIBRARY_PATH`，macOS 用 `DYLD_LIBRARY_PATH`，Windows 用 `PATH`；`PATH` 在 Linux/macOS 上对 .NET 的 P/Invoke 查找不生效。`NODESTONE_NATIVE_DIR` 只在仓库内 smoke 项目构建时由 csproj 读取，运行时不会查找它。
 
 ```bash
 dotnet run
