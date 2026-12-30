@@ -44,7 +44,7 @@ Linux 上核心库的 SONAME 是 `libnodestone.so.0`，macOS 上是 `@rpath/libn
 
 ## 下载进度映射
 
-进度分两层：`scope:"file"` 报当前文件，`scope:"batch"` 报整批，最后一帧带 `"terminal":true`。做进度条用 batch 层的 `bytesDone` / `bytesTotal`，做"正在下载 xxx"用 file 层。
+进度帧按 `scope` 分三种：`"file"` 报当前文件，`"batch"` 报整批，`"seed"` 报做种状态，最后一帧带 `"terminal":true`。做进度条用 batch 层的 `bytes_done` / `bytes_total`，做"正在下载 xxx"用 file 层。
 
 - 进度回调在调用线程上触发，频率不低。回调里只更新状态、发信号给 UI 线程，别在回调里写磁盘或刷界面。
 - 字节数到 0 是正常现象（刚开始还没拿到数据），不要用它算速率。
