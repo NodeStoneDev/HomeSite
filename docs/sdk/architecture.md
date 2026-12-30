@@ -1,7 +1,7 @@
 ---
 title: 架构
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/architecture.md
-synced_date: 2026-12-29
+synced_date: 2026-12-30
 synced_version: 0.5.3
 ---
 
@@ -25,7 +25,7 @@ nodestone_jni   Nodestone.Sdk         |
                     |
            crates/nodestone-engine
                     |
-          native/engine 垫片（nse_*）
+     crates/nodestone-engine/native/engine 垫片（nse_*）
                     |
              libtorrent 2.x
 ```
@@ -37,9 +37,8 @@ nodestone_jni   Nodestone.Sdk         |
 | 路径 | 职责 |
 | --- | --- |
 | `crates/nodestone-core/` | 纯 Rust 核心：协议解析、HTTP、存储、下载编排、做种策略、客户端状态 |
-| `crates/nodestone-engine/` | Rust 侧引擎绑定，声明并安全封装 `nse_*` 本机接口 |
+| `crates/nodestone-engine/` | Rust 侧引擎绑定，内含 `native/engine/` 无回调本机垫片源码 |
 | `crates/nodestone-capi/` | 公开 C ABI 0：JSON 编解码、句柄管理、回调与取消、错误映射 |
-| `native/engine/` | 本机引擎垫片源码，提供无回调、同步返回的私有边界 |
 | `include/nodestone/nodestone.h` | 公开 C 头文件，版本 `NODESTONE_ABI_VERSION` 为 0 |
 | `c/tests/smoke.c` | 纯 C 冒烟测试，验证头文件可由 C 编译并完成最小调用 |
 | `bindings/java/` | JNI 包装层、Java 类与 ctest 测试 |
@@ -72,13 +71,13 @@ nodestone_jni   Nodestone.Sdk         |
 
 ## 引擎垫片与私有边界
 
-`native/engine/` 用 `cc` 在构建期与 libtorrent 2.x、Boost、OpenSSL 一起编译为静态库，Rust 绑定位于 `crates/nodestone-engine`。双方只通过 `nse.h` 声明的 C 接口交互，约定如下：
+`crates/nodestone-engine/native/engine/` 用 `cc` 在构建期与 libtorrent 2.x、Boost、OpenSSL 一起编译为静态库，Rust 绑定位于 `crates/nodestone-engine/src`。双方只通过 `nse.h` 声明的 C 接口交互，约定如下：
 
 - 接口无回调、无共享内存、无跨边界异常；每个调用同步返回，错误通过返回码与错误信息缓冲区传递。
 - 会话以不透明句柄表示，创建时传入序列化配置；句柄释放由引擎侧统一管理。
 - 下载状态、进度与统计通过轮询获取；libtorrent 的异步事件不会直接跨入 Rust 或 C ABI。
 - 垫片提供会话创建与关闭、种子与磁力添加、元数据导出、文件优先级、暂停与恢复、重新校验、上传限速、代理设置、状态与统计查询、会话状态保存与恢复等能力。
-- 构建脚本按目标平台定位依赖：Windows GNU 目标默认使用 `_toolchain` 目录，也可用 `NODESTONE_TOOLCHAIN_ROOT`；Linux 与 macOS 使用 `NODESTONE_LIBTORRENT_PREFIX`，必要时再加 `NODESTONE_BOOST_PREFIX` 与 `NODESTONE_OPENSSL_PREFIX`。
+- 构建脚本不再自行定位依赖前缀，而是读取 `libtorrent-ns-sys` 导出的前缀、头文件、库目录与裁剪级别；该 crate 负责按目标平台下载并校验包含 libtorrent、Boost 与 OpenSSL 的预编译原生包。
 
 ## C ABI 边界
 
@@ -149,4 +148,4 @@ nodestone_jni   Nodestone.Sdk         |
 
 ---
 
-原文：[docs/architecture.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/architecture.md)，适用 SDK 0.5.3，同步于 2026-12-29。站内只调整了链接。
+原文：[docs/architecture.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/architecture.md)，适用 SDK 0.5.3，同步于 2026-12-30。站内只调整了链接。

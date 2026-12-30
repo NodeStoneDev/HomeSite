@@ -23,6 +23,7 @@ SOURCE_DIRS = {
 
 # (source repo dir, org/repo, source path, site path, 版本说明)
 MIRROR = [
+    ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/quickstart.md', 'sdk/quickstart.md'),
     ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/launcher-integration.md', 'sdk/integration.md'),
     ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/client-guide.md', 'sdk/client-guide.md'),
     ('NodeStoneSDK', 'NodeStoneDev/NodeStoneSDK', 'docs/c-api-v0.md', 'sdk/c-api.md'),

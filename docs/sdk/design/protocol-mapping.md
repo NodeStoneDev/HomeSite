@@ -1,7 +1,7 @@
 ---
 title: 协议映射：Compass、NCP 与 C ABI 0
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/protocol-mapping.md
-synced_date: 2026-12-29
+synced_date: 2026-12-30
 synced_version: 0.5.3
 ---
 
@@ -75,4 +75,4 @@ synced_version: 0.5.3
 
 ---
 
-原文：[docs/design/protocol-mapping.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/protocol-mapping.md)，适用 SDK 0.5.3，同步于 2026-12-29。站内只调整了链接。
+原文：[docs/design/protocol-mapping.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/protocol-mapping.md)，适用 SDK 0.5.3，同步于 2026-12-30。站内只调整了链接。
