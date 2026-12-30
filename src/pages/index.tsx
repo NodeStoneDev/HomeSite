@@ -18,15 +18,15 @@ type Feature = {
 const features: Feature[] = [
   {
     item: 'redstone',
-    title: '多源下载',
+    title: '高速：多源下载',
     body: (
       <>
         <p>
-          同一个文件同时从 BT 节点、HTTP 镜像（主要是 BMCLAPI）和 Mojang
-          官方源取。SDK 自己决定每个请求走哪个来源，某个来源变慢就少分给它。
+          同一个文件同时从 BT Peer、国内镜像源（主要是 BMCLAPI）和 Mojang
+          官方源取。SDK 动态决定每个请求走哪个来源，某个来源变慢就降低权重。
         </p>
         <p>
-          没有 BT 节点时，镜像和官方源照样能把文件取完；节点多起来，能用的来源也就多。
+          没有 BT 节点时，镜像和官方源照样能把文件下完。节点多起来，能用的来源也就多。
           速度取决于网络、文件大小和当时的来源，下面的实测数据只代表一台机器上的一次运行。
         </p>
       </>
@@ -38,8 +38,8 @@ const features: Feature[] = [
     body: (
       <>
         <p>
-          从元数据服务 MagneticFlux 到客户端 SDK 都在 GitHub 上开源，代码、建议和镜像都欢迎。
-          元数据分发由团队免费提供。
+          从元数据服务 MagneticFlux 到客户端 SDK 都在 GitHub 上开源，欢迎提供代码、建议和镜像。
+          元数据分发是由我们公益提供。
         </p>
         <p>
           网络跑在 BitTorrent 协议上，不需要公网 IP 或固定服务器。上传由启动器决定是否开启。
@@ -58,10 +58,10 @@ const features: Feature[] = [
     body: (
       <>
         <p>
-          节点、镜像和官方源各自都能提供文件。其中一个暂时不可用，其他来源接着下。
+          节点、镜像和官方源各自都能提供文件。其中一个暂时不可用，其他来源继续下载。
         </p>
         <p>
-          服务端和客户端代码都在 GitHub 上，可以自行部署。没有 NodeStone 团队，网络也能继续运转。
+          服务端和客户端代码都在 GitHub 上，可以自行部署。我们希望即使 NodeStone 团队不在了，网络也能永恒运转。
         </p>
       </>
     ),
@@ -86,20 +86,20 @@ const features: Feature[] = [
 
 const steps = [
   {
-    title: '取清单',
-    body: '启动器从 Compass 源取 latest.json，用内置公钥验签。',
+    title: '拉取清单',
+    body: '启动器从 Compass 源取 latest.json，用内置公钥验证签名',
   },
   {
-    title: '找文件',
-    body: '按文件地址在清单里查到哈希和所在的种子。',
+    title: '查找文件',
+    body: '按文件地址在清单里查找哈希和所在的种子',
   },
   {
-    title: '下载',
-    body: '同一个文件从其他玩家的节点、镜像站和官方源一起取。',
+    title: '多源下载',
+    body: '同一个文件从 BT Peer、镜像站和官方源并发下载',
   },
   {
-    title: '核对',
-    body: '每个文件按哈希核对，不对的不采用。没有节点时官方源照常可用。',
+    title: '哈希校验',
+    body: '每个文件按哈希核对，确保安全性',
   },
 ];
 
@@ -221,21 +221,20 @@ export default function Home(): ReactNode {
               <figure className={styles.shot}>
                 <img
                   src="/img/client/nodestone-tui.png"
-                  alt="NodeStoneClient 0.5.3 的终端界面：左边是种子列表，右边是 minecraft-1.20-release 的文件列表，下面是消息区"
+                  alt="NodeStoneClient 0.5.3 的终端界面"
                   width={1000}
                   height={614}
                   loading="lazy"
                 />
                 <figcaption>
-                  NodeStoneClient 0.5.3 的 <code>nodestone tui</code>，按回车加载
-                  minecraft-1.20-release 的文件列表。
+                  NodeStoneClient 0.5.3 的 <code>nodestone tui</code>
                 </figcaption>
               </figure>
               <figure className={styles.chart}>
                 <div
                   className={styles.chartRows}
                   role="img"
-                  aria-label="64 MiB 样本的下载速率，单位 MiB/s：普通 HTTP 32 线程 7.79，64 线程 14.43；NodeStone SDK 32 线程 22.97，64 线程 24.25。">
+                  aria-label="64 MiB 样本的下载速率，单位 MiB/s 普通 HTTP 32 线程 7.79，64 线程 14.43；NodeStone SDK 32 线程 22.97，64 线程 24.25。">
                   {measureGroups.map((group) => (
                     <div key={group.engine} className={styles.chartGroup}>
                       {group.bars.map((bar) => (
@@ -274,10 +273,8 @@ export default function Home(): ReactNode {
                   </div>
                 </div>
                 <figcaption className={styles.chartCaption}>
-                  64 MiB 样本（minecraft-1.20-release，81 个文件），2026-12-29，中国电信宽带直连官方源，
-                  NodeStoneClient 0.5.3。柱长取两轮里较快的一轮，细线标出两轮的范围；同一配置两轮之间最多差到
-                  3.4 倍，只适合同批比较。另跑一次完整下载（948.9 MiB，4143 个文件）：25.1 秒，0
-                  失败。原始数据和命令在
+                  测试样本：Minecraft 1.20 资源文件。
+                  原始数据位于
                   <Link className={styles.textLink} to={MEASURE_SOURCE}>
                     GitHub
                   </Link>
