@@ -1,7 +1,7 @@
 ---
 title: 客户端接入指南
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/client-guide.md
-synced_date: 2026-12-29
+synced_date: 2026-12-30
 synced_version: 0.5.3
 ---
 
@@ -13,7 +13,7 @@ synced_version: 0.5.3
 
 | 平台 | 动态库 | 链接方式 |
 | --- | --- | --- |
-| Windows | `nodestone.dll` 与导入库 `libnodestone.dll.a` | 链接导入库，运行时把库目录加入 `PATH` |
+| Windows | `nodestone.dll`、MinGW/clang 导入库 `libnodestone.dll.a` 与 MSVC 导入库 `nodestone.lib` | 按工具链链接对应导入库，运行时把库目录加入 `PATH` |
 | Linux | `libnodestone.so.0` 与符号链接 `libnodestone.so` | `-lnodestone`，必要时设置 `LD_LIBRARY_PATH` |
 | macOS | `libnodestone.0.dylib` 与符号链接 `libnodestone.dylib` | `-lnodestone`，必要时设置 `DYLD_LIBRARY_PATH` |
 
@@ -196,4 +196,4 @@ Java 的 `Provider.minecraft()` 与 .NET 的 `Provider.Minecraft()` 使用内置
 
 ---
 
-原文：[docs/client-guide.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/client-guide.md)，适用 SDK 0.5.3，同步于 2026-12-29。站内只调整了链接。
+原文：[docs/client-guide.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/client-guide.md)，适用 SDK 0.5.3，同步于 2026-12-30。站内只调整了链接。

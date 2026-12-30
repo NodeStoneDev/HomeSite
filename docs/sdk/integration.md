@@ -1,7 +1,7 @@
 ---
 title: 启动器接入指南
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/launcher-integration.md
-synced_date: 2026-12-29
+synced_date: 2026-12-30
 synced_version: 0.5.3
 ---
 
@@ -204,4 +204,4 @@ NodeStone 基于 BitTorrent，上传能帮助其他用户更快下载，但下�
 
 ---
 
-原文：[docs/launcher-integration.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/launcher-integration.md)，适用 SDK 0.5.3，同步于 2026-12-29。站内只调整了链接。
+原文：[docs/launcher-integration.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/launcher-integration.md)，适用 SDK 0.5.3，同步于 2026-12-30。站内只调整了链接。

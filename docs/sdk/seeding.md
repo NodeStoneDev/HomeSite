@@ -1,7 +1,7 @@
 ---
 title: 做种与上传控制指南
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/seeding.md
-synced_date: 2026-12-29
+synced_date: 2026-12-30
 synced_version: 0.5.3
 ---
 
@@ -124,4 +124,4 @@ Java 绑定通过 `seedTorrent(path, savePath, contentPath)` 添加种子，`pla
 
 ---
 
-原文：[docs/seeding.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/seeding.md)，适用 SDK 0.5.3，同步于 2026-12-29。站内只调整了链接。
+原文：[docs/seeding.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/seeding.md)，适用 SDK 0.5.3，同步于 2026-12-30。站内只调整了链接。

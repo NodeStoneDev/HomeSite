@@ -1,7 +1,7 @@
 ---
 title: 路线图
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/roadmap.md
-synced_date: 2026-12-29
+synced_date: 2026-12-30
 synced_version: 0.5.3
 ---
 
@@ -10,7 +10,7 @@ synced_version: 0.5.3
 ## 已完成能力
 
 - **Rust 核心**：`crates/nodestone-core` 提供清单解析与签名校验、URL 与 NSFID、种子解析、HTTP 客户端、SQLite 存储、多提供方注册表、下载编排、做种策略、上传额度与客户端状态，并对接私有引擎边界。
-- **引擎与固定依赖**：`crates/nodestone-engine` 与 `native/engine` 封装 libtorrent 2.x 会话，采用无回调的私有接口；libtorrent 源码通过锁定文件与拉取脚本固定在 fork 提交，机制见 [libtorrent-patch.md](/docs/sdk/internals/libtorrent-patch)。
+- **引擎与固定依赖**：`crates/nodestone-engine`（含 `native/engine` 垫片）封装 libtorrent 2.x 会话，采用无回调的私有接口；libtorrent 源码通过锁定文件与拉取脚本固定在 fork 提交，机制见 [libtorrent-patch.md](/docs/sdk/internals/libtorrent-patch)。
 - **分级裁剪与布局自检**：`scripts/libtorrent-trim.sh` 提供三级裁剪（0 不裁剪、1 发布默认、2 完整裁剪集），`build.rs` 生成布局指纹并在 `nse_session_create` 校验，不一致返回 `NSE_ERR_ABI_MISMATCH`；`native.json` 记录 `libtorrent_trim`。
 - **C ABI 0**：`include/nodestone/nodestone.h` 与 `crates/nodestone-capi` 导出 `nodestone_*` 符号，以 JSON 信封传递请求与结果；句柄、取消、同步回调、进度终态帧与错误映射已有自动化测试，C 冒烟测试可在三平台独立编译运行。
 - **语言绑定**：Java JNI 绑定与 .NET `Nodestone.Sdk` 绑定均已构建，并提供跨调用持久日志监听、做种控制面、冒烟、离线一致性、压力与做种冒烟测试工程。
@@ -31,7 +31,7 @@ synced_version: 0.5.3
 
 ### 平台与发布
 
-1. **其他平台**：当前构建与发布矩阵为 Linux x64/arm64、Windows x64、Windows arm64（MSYS2 CLANGARM64、`aarch64-pc-windows-gnullvm`）与 macOS arm64/x64；MSVC 等其他平台仍不支持。
+1. **其他平台**：当前构建与发布矩阵为 Linux x64/arm64、Windows x64、Windows arm64（MSYS2 CLANGARM64、`aarch64-pc-windows-gnullvm`）与 macOS arm64/x64；Rust 的 `*-pc-windows-msvc` 构建目标仍不支持。Windows native 发布包附带 MSVC 导入库 `nodestone.lib`，供 MSVC 程序链接并消费现有 C ABI。
 2. **归档安装冒烟**：`verify` 任务已解包检查布局、动态库标识、运行时依赖闭包与 ABI 标识，但尚未在干净环境实际编译并运行 C/Java/.NET 冒烟；验收步骤已整理在 [real-network-acceptance.md](/docs/sdk/internals/real-network-acceptance)，仍需按平台实际执行并记录结果。
 3. **裁剪体积基线**：Linux、Windows 与 macOS 的库体积基线和回归阈值尚未在固定 runner 上采集，需记录后再设阈值。
 
@@ -47,4 +47,4 @@ synced_version: 0.5.3
 
 ---
 
-原文：[docs/roadmap.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/roadmap.md)，适用 SDK 0.5.3，同步于 2026-12-29。站内只调整了链接。
+原文：[docs/roadmap.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/roadmap.md)，适用 SDK 0.5.3，同步于 2026-12-30。站内只调整了链接。

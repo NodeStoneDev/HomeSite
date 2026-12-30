@@ -1,7 +1,7 @@
 ---
 title: C ABI 0 参考
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/c-api-v0.md
-synced_date: 2026-12-29
+synced_date: 2026-12-30
 synced_version: 0.5.3
 ---
 
@@ -11,11 +11,13 @@ synced_version: 0.5.3
 
 | 平台 | 共享库 | 链接与安装信息 |
 | --- | --- | --- |
-| Windows | `nodestone.dll` | 导入库 `libnodestone.dll.a` |
+| Windows | `nodestone.dll` | MinGW/clang 导入库 `libnodestone.dll.a`、MSVC 导入库 `nodestone.lib` |
 | Linux | `libnodestone.so.0` | SONAME 为 `libnodestone.so.0`，附带 `libnodestone.so` 符号链接 |
 | macOS | `libnodestone.0.dylib` | install name 为 `@rpath/libnodestone.0.dylib`，附带 `libnodestone.dylib` 符号链接 |
 
 调用方包含头文件后链接 `nodestone`：
+
+Windows 的 MinGW/clang 工具链链接 `lib/libnodestone.dll.a`，MSVC 工具链把 `lib` 加入链接器搜索路径并链接 `nodestone.lib`；两者都加载同一个 `bin/nodestone.dll`。
 
 ```c
 #include <nodestone/nodestone.h>
@@ -390,4 +392,4 @@ int main(void) {
 
 ---
 
-原文：[docs/c-api-v0.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/c-api-v0.md)，适用 SDK 0.5.3，同步于 2026-12-29。站内只调整了链接。
+原文：[docs/c-api-v0.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/c-api-v0.md)，适用 SDK 0.5.3，同步于 2026-12-30。站内只调整了链接。
