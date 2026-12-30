@@ -252,7 +252,7 @@ cc minimal.c -I/path/to/include -L/path/to/lib -lnodestone -o minimal
 | 校验 | 直链按清单哈希核对，种子按 BitTorrent v2 分块校验 | 校验失败的文件看 `files_verified` 与失败列表 |
 | 拿结果 | 批量结果逐项给出本地路径、来源和错误码 | 顶层成功也要逐项看 `ok` |
 
-**取消**：界面上的取消按钮调 `nodestone_cancel_cancel()`（Java 让进度回调返回 `false`，.NET 设 `e.Cancel = true`）。当前调用以 `Cancelled`（33）返回，已经写完的文件不会回滚。取消句柄要在调用返回后再释放。
+**取消**：界面上的取消按钮调 `nodestone_cancel_cancel()`；Java 让进度回调返回 `false`，.NET 让进度回调返回 `false`，或把 `CancellationFlag` 作为 `DownloadFiles`/`FetchFiles` 的 `cancel` 参数传入并在需要时调用 `Cancel()`。当前调用以 `Cancelled`（33）返回，已经写完的文件不会回滚。取消句柄要在调用返回后再释放。
 
 **重试**：是否重试看错误码和 `retryable`。网络类错误一般可重试；`StorageFailure`（40）、`DiskFull`（45）这类本地问题再试也没用。分类细节见[接入指南](/docs/sdk/integration)。
 
