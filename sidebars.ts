@@ -17,7 +17,6 @@ const sidebars: SidebarsConfig = {
       items: [
         'sdk/index',
         'sdk/quickstart',
-        'sdk/launcher-notes',
         'sdk/integration',
         'sdk/client-guide',
         'sdk/java',

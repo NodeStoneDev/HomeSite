@@ -259,8 +259,8 @@ export default function Partner(): ReactNode {
             ))}
           </ol>
           <p className={styles.body}>
-            接入时容易踩的坑整理在<Link to="/docs/sdk/launcher-notes">启动器接入注意事项</Link>
-            里，下载任务的完整流程见<Link to="/docs/sdk/quickstart">五分钟快速开始</Link>。
+            下载任务的最小示例见<Link to="/docs/sdk/quickstart">五分钟快速开始</Link>，
+            调用顺序、打包与上传责任边界整理在<Link to="/docs/sdk/integration">启动器接入指南</Link>里。
             试用过程中遇到问题，到 <a href={SDK_REPO} target="_blank" rel="noreferrer noopener">NodeStoneSDK</a> 仓库提 issue。
           </p>
         </section>
