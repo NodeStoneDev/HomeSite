@@ -20,7 +20,7 @@ description: 把 NodeStone 放进启动器时容易踩的坑：生命周期、�
 
 | 方式 | 怎么找库 |
 | --- | --- |
-| C ABI | 链接 `-lnodestone`，运行时库放在可执行文件旁边或系统库路径里 |
+| C ABI | 链接 `-lnodestone`；运行时让加载器找到核心库：Linux 用 `LD_LIBRARY_PATH` 或 `-Wl,-rpath`，macOS 用 `DYLD_LIBRARY_PATH` 或 rpath，Windows 把 `bin` 加入 `PATH`（Linux/macOS 下可执行文件旁边的库不会自动被找到） |
 | Java | 设 `nodestone.jni.path` 指向 `libnodestone_jni`，不设则走 `java.library.path` 和几个默认位置 |
 | .NET | 把库放进输出目录或 `NATIVE_DLL_SEARCH_DIRECTORIES`；Linux 用 `LD_LIBRARY_PATH`，macOS 用 `DYLD_LIBRARY_PATH`，Windows 用 `PATH`（`NODESTONE_NATIVE_DIR` 只是仓库 smoke 项目的构建期变量） |
 
