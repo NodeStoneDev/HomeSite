@@ -21,10 +21,11 @@ description: 给启动器作者：NodeStone SDK 的组成部分、支持的平�
 
 ## 接入流程
 
-1. 读[启动器接入指南](/docs/sdk/integration)，里面有一份能直接跑的 `config.json` 和调用顺序。
-2. 按你用的语言看 [Java 绑定](/docs/sdk/java) 或 [.NET 绑定](/docs/sdk/dotnet) 说明；直接用 C 接口的话看 [C ABI 0 参考](/docs/sdk/c-api)。
-3. 需要“给一个文件地址，拿回这个文件”的用法，看[客户端接入指南](/docs/sdk/client-guide)。它会讲 `get_file`、`get_torrent_for_url` 和下载目录的对应关系。
-4. 想让启动器控制下载期间上传、做种、限速与每日配额，看[做种与上传控制指南](/docs/sdk/seeding)。
+1. 先跑通[五分钟快速开始](/docs/sdk/quickstart)：Rust、Java、.NET、C ABI 四种最小示例。
+2. 再读[启动器接入指南](/docs/sdk/integration)：配置、调用顺序、进度与取消、打包、上传责任边界和上线自查清单。
+3. 按你用的语言看 [Java 绑定](/docs/sdk/java) 或 [.NET 绑定](/docs/sdk/dotnet) 说明；直接用 C 接口的话看 [C ABI 0 参考](/docs/sdk/c-api)。
+4. 需要“给一个文件地址，拿回这个文件”的用法，看[客户端接入指南](/docs/sdk/client-guide)。它会讲 `get_file`、`get_torrent_for_url` 和下载目录的对应关系。
+5. 想让启动器控制下载期间上传、做种、限速与每日配额，看[做种与上传控制指南](/docs/sdk/seeding)。
 
 ## 接口约定
 

@@ -1,7 +1,7 @@
 ---
 title: 异步任务（C ABI）
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/async-api.md
-synced_date: 2026-12-29
+synced_date: 2026-12-30
 synced_version: 0.5.3
 ---
 
@@ -60,4 +60,4 @@ nodestone_cancel_free(cancel);
 
 ---
 
-原文：[docs/async-api.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/async-api.md)，适用 SDK 0.5.3，同步于 2026-12-29。站内只调整了链接。
+原文：[docs/async-api.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/async-api.md)，适用 SDK 0.5.3，同步于 2026-12-30。站内只调整了链接。

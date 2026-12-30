@@ -1,7 +1,7 @@
 ---
 title: Java 绑定
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/bindings/java/README.md
-synced_date: 2026-12-29
+synced_date: 2026-12-30
 synced_version: 0.5.3
 ---
 
@@ -254,4 +254,4 @@ Options options = Options.builder()
 
 ---
 
-原文：[bindings/java/README.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/bindings/java/README.md)，适用 SDK 0.5.3，同步于 2026-12-29。站内只调整了链接。
+原文：[bindings/java/README.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/bindings/java/README.md)，适用 SDK 0.5.3，同步于 2026-12-30。站内只调整了链接。

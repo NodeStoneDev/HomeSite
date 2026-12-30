@@ -1,7 +1,7 @@
 ---
 title: 测试
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/testing.md
-synced_date: 2026-12-29
+synced_date: 2026-12-30
 synced_version: 0.5.3
 ---
 
@@ -41,7 +41,7 @@ cc -std=c11 -Wall -Wextra -Werror c/tests/smoke.c -Iinclude -Ltarget/debug -lnod
 ./c-smoke /tmp/nodestone-smoke-root
 ```
 
-在 Windows（MSYS2）中同样使用 `cc` 编译，需要把 `target/debug` 与 libtorrent 依赖 DLL 所在目录加入 `PATH`；链接目标为 `libnodestone.dll.a`。Linux 与 macOS 运行时需让 `target/debug` 中的动态库可被加载，例如设置 `LD_LIBRARY_PATH` 或 `DYLD_LIBRARY_PATH`。
+在 Windows（MSYS2）中同样使用 `cc` 编译，需要把 `target/debug` 与 libtorrent 依赖 DLL 所在目录加入 `PATH`；MinGW/GCC 链接 `libnodestone.dll.a`。`scripts/smoke-package.sh` 在检测到 MSVC 时还会用 `nodestone.lib` 与打包的头文件、DLL 编译并运行同一份 C 冒烟测试；[smoke-msvc-package.sh](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/scripts/smoke-msvc-package.sh) 也可单独对一个解包目录执行该检查。Linux 与 macOS 运行时需让 `target/debug` 中的动态库可被加载，例如设置 `LD_LIBRARY_PATH` 或 `DYLD_LIBRARY_PATH`。
 
 ### Java 绑定测试
 
@@ -92,17 +92,17 @@ scripts/benchmark.sh -o baseline.json -- --http-iterations 3 --loopback-iteratio
 | 任务 | 运行内容 |
 | --- | --- |
 | `linux-x64`、`linux-arm64` | 拉取并构建锁定版本 libtorrent；`cargo fmt`、`cargo clippy`、`cargo test --workspace`；C 冒烟测试；Java 绑定构建与 ctest；.NET 绑定构建、冒烟与离线一致性测试 |
-| `windows-x64` | MSYS2 UCRT64 环境执行与 Linux 相同的 Rust、C、Java、.NET 步骤 |
+| `windows-x64` | MSYS2 UCRT64 环境执行与 Linux 相同的 Rust、C、Java、.NET 步骤；另用生成的 `nodestone.lib` 做 MSVC C 冒烟测试 |
 
-推送到 `main` 或手动触发 `workflow_dispatch` 时，工作流额外运行 Linux x64 的 ASan/UBSan sanitizers 任务与 Linux/Windows 打包布局冒烟任务。只改动 Markdown 或 `docs/` 的 push 与 pull request 会跳过 CI。
+推送到 `main` 或手动触发 `workflow_dispatch` 时，工作流额外运行 Linux x64 的 ASan/UBSan sanitizers 任务与 Linux/Windows 打包布局冒烟任务；Windows 打包冒烟会同时用 MinGW 与 MSVC 链接解包后的原生包。只改动 Markdown 或 `docs/` 的 push 与 pull request 会跳过 CI。
 
 发布工作流 `.github/workflows/native-release.yml` 在 `native-v*` 标签上执行六个平台的构建、测试与打包，随后由 `verify` 任务解包校验每个平台的归档，全部通过后才发布。详见 [release-playbook.md](/docs/sdk/internals/release-playbook)。
 
 ## 本地环境
 
-- **Windows**：x64 在 MSYS2 UCRT64 中安装 `gcc`、`cmake`、`ninja`、`openssl`、`sqlite3`、`zlib`、`boost` 与 Rust GNU 工具链；arm64 在 MSYS2 CLANGARM64 中安装 clang、lld 及同样的依赖并安装 `aarch64-pc-windows-gnullvm` 目标。libtorrent 依赖目录中默认使用 `_toolchain`，也可用 `NODESTONE_TOOLCHAIN_ROOT` 指向自定义目录；跨平台构建时设置 `NODESTONE_LIBTORRENT_PREFIX` 等前缀变量，arm64 必须显式设置这些前缀。
-- **Linux**：准备 `build-essential`、`cmake`、`ninja-build`、`git`、`pkg-config`、`libboost-dev`、`libssl-dev`、`libsqlite3-dev` 与 `zlib1g-dev` 等开发包；设置 `NODESTONE_LIBTORRENT_PREFIX`，必要时设置 `NODESTONE_BOOST_PREFIX` 与 `NODESTONE_OPENSSL_PREFIX`。
-- **macOS**：通过 Homebrew 安装 `cmake`、`ninja`、`boost`、`openssl@3`，并为绑定测试安装 JDK 17 与 .NET 8；环境变量同上。macOS 在发布工作流中构建并执行 Java 与 .NET 绑定测试。
+- **Windows**：x64 在 MSYS2 UCRT64 中安装 `gcc` 与 Rust GNU 工具链；arm64 在 MSYS2 CLANGARM64 中安装 clang、lld 并安装 `aarch64-pc-windows-gnullvm` 目标。libtorrent、Boost 与 OpenSSL 头文件及 DLL 由 `libtorrent-ns-sys` 原生包提供。
+- **Linux**：准备 `build-essential` 与 Rust 工具链；需要自行构建原生包时再安装 `cmake`、`ninja-build`、`libboost-dev`、`libssl-dev`、`libsqlite3-dev` 与 `zlib1g-dev` 等开发包。
+- **macOS**：普通构建由 `libtorrent-ns-sys` 下载原生包；只有重建原生包时才需要通过 Homebrew 安装 `cmake`、`ninja`、`boost` 与 `openssl@3`。绑定测试另需 JDK 17 与 .NET 8；macOS 在发布工作流中构建并执行 Java 与 .NET 绑定测试。
 - 本地开发时可在 `PATH` 前端加入 `target/debug` 与 libtorrent 依赖的 `bin` 目录，避免运行时找不到动态库。
 
 ## 文档检查
@@ -120,4 +120,4 @@ python3 scripts/docs-lint.py --list
 
 ---
 
-原文：[docs/testing.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/testing.md)，适用 SDK 0.5.3，同步于 2026-12-29。站内只调整了链接。
+原文：[docs/testing.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/testing.md)，适用 SDK 0.5.3，同步于 2026-12-30。站内只调整了链接。

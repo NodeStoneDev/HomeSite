@@ -1,7 +1,7 @@
 ---
 title: 真实网络与安装验收
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/real-network-acceptance.md
-synced_date: 2026-12-29
+synced_date: 2026-12-30
 synced_version: 0.5.3
 ---
 
@@ -58,4 +58,4 @@ dotnet run --project bindings/dotnet/Nodestone.Sdk.Smoke    # 按 .NET 包 READM
 
 ---
 
-原文：[docs/real-network-acceptance.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/real-network-acceptance.md)，适用 SDK 0.5.3，同步于 2026-12-29。站内只调整了链接。
+原文：[docs/real-network-acceptance.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/real-network-acceptance.md)，适用 SDK 0.5.3，同步于 2026-12-30。站内只调整了链接。

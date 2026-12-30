@@ -1,7 +1,7 @@
 ---
 title: .NET 绑定
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/bindings/dotnet/README.md
-synced_date: 2026-12-29
+synced_date: 2026-12-30
 synced_version: 0.5.3
 ---
 
@@ -92,4 +92,4 @@ dotnet run --project bindings/dotnet/Nodestone.Sdk.SeedingSmoke/Nodestone.Sdk.Se
 
 ---
 
-原文：[bindings/dotnet/README.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/bindings/dotnet/README.md)，适用 SDK 0.5.3，同步于 2026-12-29。站内只调整了链接。
+原文：[bindings/dotnet/README.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/bindings/dotnet/README.md)，适用 SDK 0.5.3，同步于 2026-12-30。站内只调整了链接。

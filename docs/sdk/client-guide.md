@@ -1,7 +1,7 @@
 ---
 title: 客户端接入指南
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/client-guide.md
-synced_date: 2026-12-29
+synced_date: 2026-12-30
 synced_version: 0.5.3
 ---
 
@@ -13,7 +13,7 @@ synced_version: 0.5.3
 
 | 平台 | 动态库 | 链接方式 |
 | --- | --- | --- |
-| Windows | `nodestone.dll` 与导入库 `libnodestone.dll.a` | 链接导入库，运行时把库目录加入 `PATH` |
+| Windows | `nodestone.dll`、MinGW/clang 导入库 `libnodestone.dll.a` 与 MSVC 导入库 `nodestone.lib` | 按工具链链接对应导入库，运行时把库目录加入 `PATH` |
 | Linux | `libnodestone.so.0` 与符号链接 `libnodestone.so` | `-lnodestone`，必要时设置 `LD_LIBRARY_PATH` |
 | macOS | `libnodestone.0.dylib` 与符号链接 `libnodestone.dylib` | `-lnodestone`，必要时设置 `DYLD_LIBRARY_PATH` |
 
@@ -159,34 +159,7 @@ int main(void) {
 
 ## 6. Java 与 .NET 最短示例
 
-Java 绑定 `io.nodestone.sdk` 与 .NET 绑定 `Nodestone` 都是 C ABI 的薄封装，负责拼装 JSON 与解码结果。下面只保留打开客户端、解析路径、下载一个文件、关闭客户端的最短路径；完整 API 见 [Java 绑定说明](/docs/sdk/java) 与 [.NET 绑定说明](/docs/sdk/dotnet)。
-
-```java
-import io.nodestone.sdk.*;
-import java.nio.file.Paths;
-import java.util.List;
-
-Provider provider = Provider.minecraft();
-try (NodestoneClient client = NodestoneClient.create(
-        provider, Paths.get("./cache"), Paths.get("./downloads"))) {
-    String localPath = client.getFile("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json");
-    BatchResult batch = client.downloadFiles(List.of(FileRequest.to(
-            "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json", localPath)));
-    System.out.println(batch.files().get(0).localPath());
-}
-```
-
-```csharp
-using System;
-using Nodestone;
-
-var provider = Provider.Minecraft();
-using var client = NodestoneClient.Create(provider, "./cache", "./downloads");
-string localPath = client.GetFile("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json");
-BatchResult batch = client.DownloadFiles(
-    new[] { new FileRequest("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json", localPath) });
-Console.WriteLine(batch.Files[0].LocalPath);
-```
+Java 绑定 `io.nodestone.sdk` 与 .NET 绑定 `Nodestone` 都是 C ABI 的薄封装，负责拼装 JSON 与解码结果。打开客户端、解析路径、下载一个文件并关闭客户端的最小代码见 [quickstart.md](/docs/sdk/quickstart)；完整 API 见 [Java 绑定说明](/docs/sdk/java) 与 [.NET 绑定说明](/docs/sdk/dotnet)。
 
 Java 的 `Provider.minecraft()` 与 .NET 的 `Provider.Minecraft()` 使用内置的官方清单源与公钥。两个绑定都把单次操作失败转换为各自的异常类型，批量调用的逐项失败保留在结果对象中而不抛异常；进度监听器返回 `false` 或者请求取消时，调用以 `Cancelled` 结束，终态回调仍会出现。
 
@@ -196,4 +169,4 @@ Java 的 `Provider.minecraft()` 与 .NET 的 `Provider.Minecraft()` 使用内置
 
 ---
 
-原文：[docs/client-guide.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/client-guide.md)，适用 SDK 0.5.3，同步于 2026-12-29。站内只调整了链接。
+原文：[docs/client-guide.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/client-guide.md)，适用 SDK 0.5.3，同步于 2026-12-30。站内只调整了链接。
