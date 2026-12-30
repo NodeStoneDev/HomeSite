@@ -12,7 +12,7 @@ description: 用 NodeStone SDK 下载第一个文件。Java、.NET、C ABI 各�
    | 用法 | 包名 |
    | --- | --- |
    | C ABI | `nodestone-sdk-native-<版本>-<平台>` |
-   | Java | `nodestone-sdk-java-<版本>-<平台>`，含 `nodestone-sdk.jar`、JNI 库和核心动态库 |
+   | Java | `nodestone-sdk-java-<版本>-<平台>`，含 `nodestone-sdk-<版本>.jar`、JNI 库和核心动态库 |
    | .NET | `nodestone-sdk-dotnet-<版本>-<平台>`，含 `Nodestone.Sdk.dll` 和核心动态库 |
 
    每个包里都有头文件或程序集、运行时依赖、`sha256sums.txt` 和 `native.json`（版本与文件清单）。想自己编译，看[构建指南](/docs/sdk/internals/building)。
@@ -104,12 +104,12 @@ public class MinimalDownload {
 }
 ```
 
-编译和运行（路径换成自己解压出来的位置）：
+编译和运行（路径和 `<版本>` 换成自己解压出来的实际值，例如 `nodestone-sdk-0.5.3.jar`）：
 
 ```bash
-javac -cp nodestone-sdk.jar MinimalDownload.java
+javac -cp nodestone-sdk-<版本>.jar MinimalDownload.java
 java -Dnodestone.jni.path=/path/to/libnodestone_jni.so \
-     -cp "nodestone-sdk.jar:." MinimalDownload
+     -cp "nodestone-sdk-<版本>.jar:." MinimalDownload
 ```
 
 `nodestone.jni.path` 指向 JNI 库本身；不设的话 SDK 会依次尝试 `java.library.path` 和几个常见位置。Windows 上类路径分隔符是 `;`，库文件名是 `nodestone_jni.dll`。JNI 库加载时会去找同目录下的核心动态库，所以两者放在一起。
