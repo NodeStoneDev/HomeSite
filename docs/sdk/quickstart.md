@@ -11,9 +11,9 @@ description: 用 NodeStone SDK 下载第一个文件。Java、.NET、C ABI 各�
 
    | 用法 | 包名 |
    | --- | --- |
-   | C ABI | `nodestone-sdk-native-<版本>-<平台>` |
-   | Java | `nodestone-sdk-java-<版本>-<平台>`，含 `nodestone-sdk-<版本>.jar`、JNI 库和核心动态库 |
-   | .NET | `nodestone-sdk-dotnet-<版本>-<平台>`，含 `Nodestone.Sdk.dll` 和核心动态库 |
+   | C ABI | `nodestone-sdk-native-<版本>-<平台>`，含 `include/nodestone/nodestone.h`、`lib/`（Linux/macOS 的核心库，Windows 的导入库）和 `bin/`（仅 Windows 的 DLL） |
+   | Java | `nodestone-sdk-java-<版本>-<平台>`，含 `nodestone-sdk-<版本>.jar`、JNI 库和核心动态库（都在包根目录） |
+   | .NET | `nodestone-sdk-dotnet-<版本>-<平台>`，含 `lib/netstandard2.0/Nodestone.Sdk.dll` 和 `bin/` 下的核心动态库 |
 
    每个包里都有头文件或程序集、运行时依赖、`sha256sums.txt` 和 `native.json`（版本与文件清单）。想自己编译，看[构建指南](/docs/sdk/internals/building)。
 
@@ -118,7 +118,7 @@ java -Dnodestone.jni.path=/path/to/libnodestone_jni.so \
 
 仓库里的同一份代码在 [bindings/dotnet/Nodestone.Sdk.Example](https://github.com/NodeStoneDev/NodeStoneSDK/tree/main/bindings/dotnet/Nodestone.Sdk.Example)，可以直接 `dotnet run`。
 
-自己新建一个控制台项目（`Nodestone.Sdk` 是 `netstandard2.0` 程序集，.NET Framework 4.7.2+ 或 .NET 6+ 的项目都能引用；仓库示例用 `net8.0`），引用 `Nodestone.Sdk`：直接用包里的 `Nodestone.Sdk.dll`，或者引用仓库里的 `bindings/dotnet/Nodestone.Sdk/Nodestone.Sdk.csproj`。
+自己新建一个控制台项目（`Nodestone.Sdk` 是 `netstandard2.0` 程序集，.NET Framework 4.7.2+ 或 .NET 6+ 的项目都能引用；仓库示例用 `net8.0`），引用 `Nodestone.Sdk`：直接用包里的 `lib/netstandard2.0/Nodestone.Sdk.dll`，或者引用仓库里的 `bindings/dotnet/Nodestone.Sdk/Nodestone.Sdk.csproj`。
 
 ```csharp
 using System;
@@ -231,8 +231,10 @@ int main(void) {
 
 ```bash
 cc minimal.c -I/path/to/include -L/path/to/lib -lnodestone -o minimal
-./minimal
+LD_LIBRARY_PATH=/path/to/lib ./minimal
 ```
+
+运行时要让加载器找到核心库：Linux 用 `LD_LIBRARY_PATH`（或在链接时加 `-Wl,-rpath,<lib 目录>`），macOS 用 `DYLD_LIBRARY_PATH`，Windows 把 `bin` 加入 `PATH`。核心库自己用 RPATH/`@loader_path` 找同目录的依赖库。
 
 `out` 里的 `results` 每项带 `ok`；`ok:false` 时看 `code`、`code_name`、`phase` 和 `message`。只要核心产出了批量结果，`nodestone_client_call` 就返回 0，逐项检查是调用方的责任。
 
