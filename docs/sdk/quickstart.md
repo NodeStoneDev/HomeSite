@@ -118,7 +118,7 @@ java -Dnodestone.jni.path=/path/to/libnodestone_jni.so \
 
 仓库里的同一份代码在 [bindings/dotnet/Nodestone.Sdk.Example](https://github.com/NodeStoneDev/NodeStoneSDK/tree/main/bindings/dotnet/Nodestone.Sdk.Example)，可以直接 `dotnet run`。
 
-自己新建一个控制台项目（`net8.0` 或更新），引用 `Nodestone.Sdk`：直接用包里的 `Nodestone.Sdk.dll`，或者引用仓库里的 `bindings/dotnet/Nodestone.Sdk/Nodestone.Sdk.csproj`。
+自己新建一个控制台项目（`Nodestone.Sdk` 是 `netstandard2.0` 程序集，.NET Framework 4.7.2+ 或 .NET 6+ 的项目都能引用；仓库示例用 `net8.0`），引用 `Nodestone.Sdk`：直接用包里的 `Nodestone.Sdk.dll`，或者引用仓库里的 `bindings/dotnet/Nodestone.Sdk/Nodestone.Sdk.csproj`。
 
 ```csharp
 using System;
