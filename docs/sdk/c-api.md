@@ -1,8 +1,8 @@
 ---
 title: C ABI 0 参考
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/c-api-v0.md
-synced_date: 2026-12-30
-synced_version: 0.5.3
+synced_date: 2026-12-31
+synced_version: 0.6.0-pre.1
 ---
 
 本文档描述公开 C ABI 0 的库名、头文件、导出函数、JSON 模式与调用约定。头文件是接口的最终来源，文件位于 `include/nodestone/nodestone.h`。
@@ -25,9 +25,9 @@ Windows 的 MinGW/clang 工具链链接 `lib/libnodestone.dll.a`，MSVC 工具�
 
 ## 版本与 ABI 策略
 
-SDK 当前稳定版本为 0.5.3，ABI 版本为 0：宏 `NODESTONE_ABI_VERSION` 的值为 `0u`，`nodestone_abi_version()` 返回同一数值。ABI 0 是稳定契约，同一 ABI 版本内的导出符号与 JSON 结构保持兼容；任何不兼容的调整都必须提升 ABI 版本，并同步更新各平台的库名、SONAME、install name 与 Windows DLL 命名规则。
+SDK 当前稳定版本为 0.5.4，ABI 版本为 0：宏 `NODESTONE_ABI_VERSION` 的值为 `0u`，`nodestone_abi_version()` 返回同一数值。ABI 0 是稳定契约，同一 ABI 版本内的导出符号与 JSON 结构保持兼容；任何不兼容的调整都必须提升 ABI 版本，并同步更新各平台的库名、SONAME、install name 与 Windows DLL 命名规则。
 
-`nodestone_version()` 返回产品版本字符串（如 `0.5.3`），它是软件版本而非 ABI 版本；集成方判断二进制兼容性时应检查 `nodestone_abi_version()` 是否等于编译期宏 `NODESTONE_ABI_VERSION`。
+`nodestone_version()` 返回产品版本字符串（如 `0.5.4`），它是软件版本而非 ABI 版本；集成方判断二进制兼容性时应检查 `nodestone_abi_version()` 是否等于编译期宏 `NODESTONE_ABI_VERSION`。
 
 ## 类型与回调
 
@@ -248,7 +248,7 @@ void nodestone_cancel_free(nodestone_cancel *cancel);
 | 操作 | 参数 | 结果 |
 | --- | --- | --- |
 | `refresh_manifest` | `{}` | `{"revision": i64}`，强制刷新全部提供方，响应取消 |
-| `list_torrents` | `{}` | `{"torrents": [TorrentListing]}` |
+| `list_torrents` | `{}` | `{"torrents": [TorrentListing]}`，按提供方配置顺序列出全部命名空间，同一哈希只出现一次 |
 | `download_files` | `{"requests": [FileRequest], "version_metadata_ids"?: [string]}` | `{"results": [BatchItem], "files_verified": i32, "files_unverifiable": i32}` |
 | `fetch_files` | `{"urls": [string], "version_metadata_ids"?: [string]}` | 同 `download_files` |
 | `get_file` | `{"nsfid_or_url": string, "target_path"?: string}` | `{"local_path": string}`，只解析路径不下载内容，无进度事件 |
@@ -305,7 +305,7 @@ void nodestone_cancel_free(nodestone_cancel *cancel);
 | `FileRequest` | `nsfid_or_url`、可选 `target_path` |
 | `BatchItem`（成功） | `ok: true`、`nsfid`、`local_path`、`orig_url`、`torrenthash` |
 | `BatchItem`（失败） | `ok: false`、`input`、`nsfid_or_url`、`code`、`code_name`、`message`、`phase` |
-| `TorrentListing` | `torrenthash`、`name`、`delivery_kind`、`torrent_url`、`magnet`、`total_size` |
+| `TorrentListing` | `namespace`、`torrenthash`、`name`、`delivery_kind`、`torrent_url`、`magnet`、`total_size`；`namespace` 是发布该种子的提供方命名空间 |
 | `Delivery` | `kind`（`"direct_file"` 或 `"torrent"`）、`meta`（`TorrentMeta`）与 `local_path` |
 | `TorrentMeta` | `torrenthash`、`name`、`torrent_file`、`delivery_kind`、`file_count`、`real_file_count`、`total_size`、`from_cache`、`files` 数组 |
 | `SeedStatus` | `torrenthash`、`name`、`state`、`progress`、`total_size`、`total_done`、`total_upload`、`total_download`、`upload_rate`、`download_rate`、`num_peers`、`num_seeds`、`num_complete` |
@@ -392,4 +392,4 @@ int main(void) {
 
 ---
 
-原文：[docs/c-api-v0.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/c-api-v0.md)，适用 SDK 0.5.3，同步于 2026-12-30。站内只调整了链接。
+原文：[docs/c-api-v0.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/c-api-v0.md)，适用 SDK 0.6.0-pre.1，同步于 2026-12-31。站内只调整了链接。

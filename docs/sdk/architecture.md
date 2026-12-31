@@ -1,8 +1,8 @@
 ---
 title: 架构
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/architecture.md
-synced_date: 2026-12-30
-synced_version: 0.5.3
+synced_date: 2026-12-31
+synced_version: 0.6.0-pre.1
 ---
 
 本文描述 NodeStone SDK 当前的分层结构、模块职责与主要数据流。
@@ -148,4 +148,4 @@ nodestone_jni   Nodestone.Sdk         |
 
 ---
 
-原文：[docs/architecture.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/architecture.md)，适用 SDK 0.5.3，同步于 2026-12-30。站内只调整了链接。
+原文：[docs/architecture.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/architecture.md)，适用 SDK 0.6.0-pre.1，同步于 2026-12-31。站内只调整了链接。

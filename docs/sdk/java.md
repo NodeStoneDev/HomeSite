@@ -1,8 +1,8 @@
 ---
 title: Java 绑定
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/bindings/java/README.md
-synced_date: 2026-12-30
-synced_version: 0.5.3
+synced_date: 2026-12-31
+synced_version: 0.6.0-pre.1
 ---
 
 ## 1. 产物与安装
@@ -66,6 +66,8 @@ try (NodestoneClient client = NodestoneClient.create(provider, cacheDir, downloa
 ```
 
 `FileRequest.of(url)` 让 SDK 从 URL 推导目标路径，`FileRequest.to(url, path)` 用你给的绝对路径；两者可以混在同一个列表里。
+
+需要 Fabric、Forge、NeoForge 文件时，用 `Provider.modloaderFabric()`、`Provider.modloaderForge()`、`Provider.modloaderNeoforge()` 取代 `Provider.minecraft()`，或把多个 Provider 一起传给 `NodestoneClient.create(List<Provider>, ...)`；`TorrentListing.namespace()` 标出每条种子来自哪个命名空间。
 
 `BatchResult.filesVerified()` / `filesUnverifiable()` 来自 ABI 批量结果顶层的 `files_verified` / `files_unverifiable`；未启用元数据校验时两者均为 0。
 
@@ -172,7 +174,7 @@ for (TorrentListing listing : client.listTorrents()) {
 }
 ```
 
-每条给出 info-hash、磁力显示名、投递方式（`integrated` / `url` / `magnetic`）、第一个 `.torrent` 地址与磁力链接。它是“清单”，不是 `TorrentMeta`：**不展开文件树**；`totalSize()` 在 `getTorrent(...)` 展开该种子之前可能是 `-1`。数据来自已验签的清单（缓存里没有时先刷新并验签），因此列出来的东西此刻都能被 `getTorrent()` 解析。
+每条给出所属命名空间（`namespace()`）、info-hash、磁力显示名、投递方式（`integrated` / `url` / `magnetic`）、第一个 `.torrent` 地址与磁力链接；多个 Provider 的种子按 Provider 顺序列出，同一哈希只出现一次。它是“清单”，不是 `TorrentMeta`：**不展开文件树**；`totalSize()` 在 `getTorrent(...)` 展开该种子之前可能是 `-1`。数据来自已验签的清单（缓存里没有时先刷新并验签），因此列出来的东西此刻都能被 `getTorrent()` 解析。
 
 `Nodestone.defaultCompassUrl()` 与 `Nodestone.defaultMetadataBaseUrl()` 返回 SDK 内置默认地址；`Nodestone.nsfidForUrl(url)` 可直接计算 NSFID。
 
@@ -245,6 +247,7 @@ Options options = Options.builder()
 * Windows 上还要能加载 `nodestone.dll`、`libtorrent-rasterbar.dll`、`libcrypto-*-x64.dll`、`libssl-*-x64.dll` 及其依赖。
 * `System.loadLibrary` 依赖 `java.library.path`；Windows 上优先用 `-Dnodestone.jni.path` 指定绝对路径。
 * 没有 `javac` 时 CMake 只跳过 Java 类与测试目标，`nodestone_jni` 仍可构建；缺少 JNI 头文件时配置直接失败。
+* Android 不使用本 README 的桌面 jar 产物：由 [bindings/android/README.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/bindings/android/README.md) 的 Gradle 工程输出 `arm64-v8a` AAR（`minSdk 26`），Java 源码与桌面绑定同源，JNI 用 NDK 工具链构建且不链接 `libjvm`，原生库依赖为 `libnodestone.so`、`libtorrent-rasterbar.so` 与 NDK `libc++_shared.so`，全部位于 AAR 的 `jni/arm64-v8a/`。Android 的系统 CA 需通过 `AndroidTrust` 桥接为 PEM 并传入 `tlsExtraRootCertificates`。
 
 ## 11. 本地验证状态
 
@@ -254,4 +257,4 @@ Options options = Options.builder()
 
 ---
 
-原文：[bindings/java/README.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/bindings/java/README.md)，适用 SDK 0.5.3，同步于 2026-12-30。站内只调整了链接。
+原文：[bindings/java/README.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/bindings/java/README.md)，适用 SDK 0.6.0-pre.1，同步于 2026-12-31。站内只调整了链接。
