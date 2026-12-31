@@ -1,8 +1,8 @@
 ---
 title: 客户端接入指南
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/client-guide.md
-synced_date: 2026-12-30
-synced_version: 0.5.3
+synced_date: 2026-12-31
+synced_version: 0.6.0-pre.1
 ---
 
 本文面向直接接入 Nodestone C ABI 0 的开发者，说明如何引入动态库 `nodestone`、打开与关闭客户端、处理操作信封、错误、回调与取消，并给出可运行的 C 示例及 Java、.NET 绑定的最短示例。操作名、字段、错误码、限制与取消语义的完整定义见 [c-api-v0.md](/docs/sdk/c-api)，内部结构见 [architecture.md](/docs/sdk/architecture)，构建与测试见 [testing.md](/docs/sdk/internals/testing) 与 [README](/docs/sdk)。本文是入门与约定，字段有疑问时以参考文档和 [nodestone.h](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/include/nodestone/nodestone.h) 为准。
@@ -43,6 +43,8 @@ cc -std=c11 -Wall -Wextra app.c -Iinclude -Ltarget/debug -lnodestone -o app
 ```
 
 打开客户端不要求网络可达：核心会加载并校验本地已缓存的清单，刷新由后续的 `refresh_manifest` 触发。配置中的未知字段会被拒绝，路径以 UTF-8 字符串传递，Windows 反斜杠需要在 JSON 中转义，示例统一使用正斜杠。
+
+官方清单源 `https://compass.nodest.one` 同时提供原版和三个 modloader 命名空间：`modloader_fabric`、`modloader_forge`、`modloader_neoforge`。每个命名空间一份清单，配置时各写一个提供方，共用一个客户端。只需原版文件时保留上面的 `minecraft` 一项即可；需要 Fabric、Forge、NeoForge 文件时再追加对应项，`urls` 与 `keys` 与 `minecraft` 相同。Rust 的 `Provider::modloader_fabric()` 等预设、Java 的 `Provider.modloaderFabric()` 与 .NET 的 `Provider.ModloaderFabric()` 已经写好这组值。`list_torrents` 返回的每条 `TorrentListing` 带 `namespace` 字段，标明它由哪个命名空间发布。
 
 ## 3. 操作信封与结果
 
@@ -161,7 +163,7 @@ int main(void) {
 
 Java 绑定 `io.nodestone.sdk` 与 .NET 绑定 `Nodestone` 都是 C ABI 的薄封装，负责拼装 JSON 与解码结果。打开客户端、解析路径、下载一个文件并关闭客户端的最小代码见 [quickstart.md](/docs/sdk/quickstart)；完整 API 见 [Java 绑定说明](/docs/sdk/java) 与 [.NET 绑定说明](/docs/sdk/dotnet)。
 
-Java 的 `Provider.minecraft()` 与 .NET 的 `Provider.Minecraft()` 使用内置的官方清单源与公钥。两个绑定都把单次操作失败转换为各自的异常类型，批量调用的逐项失败保留在结果对象中而不抛异常；进度监听器返回 `false` 或者请求取消时，调用以 `Cancelled` 结束，终态回调仍会出现。
+Java 的 `Provider.minecraft()` 与 .NET 的 `Provider.Minecraft()` 使用内置的官方清单源与公钥；三个 modloader 命名空间各有一组同样的预设：Java 的 `Provider.modloaderFabric()`、`Provider.modloaderForge()`、`Provider.modloaderNeoforge()`，.NET 的 `Provider.ModloaderFabric()`、`Provider.ModloaderForge()`、`Provider.ModloaderNeoforge()`。两个绑定都把单次操作失败转换为各自的异常类型，批量调用的逐项失败保留在结果对象中而不抛异常；进度监听器返回 `false` 或者请求取消时，调用以 `Cancelled` 结束，终态回调仍会出现。
 
 ## 7. 常见接入步骤与文档分工
 
@@ -169,4 +171,4 @@ Java 的 `Provider.minecraft()` 与 .NET 的 `Provider.Minecraft()` 使用内置
 
 ---
 
-原文：[docs/client-guide.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/client-guide.md)，适用 SDK 0.5.3，同步于 2026-12-30。站内只调整了链接。
+原文：[docs/client-guide.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/client-guide.md)，适用 SDK 0.6.0-pre.1，同步于 2026-12-31。站内只调整了链接。

@@ -13,6 +13,10 @@ NodeStone 没有单独的图形界面启动器。它由启动器接入 [NodeSton
 
 习惯命令行的玩家可以用官方 [NodeStoneClient](https://github.com/NodeStoneDev/NodeStoneClient)：它可以下载 Minecraft Java 版文件并继续做种，但它不负责启动游戏。
 
+## 模组加载器
+
+Fabric、Forge、NeoForge 的加载器文件和它依赖的库也在清单里，和原版文件走同一套下载与校验。启动器接入这几个命名空间后，你安装加载器时选好版本点下载就行，不用另外换源。启动器是否支持，看它的更新说明。
+
 ## 下载速度
 
 同一个文件会同时从三个地方取：其他玩家的节点、HTTP 镜像（主要是 BMCLAPI）和 Mojang 官方源。SDK 会估算各来源的即时速度，把更多请求分给更快的来源。

@@ -1,7 +1,7 @@
 ---
 title: MagneticFlux 使用说明
 synced_from: https://github.com/NodeStoneDev/MagneticFlux/blob/main/README.md
-synced_date: 2026-12-30
+synced_date: 2026-12-31
 ---
 
 A Compass Provider —— 基于 [NodeStone Compass Protocol (NCP)](https://github.com/NodeStoneDev/Compass) 规范开发的 Go 语言 Provider 服务端实现。
@@ -32,7 +32,7 @@ A Compass Provider —— 基于 [NodeStone Compass Protocol (NCP)](https://gith
    * **每个桶拥有独立的 `public_base_url`**：服务端为每个桶分别渲染包含该桶专属 `delivery.url` 的 `latest.json`，并分别执行 Ed25519 Minisign 签名生成对应的 `latest.json.minisig`。
    * 严格遵循「先输出/上传 `.torrent` 与内容寻址 side object（`assets/nsci/<sha256>.json`），后写入 `latest.json`，最后写入 `latest.json.minisig`」的发布顺序（签名上传失败会重试三次并回读确认可读）。`.torrent` 是桶级共享的，无论启用几个协议版本都只上传一次；side object 因文件名即内容哈希，桶内已存在则跳过上传，因此两个协议版本算出同一份索引时写的是同一个对象。
    * **已知且被接受的取舍**：`latest.json` 与 `latest.json.minisig` 是两次独立的写入，不是原子操作，因此在写入这对文件之间存在毫秒级窗口，客户端可能读到「新清单 + 旧签名」而被验签拒绝。这个窗口无法用对象存储的两次 PUT 消除；客户端有冷却重试，重试即可恢复，故本项目明确接受该现状，不做内容寻址或多版本指针。若要彻底消除，需要在 CDN 层做原子切换（例如 `latest-<revision>.json` + 单对象指针），属于部署侧决定。
-  * 发布成功后**不会清理** `assets/torrents/` 下的旧 `.torrent`，`assets/nsci/` 与 `assets/files/` 同样永久保留。客户端可能继续使用本地缓存的旧签名清单，甚至在界面里显示已从新清单退役的种子；只有保留旧对象才能让这些客户端正常下载，也能让任何历史 revision 保持可回溯。桶存储随历史上传的种子数量增长，不随新版本覆盖旧对象，也不会因多命名空间/多协议重复存储同一 InfoHash。
+  * 本地配置模式中，发布成功后**不会清理** `assets/torrents/` 下的旧 `.torrent`，`assets/nsci/` 与 `assets/files/` 同样保留。控制平面模式由 Worker 记录跨命名空间、跨协议的当前引用并按生命周期回收，见下文“Worker 控制平面模式”。
   * 发布是「未完成即重试」语义：每轮开始前先把 `publish_pending` 落盘，只有全部桶都上传成功才清除；因此某个桶失败后，后续轮次会持续重试，而不是永远停在旧清单上。
   * 启动时会回读各桶已经在线上的 `latest.json`：若其 `revision` 大于本地 `state.json` 记录（例如状态文件丢失或从旧备份恢复），会自动采用线上更大的 revision 并安排下一次发布，避免发布比客户端已缓存版本更小的 revision 而被整份拒收；若线上清单属于其它 `namespace`，则直接报错退出。
 6. **Worker 控制平面模式 (`control_plane`)**：
@@ -41,6 +41,8 @@ A Compass Provider —— 基于 [NodeStone Compass Protocol (NCP)](https://gith
    * Provider 启动时用 Worker `/v1/status` 对账 revision（只能向上），本地验签 Worker 返回的 Minisign 后调用 `complete`；Worker 确认发布前，provider 的 `publish_pending` 保持为真，`/healthz` 返回 503。
    * v0.10 / v0.11 仍使用 `latest.json.minisig`；NCP v1 将签名文件名改为 `latest.json.<revision>.minisig`，由 Worker 按协议版本选择写法。
    * **两种凭证来源**：本地配置模式继续从 `config.json` + 环境变量读取 S3 凭据（兼容保留）；**token-only 托管模式**只需 `MAGNETICFLUX_TOKEN`，Provider 通过 Worker `/v1/provider/bootstrap` 获取完整配置和 S3 凭据，凭据只保存在内存，每天刷新；token 被撤销或刷新失败时清除内存配置/凭据并停止，不会用旧凭据继续打包。
+   * **不可变资产预留与引用追踪**：发布前 Provider 调用 `POST /v1/assets/reserve`，为本次上传的 `.torrent`、`assets/nsci/*` 与 `assets/files/*` 登记租约内预留；`complete` 校验对象并原子记录各 namespace、协议当前清单的引用。失去全部引用且无有效预留的对象进入 7 天宽限期，到期后才由 Worker 定时任务回收。没有引用记录的存量对象标为 `legacy_protected`，不会被自动删除。
+   * **控制平面生命周期上线顺序**：先应用 D1 迁移 `0003_asset_lifecycle.sql`，在 `ASSET_GC_MODE=dry-run`（默认）下部署 Worker，再更新 Provider。清单没有变化时，用一次 `-once -force-publish` 让 Provider 重新发布并 adopt 当前对象引用，然后核对 D1 的 `asset_refs` 与 Worker 维护日志。确认后才显式将 `ASSET_GC_MODE` 改为 `delete` 并重新部署 Worker。回滚 Provider 到旧镜像不需要回滚 D1 迁移；暂停删除时应先把 Worker 切回 `dry-run`。
 7. **Mod-loader 命名空间（Fabric / Forge / NeoForge）**：
    * 通过 `server.namespace` 选择 `modloader_fabric`、`modloader_forge` 或 `modloader_neoforge`，按热门版本集合为每个 `(Minecraft 版本, loader 版本)` 打一颗独立种子，命名分别为 `fabric-<mc>-<loader>`、`forge-<mc>-<version>`、`neoforge-<mc>-<version>`。
    * 仅支持 NCP v1（`protocols.enabled` 必须为 `["v1"]`）与固定 `packer.piece_length: 65536`；不需要 Mojang `whitelist`，也不会请求 Mojang 版本清单。
@@ -460,4 +462,4 @@ TMP=./.gotmp TEMP=./.gotmp GOFUZZCACHE=./.gotmp/fuzzcache \
 
 ---
 
-原文：[README.md](https://github.com/NodeStoneDev/MagneticFlux/blob/main/README.md)，同步于 2026-12-30。站内只调整了链接。
+原文：[README.md](https://github.com/NodeStoneDev/MagneticFlux/blob/main/README.md)，同步于 2026-12-31。站内只调整了链接。
