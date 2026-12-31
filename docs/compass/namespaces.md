@@ -24,7 +24,26 @@ synced_date: 2026-12-25
 - modloader 命名空间统一采用 `modloader_<loader>` 命名，loader 取小写 `fabric`／`forge`／`neoforge`。
 - 清单路径遵循 `<provider-root>/v012/<namespace>/latest.json`。客户端 provider 列表示例（`urls` 为 Provider 根地址，客户端自行追加版本与命名空间路径）：
 
-```json[  {    "namespace": "minecraft",    "urls": ["https://compass.nodest.one"]  },  {    "namespace": "modloader_fabric",    "urls": ["https://compass.nodest.one"]  },  {    "namespace": "modloader_forge",    "urls": ["https://compass.nodest.one"]  },  {    "namespace": "modloader_neoforge",    "urls": ["https://compass.nodest.one"]  }]```
+```json
+[
+  {
+    "namespace": "minecraft",
+    "urls": ["https://compass.nodest.one"]
+  },
+  {
+    "namespace": "modloader_fabric",
+    "urls": ["https://compass.nodest.one"]
+  },
+  {
+    "namespace": "modloader_forge",
+    "urls": ["https://compass.nodest.one"]
+  },
+  {
+    "namespace": "modloader_neoforge",
+    "urls": ["https://compass.nodest.one"]
+  }
+]
+```
 ## 2 拆分理由
 
 | 维度 | 说明 |

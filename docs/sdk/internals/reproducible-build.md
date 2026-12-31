@@ -1,8 +1,8 @@
 ---
 title: 可复现构建
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/reproducible-build.md
-synced_date: 2026-12-30
-synced_version: 0.5.3
+synced_date: 2026-12-31
+synced_version: 0.6.0-pre.1
 ---
 
 本文面向需要审计或比较发布产物的维护者，说明 NodeStone SDK 当前受控的构建输入、仍受环境影响的环节、发布包携带的元数据，以及验证两次构建一致性的方法。这里的“可复现”指在相同输入、相同工具链与相同系统依赖下，并固定 `SOURCE_DATE_EPOCH` 后，同一暂存目录经 [pack.py](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/scripts/pack.py) 生成的归档字节一致；项目不承诺跨机器、跨时间或跨平台得到完全相同的字节。每个发布包都会生成并携带 `sbom.cdx.json`、`THIRD-PARTY-NOTICES.txt`、`licenses/`、`native.json` 与 `sha256sums.txt`。
@@ -78,4 +78,4 @@ python3 -m json.tool /tmp/nodestone-lt-pin-check/.pin.json
 
 ---
 
-原文：[docs/reproducible-build.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/reproducible-build.md)，适用 SDK 0.5.3，同步于 2026-12-30。站内只调整了链接。
+原文：[docs/reproducible-build.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/reproducible-build.md)，适用 SDK 0.6.0-pre.1，同步于 2026-12-31。站内只调整了链接。

@@ -1,8 +1,8 @@
 ---
 title: 协议映射：Compass、NCP 与 C ABI 0
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/protocol-mapping.md
-synced_date: 2026-12-30
-synced_version: 0.5.3
+synced_date: 2026-12-31
+synced_version: 0.6.0-pre.1
 ---
 
 本文把 Compass 分发协议中的概念、清单字段与交付方式映射到当前 Rust 核心模块和公开的 C ABI 0 操作。公开入口、返回码与信封格式以 [C ABI 0 参考](/docs/sdk/c-api) 和 [架构说明](/docs/sdk/architecture) 为准；头文件位于 `include/nodestone/nodestone.h`。
@@ -46,7 +46,7 @@ synced_version: 0.5.3
 | `nsci`（v0.12） | `Manifest.nsci` 与索引摘要 | `diagnostics.manifest_nsci` | 必须为 `sha256:` 加 64 位小写十六进制摘要，并指向 `assets.direct_file` 中的同摘要条目 |
 | `web_seed_mirrors` | `Manifest.web_seed_mirrors`（`protocol::mirrors::WebSeedMirrors`） | 无（Rust API 供引擎集成使用） | 主机到挂载项列表；非法主机列表不回退 legacy，顶层非对象按缺省处理 |
 | `nsci.raw_kv`（兼容格式） | `Manifest.raw_kv` | `entries` 计数与解析结果 | 键只能是 `url:` 或 `sha256:` 前缀标识，值为 64 位小写十六进制哈希，目标必须由资产容器描述 |
-| `assets.torrents.<hash>` | `Manifest.torrents` | `TorrentListing`、`Delivery.meta` | 键为 64 位小写十六进制哈希；每个条目带 `delivery` |
+| `assets.torrents.<hash>` | `Manifest.torrents` | `TorrentListing`、`Delivery.meta` | 键为 64 位小写十六进制哈希；每个条目带 `delivery`；`TorrentListing.namespace` 取所属提供方的命名空间，按提供方配置顺序列出、同一哈希先到先得 |
 | `assets.direct_file.<hash>` | `Manifest.direct_files`、`DirectFileEntry.size` | 直链交付与 `files` 元数据 | 键为 64 位小写十六进制 SHA-256；`size` 可省略，省略、类型不符或为负数时客户端忽略该字段并按未知（-1）处理 |
 | `delivery.integrated` | `DeliveryKind::Integrated` 与载荷字节 | 缓存种子文件或直链内容 | `payload` 必须是非空合法 Base64；声明的 `type` 必须与容器推导的类型一致 |
 | `delivery.url` | `DeliveryKind::Url` 与 URL 列表 | 候选来源，参与下载与元数据获取 | 字符串或非空字符串数组；数组中出现空项即拒绝 |
@@ -75,4 +75,4 @@ synced_version: 0.5.3
 
 ---
 
-原文：[docs/design/protocol-mapping.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/protocol-mapping.md)，适用 SDK 0.5.3，同步于 2026-12-30。站内只调整了链接。
+原文：[docs/design/protocol-mapping.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/design/protocol-mapping.md)，适用 SDK 0.6.0-pre.1，同步于 2026-12-31。站内只调整了链接。

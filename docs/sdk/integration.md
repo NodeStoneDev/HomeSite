@@ -1,8 +1,8 @@
 ---
 title: 启动器接入指南
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/launcher-integration.md
-synced_date: 2026-12-30
-synced_version: 0.5.3
+synced_date: 2026-12-31
+synced_version: 0.6.0-pre.1
 ---
 
 本文面向启动器与桌面客户端维护者，按一次完整会话的顺序说明如何准备目录、配置提供方、刷新清单、解析 URL 与 NSFID、选择下载接口、处理进度与取消、清理缓存、准备做种并关闭客户端。最小代码见 [quickstart.md](/docs/sdk/quickstart)；字段级定义以 [c-api-v0.md](/docs/sdk/c-api) 为准，C 侧接入约定见 [client-guide.md](/docs/sdk/client-guide)，做种细节见 [seeding.md](/docs/sdk/seeding)，内部结构见 [architecture.md](/docs/sdk/architecture)。
@@ -33,7 +33,7 @@ synced_version: 0.5.3
 }
 ```
 
-上面的示例采用第 11 节的配置 1，必须显式写入 `"upload_while_downloading": false`。SDK 为兼容既有接入仍将该字段的出厂默认保留为 `true`，启动器不能靠省略字段来表达默认不上传。
+上面的示例采用第 11 节的配置 1，必须显式写入 `"upload_while_downloading": false`。SDK 为兼容既有接入仍将该字段的出厂默认保留为 `true`，启动器不能靠省略字段来表达默认不上传。官方清单源 `https://compass.nodest.one` 除了 `minecraft`，还提供 `modloader_fabric`、`modloader_forge`、`modloader_neoforge` 三个 modloader 命名空间。配置时各写一个 Provider，`urls` 与 `keys` 与 `minecraft` 相同，共用一个客户端即可。按需注册：只需要原版文件就不必添加，启动器要提供 Fabric、Forge、NeoForge 的加载器文件时再追加对应项。`list_torrents` 返回的每条 `TorrentListing` 带 `namespace` 字段，据此区分原版与 modloader 种子；`get_file`、`download_files` 等按 NSFID 或 URL 解析的操作不受命名空间影响。
 
 加载动态库后先核对 `nodestone_abi_version()` 与 `NODESTONE_ABI_VERSION`，再调用 `nodestone_client_open()`。打开过程会加载本地已有的缓存清单与状态数据库，但不要求网络立即可达；若配置非法、目录不可用或额外根证书无法读取，打开失败并通过 `error_json` 返回错误对象。打开后可用 `provider_count`、`providers` 与 `options_json` 核对生效配置。各语言如何让加载器找到动态库、怎么打包与做版本兼容，见第 10 节。
 
@@ -93,6 +93,8 @@ synced_version: 0.5.3
 `download_files` 与 `fetch_files` 按单项发 `scope: "file"` 帧，也穿插发非终态的 `scope: "batch"` 批次帧；最后一帧固定带 `"terminal": true`，其 `scope` 为 `"batch"`、`item_index` 与 `current_nsfid` 为 `null`。判断收尾只看 `terminal`，不要按 `scope` 切换。即使核心提前失败，ABI 也会用最后观察到的计数合成终态帧，因此调用方可以依赖“每个带进度的调用恰好收到一个终态帧”来收尾进度条。
 
 取消通过 `nodestone_cancel_new()` 创建的句柄完成，可在任意线程或进度回调中设置，`NULL` 表示不取消。批量取消时当前调用以顶层 `Cancelled`（33）返回，已完成的条目已经写盘但不会回滚。若启动器需要“关闭窗口立即停止”的体验，应把取消句柄与工作线程一一对应，先设置取消并等待调用返回，再释放句柄与客户端。日志可接到本地日志文件：用 `nodestone_client_set_log_callback()` 注册的持久回调会收到跨调用以及引擎、后台线程产生的日志，可能在任意线程触发，`user` 需保持有效到替换、清除或关闭；进度与单次 `log_cb` 仍在调用线程同步触发。回调中不要执行长时间阻塞工作，持久回调可以重入注册、取消或关闭，但应避免递归操作同一客户端。
+
+Rust 直接用 `nodestone-core` 时语义相同：`CancelHandle::new()` 创建句柄，`clone()` 后可交给其他线程或在进度回调里调用 `cancel()`（`combined_with` 可把多个句柄合成父子取消），再把句柄作为 `download_files`、`download_files_with_ids` 或 `fetch_files` 的 `cancel` 参数传入；取消后返回 `Err(Error)`，`error.code` 为 `ErrorCode::Cancelled`。顶层 `Error` 带 `retryable` 字段与 `is_transient()` 方法；批量结果里的 `BatchItem::Failure(FileFailure)` 只带 `code`、`code_name`、`phase`、`message`，按错误码判断是否可重试。`StorageFailure`、`DiskFull` 不应重试，`Cancelled` 不应自动重试。`Client::*_async` 与 `AsyncTask` 见[异步任务](/docs/sdk/async-api)。
 
 ## 6. 缓存、存储与清理
 
@@ -154,6 +156,7 @@ static int32_t run_download(nodestone_client *client, const char *op_json, char 
 
 | 方式 | 怎么找库 |
 | --- | --- |
+| Rust | `nodestone-engine` 通过 `libtorrent-ns-sys` 取预编译原生包并静态链接到 Rust 库；Windows 构建脚本把 libtorrent 与编译器运行库 DLL 暂存到 `target/<profile>`，发布程序时放在 exe 同目录；Linux/macOS 让加载器找到原生包 `lib/` 里的 libtorrent（`LD_LIBRARY_PATH`/`DYLD_LIBRARY_PATH` 或 rpath） |
 | C ABI | 链接 `-lnodestone`；运行时把核心库与 libtorrent 运行时放在可执行文件旁（Windows/macOS）或 rpath、`LD_LIBRARY_PATH`、系统库路径（Linux） |
 | Java | 设 `nodestone.jni.path` 指向 JNI 库（`nodestone_jni.dll` / `libnodestone_jni.so` / `libnodestone_jni.dylib`）；不设则走 `java.library.path` 与默认位置 |
 | .NET | 把核心库和运行时依赖放进输出目录，或设置 `NATIVE_DLL_SEARCH_DIRECTORIES` / `PATH`（示例与测试工程可用 `NODESTONE_NATIVE_DIR` 在构建时复制） |
@@ -171,7 +174,7 @@ NodeStone 基于 BitTorrent，上传能帮助其他用户更快下载。下载�
 
 ### 配置 1：只下载，不上传文件分片（推荐默认）
 
-启用 peer、web seed、tracker、DHT、LSD 与自动端口映射，可以从其他 peer 获取数据。这是推荐默认配置：只从网络下载，不向其他节点提供文件分片，因此不存在经本客户端分发文件的 P2P 上传风险，也不存在由此产生的运营商风控或 Mojang EULA 风险。前提是启动器依照[默认推荐配置](#配置-1只下载不上传文件分片推荐默认)接入，打开客户端时在 `options` 中一并传入：
+启用 peer、web seed、tracker、DHT、LSD 与自动端口映射，可以从其他 peer 获取数据，但不向其他节点提供文件分片。这是推荐默认配置，不主动上传文件分片；硬阻断下握手、控制消息等极少量字节仍可能计入上传统计。打开客户端时在 `options` 中一并传入：
 
 ```json
 {
@@ -237,6 +240,10 @@ NodeStone 基于 BitTorrent，上传能帮助其他用户更快下载。下载�
 - [ ] 包里带了 libtorrent 运行时依赖、`native.json`，Java/.NET 绑定与核心库同版本
 - [ ] 清单刷新失败不会阻止启动；启动器诊断信息里记录了 SDK 版本
 
+## 13. Android 宿主要点
+- 产物是 `arm64-v8a` AAR（`minSdk 26`），带 `AndroidTrust` 与 `NodestoneSeedService`；`create()` 阻塞需放工作线程，存储用 `Context.getFilesDir()`/`getExternalFilesDir()` 下的绝对路径，接入与权限见 [bindings/android/README.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/bindings/android/README.md)。信任根由 `AndroidTrust.exportTrustBundle(context)` 从默认 `TrustManager` 导出 PEM 后经 `Options.tlsExtraRootCertificates` 传入（只桥接信任锚，不执行 `pin-set`/自定义 `TrustManager`/明文策略；`setOptions` 不接受修改 `tls`，信任变化需重建客户端）。
+- 做种仍需用户同意后走配置 2；后台保持在前台启动 `NodestoneSeedService.start(context, ...)`（`dataSync` 前台服务，持 `PARTIAL_WAKE_LOCK` 与已授权的 Wi-Fi `MulticastLock`），Android 15 的 `dataSync` 每 24 小时最多 6 小时，超时回调 `onTimeout()` 自行停止；服务不创建或关闭客户端、不在后台自启，网络切换不自动重建会话。Android 宿主用 `ConnectivityManager.NetworkCallback` 的 `NET_CAPABILITY_NOT_METERED` 驱动 `client.setNetworkCost(...)`。
+
 ---
 
-原文：[docs/launcher-integration.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/launcher-integration.md)，适用 SDK 0.5.3，同步于 2026-12-30。站内只调整了链接。
+原文：[docs/launcher-integration.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/launcher-integration.md)，适用 SDK 0.6.0-pre.1，同步于 2026-12-31。站内只调整了链接。

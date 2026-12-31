@@ -1,8 +1,8 @@
 ---
 title: .NET 绑定
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/bindings/dotnet/README.md
-synced_date: 2026-12-30
-synced_version: 0.5.3
+synced_date: 2026-12-31
+synced_version: 0.6.0-pre.1
 ---
 
 `Nodestone.Sdk` 是 Nodestone Client SDK **C ABI（`nodestone`）** 的托管 C# 封装，目标框架为 `netstandard2.0`；同一个程序集可被 .NET Framework 4.7.2+ 以及 .NET 6/7/8 的启动器加载。
@@ -16,10 +16,10 @@ synced_version: 0.5.3
 ## 2. 构建
 
 ```bash
-dotnet build bindings/dotnet/Nodestone.Sdk/Nodestone.Sdk.csproj -p:NodestoneSdkVersion=0.5.3
+dotnet build bindings/dotnet/Nodestone.Sdk/Nodestone.Sdk.csproj -p:NodestoneSdkVersion=0.5.4
 ```
 
-`NodestoneSdkVersion` 建议显式传成根 `Cargo.toml` 的 workspace 版本（上例为 `0.5.3`）；不传时构建只发警告，程序集不带版本号。smoke 项目可通过 `-p:NODESTONE_NATIVE_DIR=<目录>`（或同名环境变量）把 `nodestone.dll` 复制到输出目录。
+`NodestoneSdkVersion` 建议显式传成根 `Cargo.toml` 的 workspace 版本（上例为 `0.5.4`）；不传时构建只发警告，程序集不带版本号。smoke 项目可通过 `-p:NODESTONE_NATIVE_DIR=<目录>`（或同名环境变量）把 `nodestone.dll` 复制到输出目录。
 
 ## 3. 公开 API 与 C ABI 对应
 
@@ -47,6 +47,7 @@ C ABI 是基于 JSON 信封的不透明句柄接口：`nodestone_client_open(con
 补充约定：
 
 * `GetTorrent(..., targetPath)` 把 `targetPath` 映射到 `get_torrent` 的可选 `target_path`（仅用于 direct-file 投递）；`GetTorrentForUrl` 没有目标路径参数。
+* `Provider.ModloaderFabric()`、`Provider.ModloaderForge()`、`Provider.ModloaderNeoforge()` 对应官方三个 modloader 命名空间，可与 `Provider.Minecraft()` 一起传给 `NodestoneClient.Create(IEnumerable<Provider>, ...)`；`TorrentListing.Namespace` 标出每条种子来自哪个命名空间。
 * `GetFile(url, targetPath)` 与 `GetFiles` 只调用 `get_file` / `get_files` 解析本地路径，不下载或校验文件内容；`targetPath` 只用于选择解析得到的目标路径。
 * `SetOptions` 只修改本次 `NodestoneOptions` 中设置的字段；`OptionsJson()` 返回当前生效的选项 JSON。启动后不可变的字段在运行期修改会被核心拒绝。
 * `NodestoneOptions` 覆盖全部选项字段，所有属性可空，`null` 保持核心默认值：`ManifestTtlSeconds`、`ConnectTimeoutSeconds`、`RequestTimeoutSeconds`、`MaxManifestBytes`、`MaxTorrentBytes`、`MaxSourcesToTry`、`StallTimeoutSeconds`、`MaxParallelTorrents`、`SessionStatePath`、`ListenPortStart`、`ListenPortEnd`、`ExtraTrackers`、`EnableDht`、`EnableLsd`、`MaxWebSeedConnections`（默认 64）、`DownloadRateLimit`（0 不限，只限制 libtorrent peer/web-seed）、`EnablePeers`、`EnableWebSeeds`、`EnableTrackers`、`SourceFilter`、`UploadRateLimit`、`UploadLimits`、`FailFast`、`UserAgent`、`ClientId`、`MetadataVerification`（`VerifyDisabled` … `VerifyAuto`）、`MetadataBaseUrl`、`MetadataTimeoutSeconds`、`VersionMetadataIds`、`WebSeedStallTimeoutSeconds`、`WebSeedStallRateBytes`、`WebSeedDwellSeconds`、`WebSeedStallLimit`、`UploadPolicy`、`ProxyMode`、`ProxyUrl`、`ProxyNoProxy`、`TlsExtraRootCertificates`。
@@ -84,12 +85,12 @@ C ABI 是基于 JSON 信封的不透明句柄接口：`nodestone_client_open(con
 ```bash
 export NODESTONE_NATIVE_DIR="$PWD/target/debug"
 export PATH="$PWD/target/debug:$PATH"
-dotnet build bindings/dotnet/Nodestone.Sdk.Smoke/Nodestone.Sdk.Smoke.csproj -p:NodestoneSdkVersion=0.5.3
+dotnet build bindings/dotnet/Nodestone.Sdk.Smoke/Nodestone.Sdk.Smoke.csproj -p:NodestoneSdkVersion=0.5.4
 dotnet run --project bindings/dotnet/Nodestone.Sdk.Smoke/Nodestone.Sdk.Smoke.csproj --no-build
-dotnet build bindings/dotnet/Nodestone.Sdk.SeedingSmoke/Nodestone.Sdk.SeedingSmoke.csproj -p:NodestoneSdkVersion=0.5.3
+dotnet build bindings/dotnet/Nodestone.Sdk.SeedingSmoke/Nodestone.Sdk.SeedingSmoke.csproj -p:NodestoneSdkVersion=0.5.4
 dotnet run --project bindings/dotnet/Nodestone.Sdk.SeedingSmoke/Nodestone.Sdk.SeedingSmoke.csproj --no-build -- bindings/test-fixtures/seeding
 ```
 
 ---
 
-原文：[bindings/dotnet/README.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/bindings/dotnet/README.md)，适用 SDK 0.5.3，同步于 2026-12-30。站内只调整了链接。
+原文：[bindings/dotnet/README.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/bindings/dotnet/README.md)，适用 SDK 0.6.0-pre.1，同步于 2026-12-31。站内只调整了链接。

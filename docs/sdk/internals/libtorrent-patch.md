@@ -1,8 +1,8 @@
 ---
 title: libtorrent 固定提交与补丁
 synced_from: https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/libtorrent-patch.md
-synced_date: 2026-12-30
-synced_version: 0.5.3
+synced_date: 2026-12-31
+synced_version: 0.6.0-pre.1
 ---
 
 本文说明 SDK 构建输入中 libtorrent 源码的固定方式、拉取校验流程、附加补丁机制与本地复现方法。内容以当前锁定文件、拉取脚本、引擎垫片源码与持续集成配置为准。
@@ -105,4 +105,4 @@ macOS 需通过 `CMAKE_PREFIX_PATH` 传入 OpenSSL 3 与 Boost 前缀，并设�
 
 ---
 
-原文：[docs/libtorrent-patch.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/libtorrent-patch.md)，适用 SDK 0.5.3，同步于 2026-12-30。站内只调整了链接。
+原文：[docs/libtorrent-patch.md](https://github.com/NodeStoneDev/NodeStoneSDK/blob/main/docs/libtorrent-patch.md)，适用 SDK 0.6.0-pre.1，同步于 2026-12-31。站内只调整了链接。
