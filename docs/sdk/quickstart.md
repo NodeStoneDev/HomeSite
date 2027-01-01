@@ -16,9 +16,9 @@ synced_version: 0.6.0-pre.1
 
      | 用法 | 包名 |
      | --- | --- |
-     | C ABI | `nodestone-sdk-native-<版本>-<平台>` |
-     | Java | `nodestone-sdk-java-<版本>-<平台>`，含 `nodestone-sdk-<版本>.jar`、JNI 库和核心动态库 |
-     | .NET | `nodestone-sdk-dotnet-<版本>-<平台>`，含 `Nodestone.Sdk.dll` 和核心动态库 |
+     | C ABI | `nodestone-sdk-native-<版本>-<平台>`，含 `include/nodestone/nodestone.h`、`lib/`（Linux/macOS 的核心库，Windows 的导入库）和 `bin/`（仅 Windows 的 DLL） |
+     | Java | `nodestone-sdk-java-<版本>-<平台>`，含 `nodestone-sdk-<版本>.jar`、JNI 库和核心动态库（都在包根目录） |
+     | .NET | `nodestone-sdk-dotnet-<版本>-<平台>`，含 `lib/netstandard2.0/Nodestone.Sdk.dll` 和 `bin/` 下的核心动态库 |
 
      每个包里都有头文件、JAR 或托管程序集、运行时依赖、`sha256sums.txt` 和 `native.json`（版本与文件清单）。想自己编译，看[构建指南](/docs/sdk/internals/building)。
 
@@ -180,7 +180,7 @@ java -Dnodestone.jni.path=/path/to/libnodestone_jni.so \
 
 仓库里有一份等价的示例（注释为英文）在 [bindings/dotnet/Nodestone.Sdk.Example](https://github.com/NodeStoneDev/NodeStoneSDK/tree/main/bindings/dotnet/Nodestone.Sdk.Example)，可以直接 `dotnet run`。
 
-自己新建一个控制台项目（`net8.0` 或更新），引用 `Nodestone.Sdk`：直接用包里的 `Nodestone.Sdk.dll`，或者引用仓库里的 `bindings/dotnet/Nodestone.Sdk/Nodestone.Sdk.csproj`。
+自己新建一个控制台项目（`Nodestone.Sdk` 是 `netstandard2.0` 程序集，.NET Framework 4.7.2+ 或 .NET 6+ 的项目都能引用；仓库示例用 `net8.0`），引用 `Nodestone.Sdk`：直接用包里的 `lib/netstandard2.0/Nodestone.Sdk.dll`，或者引用仓库里的 `bindings/dotnet/Nodestone.Sdk/Nodestone.Sdk.csproj`。
 
 ```csharp
 using System;
@@ -232,7 +232,7 @@ foreach (KeyValuePair<string, ErrorCode> failure in batch.Failures)
 return batch.HasFailures ? 1 : 0;
 ```
 
-运行前让加载器找得到原生库：把 `nodestone.dll`（Linux 是 `libnodestone.so.0`，macOS 是 `libnodestone.0.dylib`）和它依赖的 libtorrent 运行时放到输出目录，或者设置 `NATIVE_DLL_SEARCH_DIRECTORIES` / `PATH` 指向那个目录。
+运行前让加载器找得到原生库：把包里的 `bin/`（Windows 是 `nodestone.dll` 等，Linux 是 `libnodestone.so`、`libnodestone.so.0` 及 libtorrent 等依赖，macOS 是 `libnodestone.dylib`）复制到应用输出目录，或者设置 `NATIVE_DLL_SEARCH_DIRECTORIES` 指向它。Linux 也可用 `LD_LIBRARY_PATH`，macOS 用 `DYLD_LIBRARY_PATH`，Windows 用 `PATH`；`PATH` 在 Linux/macOS 上对 .NET 的 P/Invoke 查找不生效。`NODESTONE_NATIVE_DIR` 只在仓库内 smoke 项目构建时由 csproj 读取，运行时不会查找它。
 
 ```bash
 dotnet run
@@ -308,11 +308,11 @@ int main(void) {
 ```
 
 ```bash
-cc minimal.c -I/path/to/include -L/path/to/lib -Wl,-rpath,/path/to/lib -lnodestone -o minimal
-./minimal
+cc minimal.c -I/path/to/include -L/path/to/lib -lnodestone -o minimal
+LD_LIBRARY_PATH=/path/to/lib ./minimal
 ```
 
-Linux 上运行时靠 rpath（或 `LD_LIBRARY_PATH`）找 `libnodestone.so.0` 和同目录的 libtorrent 运行时；Windows 把 `bin/` 加进 `PATH`，macOS 同样需要设置库搜索路径。
+运行时要让加载器找到核心库：Linux 用 `LD_LIBRARY_PATH`（或在链接时加 `-Wl,-rpath,<lib 目录>`），macOS 用 `DYLD_LIBRARY_PATH`，Windows 把 `bin` 加入 `PATH`。核心库自己用 RPATH/`@loader_path` 找同目录的依赖库。
 
 `out` 里的 `results` 每项带 `ok`；`ok:false` 时看 `code`、`code_name`、`phase` 和 `message`。只要核心产出了批量结果，`nodestone_client_call` 就返回 0，逐项检查是调用方的责任。
 
@@ -332,7 +332,7 @@ Linux 上运行时靠 rpath（或 `LD_LIBRARY_PATH`）找 `libnodestone.so.0` �
 | 校验 | 直链按清单哈希核对，种子按 BitTorrent v2 分块校验 | 校验失败的文件看 `files_verified` 与失败列表 |
 | 拿结果 | 批量结果逐项给出本地路径、来源和错误码 | 顶层成功也要逐项看 `ok` |
 
-**取消**：Rust 用 `CancelHandle`（见上）；C ABI 调 `nodestone_cancel_cancel()`（Java 让进度回调返回 `false`，.NET 设 `e.Cancel = true`）。当前调用以 `Cancelled`（33）返回，已经写完的文件不会回滚。取消句柄要在调用返回后再释放。
+**取消**：Rust 用 `CancelHandle`（见上）；C ABI 调 `nodestone_cancel_cancel()`；Java 让进度回调返回 `false`，.NET 让进度回调返回 `false`，或把 `CancellationFlag` 作为 `DownloadFiles`/`FetchFiles` 的 `cancel` 参数传入并在需要时调用 `Cancel()`。当前调用以 `Cancelled`（33）返回，已经写完的文件不会回滚。取消句柄要在调用返回后再释放。
 
 **重试**：是否重试看错误码与错误对象里的可重试标记：Rust 顶层 `Error` 用 `retryable`（或 `is_transient()`），.NET 用 `NodestoneException.Retryable`，Java 绑定只暴露 `errorCode()`；批量结果里的单项失败（Rust `FileFailure`、C/Java/.NET 的失败项）不带重试标记，统一按错误码判断。网络类错误一般可重试；`StorageFailure`（40）、`DiskFull`（45）这类本地问题再试也没用，`Cancelled` 也不要自动重试。分类细节见[启动器接入指南](/docs/sdk/integration)。
 

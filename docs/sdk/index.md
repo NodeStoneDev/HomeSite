@@ -14,7 +14,7 @@ description: 给启动器作者：NodeStone SDK 的组成部分、支持的平�
 | 核心库 | `nodestone-core`（Rust） | 验签、清单解析、缓存、下载调度、做种。通过 `nodestone_engine` 对接 libtorrent。 |
 | C 接口 | `nodestone.h` | 头文件在 `include/nodestone/`，`nodestone_abi_version()` 当前返回 0。 |
 | 动态库 | `nodestone.dll` / `libnodestone.so.0` / `libnodestone.0.dylib` | 发布件按平台提供，见[构建指南](/docs/sdk/internals/building)。 |
-| Java 绑定 | `io.nodestone.sdk` | `NodestoneClient`、`Nodestone`、`Provider.minecraft()` 与 modloader 预设，JDK 11 以上（CI 使用 17）。 |
+| Java 绑定 | `io.nodestone.sdk` | `NodestoneClient`、`Nodestone`、`Provider.minecraft()` 与 modloader 预设，JDK 17 以上（CI 使用 17）。 |
 | .NET 绑定 | `Nodestone` 命名空间 | `NodestoneClient`、`NodestoneSdk`，netstandard2.0。 |
 
 支持的平台：Linux x64 / arm64、Windows x64 / arm64、macOS x64 / arm64。
